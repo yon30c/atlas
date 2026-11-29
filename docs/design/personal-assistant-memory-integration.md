@@ -19,7 +19,7 @@ El MVP se limita a:
 ## 2. Decisión arquitectónica para el MVP
 
 1. Reutilizar la composición actual de consola, AssistantService, proveedor Ollama y SQLite.
-2. Mantener tres conjuntos de datos separados lógicamente: conversaciones, recuerdos personales y registros operativos.
+2. Mantener conversaciones en su base actual. Crear un almacenamiento SQLite local pequeño para memoria personal y datos operativos, con tablas/repositorios separados por dominio. Esta separación evita alterar el esquema y el formato de backup de conversaciones ya implementados.
 3. Implementar la memoria personal inicial como un servicio/repositorio SQLite pequeño y explícito. No reutilizar directamente el Gateway protegido ni presentarlo como Memory Engine completo.
 4. Implementar agenda y tareas mediante entidades/servicios estructurados propios; la base estructurada será la autoridad sobre fechas, estados y existencia de registros.
 5. Mantener al LLM como generador de lenguaje natural. La aplicación valida propuestas, solicita aclaraciones/confirmaciones y ejecuta únicamente operaciones concretas implementadas.
@@ -34,6 +34,8 @@ Esta es una decisión de alcance temporal, no una sustitución del diseño avanz
 - Audio, transcripción, Telegram y voz de salida.
 - Calendarios externos.
 - Memoria de proyectos, agentes, Skills, ejecución genérica y autonomía avanzada.
+
+> **Nota de alcance:** las secciones 3 en adelante describen la dirección de integración avanzada/futura. No son requisitos para el MVP descrito en las secciones 1 y 2; en particular, Memory Gateway/CAM y Cognee no se invocan en la primera entrega.
 
 ## 3. Respuesta generada por el modelo
 
