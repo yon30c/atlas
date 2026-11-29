@@ -33,21 +33,21 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Delegación AGENT | **Identidad, binding, delegación del propietario, evidencia verificada y renovación delegada implementados; runtime AGENT no habilitado** |
 | Project/Environment y Workspace | **Persistencia canónica, asociación lifecycle, registro Workspace y gate CAM read-only implementados; integración con consola pendiente** |
 | Autoridad administrativa local IPC (`atlas-admin/1`) | **Contrato de siete operaciones y prototipo de `authority.ping`; seis operaciones no implementadas y denegadas. Listener persistente y despliegue no aprobados** |
-| Memoria personal MVP | **PR #31: SQLite separado, comandos explícitos y recuperación contextual por palabras clave conectada a Ollama; backup propio pendiente** |
+| Memoria personal MVP | **PR #31: SQLite local, comandos explícitos y recuperación contextual por palabras clave conectada a Ollama; backup propio pendiente** |
 | Memory Engine avanzado | **Dominio, Gateway, consistencia, journal, recuperación local y reducers implementados parcialmente** |
 | Persistencia durable del contenido Memory | **Pendiente** |
 | Forget de extremo a extremo | **Modelos y reducer implementados; adaptadores y ejecución completa pendientes** |
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Agentes, Scheduler y ejecución de tareas | **Pendiente** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, repositorio, manager y comandos explícitos; validación local pendiente** |\n| Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
 | Memory Engine como producto/paquete independiente | **Diseño parcialmente desacoplado; independencia ejecutable no demostrada** |
 
 ## Prioridad inmediata: asistente personal básico
 
-La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita; agenda y tareas siguen pendientes. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
+La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos mediante comandos explícitos; todavía no hay interpretación de agenda por lenguaje natural, notificaciones ni scheduler. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
 
 Cognee, la integración completa de Memory Engine/Gateway/CAM, audio, Telegram, calendarios externos, agentes, Skills y autonomía general quedan aplazados. El MVP no ejecutará comandos arbitrarios ni SQL generado por el modelo; los borrados y cambios sensibles requerirán confirmación. El estado real y la secuencia están en [docs/status-current.md](docs/status-current.md) y [el diseño de integración](docs/design/personal-assistant-memory-integration.md).
 
@@ -57,7 +57,7 @@ La consola local y las conversaciones persistentes siguen siendo funcionales. El
 
 ## Prioridad de producto — asistente personal
 
-La prioridad vigente es convertir la consola local en un asistente personal cotidiano. La memoria personal inicial ya puede administrarse por comandos y los recuerdos pertinentes se incorporan al contexto de Ollama mediante recuperación local por palabras clave. Después se añadirán agenda y tareas. Cognee y el Memory Engine avanzado están aplazados. La dirección y el estado están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
+La prioridad vigente es convertir la consola local en un asistente personal cotidiano. La memoria personal inicial ya puede administrarse por comandos y los recuerdos pertinentes se incorporan al contexto de Ollama mediante recuperación local por palabras clave. PR #31 añade además gestión explícita de tareas y eventos en SQLite; la interpretación en lenguaje natural y las notificaciones quedan pendientes. Cognee y el Memory Engine avanzado están aplazados. La dirección y el estado están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
 
 ## Documentación del proyecto
 
