@@ -38,7 +38,10 @@ class ConsoleOperationalAssistant:
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
     )
 
-    def __init__(self, manager: OperationalMemoryManager, interpreter, date_resolver=None) -> None:
+    def __init__(
+        self, manager: OperationalMemoryManager, interpreter, date_resolver=None,
+        response_formatter=None,
+    ) -> None:
         if any(not callable(getattr(manager, name, None)) for name in (
             "create_task", "create_event", "list", "list_upcoming_events", "complete_task", "cancel_open_task", "reschedule_event",
         )):
@@ -47,9 +50,12 @@ class ConsoleOperationalAssistant:
             raise ContractError("interpreter debe implementar interpret(text)")
         if date_resolver is not None and any(not callable(getattr(date_resolver, name, None)) for name in ("resolve", "resolve_due_date", "resolve_date_range")):
             raise ContractError("date_resolver debe implementar resolve(expression), resolve_due_date(expression) y resolve_date_range(expression)")
+        if response_formatter is not None and not callable(getattr(response_formatter, "format_events", None)):
+            raise ContractError("response_formatter debe implementar format_events()")
         self._manager = manager
         self._interpreter = interpreter
         self._date_resolver = date_resolver
+        self._response_formatter = response_formatter
         self._pending: OperationalIntent | None = None
         self._pending_event_start: datetime | None = None
         self._pending_task_due: datetime | None = None
@@ -110,8 +116,32 @@ class ConsoleOperationalAssistant:
             return "la próxima semana"
         return expression
 
-    def _format_event_query(self, items, date_expression: str) -> str:
+    def _format_event_query(self, items, date_expression: str, question: str) -> str:
         period = self._period_label(date_expression) if date_expression else ""
+        if self._response_formatter is not None:
+            events = tuple(
+                {
+                    "title": item.title,
+                    "when": self._event_when(item),
+                    "location": item.location or "",
+                }
+                for item in items
+            )
+            timezone_name = (
+                self._date_resolver.timezone_name
+                if self._date_resolver is not None else "UTC"
+            )
+            try:
+                formatted = self._response_formatter.format_events(
+                    question=question,
+                    period=period,
+                    timezone_name=timezone_name,
+                    events=events,
+                )
+            except (AtlasError, TypeError, ValueError):
+                formatted = None
+            if isinstance(formatted, str) and formatted.strip():
+                return formatted.strip()
         if not items:
             return (
                 f"No tienes eventos programados para {period}."
@@ -306,7 +336,7 @@ class ConsoleOperationalAssistant:
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar los eventos: {exc}"
             self._last_query_kind = "list_events"
-            return self._format_event_query(items, intent.date_expression)
+            return self._format_event_query(items, intent.date_expression, content)
         if intent.action == "create_task":
             task_due = None
             if intent.due_at:
