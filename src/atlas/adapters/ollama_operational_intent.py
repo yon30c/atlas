@@ -64,7 +64,7 @@ class OllamaOperationalIntentInterpreter:
                 LLMMessage(LLMMessageRole.USER, user_text),
             ),
             temperature=0.0,
-            max_tokens=192,
+            max_tokens=768,
         )
         try:
             response = self._provider.generate(request)
