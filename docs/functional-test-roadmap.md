@@ -876,3 +876,23 @@ El propietario informó 79 pruebas OK para el incremento anterior. Las nuevas pr
 9. Confirmar que las tareas sin vencimiento siguen creándose normalmente.
 
 No ejecutar pruebas ni workflows desde GitHub. El propietario realiza la validación en Debian y comunica los resultados.
+
+## Incremento PR #31 — consultas naturales por día (2026-11-29)
+
+### Cobertura automatizada añadida (pendiente de ejecución en Debian)
+- `date_expression` solo puede aparecer en `list_tasks` y `list_events`, y debe copiarse literalmente del mensaje.
+- El resolver devuelve límites locales de medianoche para mañana y días de semana; rechaza periodos no reconocidos como «esta semana».
+- SQLite aplica límite inferior inclusivo y superior exclusivo a `due_at` para tareas y `starts_at` para eventos.
+- El asistente pasa ambos límites al manager, no escribe registros y falla de forma cerrada sin `ATLAS_TIMEZONE`.
+- Composición CLI: crear tarea con vencimiento mañana, confirmarla y consultarla naturalmente para mañana.
+
+### Validación manual sugerida
+1. Configurar `ATLAS_TIMEZONE=America/Santo_Domingo`.
+2. Crear «Recuérdame pagar factura mañana» y confirmar con «sí».
+3. Consultar «¿Qué tareas vencen mañana?»; debe mostrar la tarea.
+4. Consultar «¿Qué tareas vencen el viernes?»; solo debe mostrar tareas con vencimiento en ese día.
+5. Crear un evento con fecha mañana y hora explícita; consultar «¿Qué eventos tengo mañana?».
+6. Consultar «¿Qué tareas vencen esta semana?»; Atlas debe pedir aclaración y no ejecutar una consulta amplia.
+7. Quitar `ATLAS_TIMEZONE`; las consultas relativas deben fallar de forma cerrada sin acceso a datos.
+
+No ejecutar pruebas ni workflows desde GitHub; validar en Debian.
