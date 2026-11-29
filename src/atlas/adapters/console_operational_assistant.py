@@ -77,6 +77,12 @@ class ConsoleOperationalAssistant:
         if period_match is None:
             return None
         normalized = content.casefold()
+        if re.search(
+            r"\b(?:crea|crear|agendar|agendo|programa|programar|añade|agrega|anota|apunta|"
+            r"reprograma|reprogramar|cancela|cancelar|elimina|eliminar|borra|borrar)\b",
+            normalized,
+        ):
+            return None
         if re.search(r"\b(?:eventos?|citas?)\b", normalized):
             return OperationalIntent("list_events", date_expression=period_match.group("period"))
         if re.search(r"\b(?:tareas?|pendientes?)\b", normalized):
