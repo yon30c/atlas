@@ -13,6 +13,7 @@ from atlas.assistant.models import AssistantRequest, AssistantResponseKind
 from atlas.cli import main
 from atlas.core.errors import ContractError
 from atlas.core.identity import IdentityKind, IdentityStatus
+from atlas.ports.llm import LLMResponse
 
 
 class FixedClock:
@@ -96,6 +97,49 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertIn("modelo de lenguaje", "".join(written))
         self.assertEqual(output[-1], "Atlas: hasta luego.")
 
+
+
+    def test_main_supplies_saved_personal_memory_to_ollama(self):
+        class CapturingProvider:
+            def __init__(self):
+                self.requests = []
+
+            def generate(self, request):
+                self.requests.append(request)
+                return LLMResponse(
+                    provider="test",
+                    model="test-model",
+                    content="Tu servidor se llama greed.",
+                )
+
+        provider = CapturingProvider()
+        inputs = iter([
+            "/remember Mi servidor principal se llama greed.",
+            "¿Cómo se llama mi servidor principal?",
+            "/exit",
+        ])
+        output = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("ATLAS_MODE", None)
+                main(
+                    input_fn=lambda _prompt: next(inputs),
+                    output_fn=output.append,
+                    user_id="test-user",
+                    provider=provider,
+                    model="test-model",
+                    conversation_db_path=database_path,
+                )
+
+        self.assertEqual(len(provider.requests), 1)
+        system_messages = [
+            message.content for message in provider.requests[0].messages
+            if message.role.value == "system"
+        ]
+        self.assertEqual(len(system_messages), 2)
+        self.assertIn("Mi servidor principal se llama greed.", system_messages[1])
+        self.assertTrue(any("Tu servidor se llama greed." in item for item in output))
 
     def test_main_composes_explicit_personal_memory_commands(self):
         inputs = iter([
