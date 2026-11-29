@@ -697,4 +697,12 @@ Atlas consulta únicamente eventos abiertos, exige una coincidencia exacta y ún
 
 No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/ubicación/duración, ni reprogramación ambigua o por coincidencia parcial. No se añade migración ni dependencia.
 
-**Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.\n\n## Modelo local predeterminado — 2026-11-29\n\n- El modelo predeterminado de Atlas es `gemma4:e2b-it-q4_K_M`; `ATLAS_MODEL` puede sobrescribirlo por sesión o entorno.\n- El intérprete de intenciones operativas usa `num_predict=768` (antes 192). La prueba manual con Ollama confirmó que 192 podía terminar con `message.content` vacío y `done_reason=length`, mientras que 768 permitió completar una respuesta JSON.\n- Esa prueba manual usó un prompt reducido y produjo una estructura incompleta (`action=schedule` y solo tres claves), por lo que **no valida el contrato cerrado de Atlas**. La validación local de la integración real sigue pendiente.\n- No se han ejecutado pruebas, compilaciones ni workflows desde GitHub.\n
+**Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Modelo local predeterminado — 2026-11-29
+
+- El modelo predeterminado de Atlas es `gemma4:e2b-it-q4_K_M`; `ATLAS_MODEL` puede sobrescribirlo por sesión o entorno.
+- El intérprete de intenciones operativas usa `num_predict=768` (antes 192). La prueba manual con Ollama confirmó que 192 podía terminar con `message.content` vacío y `done_reason=length`, mientras que 768 permitió completar una respuesta JSON.
+- Esa prueba manual usó un prompt reducido y produjo una estructura incompleta (`action=schedule` y solo tres claves), por lo que **no valida el contrato cerrado de Atlas**. La validación local de la integración real sigue pendiente.
+- No se han ejecutado pruebas, compilaciones ni workflows desde GitHub.
+
