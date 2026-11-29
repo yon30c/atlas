@@ -23,7 +23,7 @@
 - La creación natural presenta una propuesta y requiere «sí» antes de escribir; «no» descarta.
 - El intérprete devuelve JSON de esquema cerrado. Atlas valida y ejecuta casos de uso concretos.
 
-- PR #31 permanece abierto como Draft; la finalización natural de tareas está implementada en código y pendiente de validación local.
+- PR #31 permanece abierto como Draft; la finalización natural de tareas está implementada y validada localmente (133 pruebas OK).
 ### Fechas relativas de eventos — nuevo incremento
 - ATLAS_TIMEZONE configura explícitamente la zona horaria IANA para interpretar expresiones relativas; ejemplo: America/Santo_Domingo.
 - Expresiones iniciales: hoy, mañana, pasado mañana y días de la semana, combinados con una hora explícita como «a las nueve», «a las 15:30» o «a las 3 de la tarde».
@@ -34,7 +34,7 @@
 - Los vencimientos relativos de tareas y los filtros naturales por día/semana ISO ya están implementados; los filtros por hora y rangos arbitrarios siguen pendientes.
 
 ### Límites de la interpretación natural
-- La finalización natural de tareas está implementada en el código de PR #31: exige título literal, coincidencia exacta y única entre tareas abiertas, muestra la tarea/ID y requiere confirmación. La validación local de este incremento está pendiente.
+- La finalización natural de tareas está implementada en el código de PR #31: exige título literal, coincidencia exacta y única entre tareas abiertas, muestra la tarea/ID y requiere confirmación. El propietario reportó 133 pruebas OK en Debian para este incremento.
 - No cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
 - No hay filtros por hora ni rangos arbitrarios; tampoco notificaciones, recurrencias, scheduler ni calendarios externos.
 - El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
@@ -42,9 +42,9 @@
 - El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
 
 ### Validación local comunicada
-El propietario reportó 127 pruebas — OK en Debian para el incremento de consultas naturales por día y semana, además de las validaciones previas de fechas relativas de eventos y vencimientos de tareas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+El propietario reportó 133 pruebas — OK en Debian para el incremento de finalización natural de tareas, incluyendo las pruebas focalizadas de contrato, asistente y composición CLI; las 127 pruebas anteriores validaron consultas naturales por día y semana. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** validar localmente la finalización natural de tareas. La búsqueda usa coincidencia exacta y única de título; las tareas duplicadas o no encontradas no se modifican. La confirmación conserva el ID resuelto y el manager vuelve a validar que la tarea siga abierta.
+**Siguiente paso:** ampliar de forma controlada las operaciones naturales de agenda, comenzando por cancelar una tarea con coincidencia exacta y confirmación. No habilitar modificaciones genéricas ni acceso directo del modelo al almacenamiento.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
