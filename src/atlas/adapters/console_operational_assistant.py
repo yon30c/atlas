@@ -77,6 +77,12 @@ class ConsoleOperationalAssistant:
         if period_match is None:
             return None
         normalized = content.casefold()
+        if "?" not in content and not re.search(
+            r"\b(?:qué|que|cuáles|cuales|hay|muéstrame|muestrame|muestra|dime|lista|listar|"
+            r"consultar|consulta|ver)\b",
+            normalized,
+        ):
+            return None
         if re.search(
             r"\b(?:crea|crear|agendar|agendo|programa|programar|añade|agrega|anota|apunta|"
             r"reprograma|reprogramar|cancela|cancelar|elimina|eliminar|borra|borrar)\b",
