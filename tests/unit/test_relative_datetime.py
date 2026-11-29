@@ -43,6 +43,11 @@ class RelativeDateTimeResolverTests(unittest.TestCase):
         self.assertEqual(start.isoformat(), "2026-12-04T00:00:00-04:00")
         self.assertEqual(end.isoformat(), "2026-12-05T00:00:00-04:00")
 
+    def test_date_range_accepts_bare_weekday(self):
+        start, end = self.resolver.resolve_date_range("viernes")
+        self.assertEqual(start.isoformat(), "2026-12-04T00:00:00-04:00")
+        self.assertEqual(end.isoformat(), "2026-12-05T00:00:00-04:00")
+
     def test_date_range_rejects_hour_filter(self):
         with self.assertRaises(ContractError):
             self.resolver.resolve_date_range("mañana a las nueve")
