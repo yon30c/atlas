@@ -27,6 +27,12 @@ class RelativeDateTimeResolverTests(unittest.TestCase):
         result = self.resolver.resolve("pasado mañana a las 3 de la tarde")
         self.assertEqual(result.isoformat(), "2026-12-01T15:00:00-04:00")
 
+    def test_midnight_and_noon_are_distinguished(self):
+        midnight = self.resolver.resolve("mañana a las 12 de la noche")
+        noon = self.resolver.resolve("mañana a las 12 de la tarde")
+        self.assertEqual(midnight.isoformat(), "2026-11-30T00:00:00-04:00")
+        self.assertEqual(noon.isoformat(), "2026-11-30T12:00:00-04:00")
+
     def test_weekday_resolves_to_next_occurrence(self):
         result = self.resolver.resolve("el viernes a las 9")
         self.assertEqual(result.isoformat(), "2026-12-04T09:00:00-04:00")
