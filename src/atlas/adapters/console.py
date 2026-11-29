@@ -38,7 +38,7 @@ def _show_help(output_fn: Callable[[str], None]) -> None:
         "  /events [all]            Lista próximos eventos o todos.\n"
         "  /event move <id> <fecha> Reprograma un evento.\n"
         "  /event cancel <id>       Cancela un evento.\n"
-        "  También puedes pedir en lenguaje natural crear tareas/eventos o consultar la agenda.\n"
+        "  Con Ollama también puedes pedir crear tareas/eventos o consultar la agenda en lenguaje natural.\n"
         "  /backup <ruta>           Crea un respaldo cifrado.\n"
         "  /verify-backup <ruta>    Verifica un respaldo.\n"
         "  /restore-backup <f> <db> Restaura a una base nueva.\n"
@@ -69,7 +69,7 @@ def run_console(
                 _show_help(output_fn)
                 continue
             if command == "/clear":
-                write_fn("\\033[2J\\033[H")
+                write_fn("\033[2J\033[H")
                 continue
             if command == "/exit" or command in {"salir", "exit", "quit"}:
                 output_fn("Atlas: hasta luego.")
@@ -91,14 +91,14 @@ def run_console(
                 response = streaming_responder(content, emit)
                 if response.kind is AssistantResponseKind.ERROR:
                     if streamed:
-                        write_fn("\\nAtlas> " + response.content + "\\n")
+                        write_fn("\nAtlas> " + response.content + "\n")
                     else:
-                        write_fn(response.content + "\\n")
+                        write_fn(response.content + "\n")
                 else:
-                    write_fn("\\n")
+                    write_fn("\n")
             else:
                 response = runtime.respond(content)
                 output_fn(f"Atlas> {response.content}")
     except KeyboardInterrupt:
-        write_fn("\\n")
+        write_fn("\n")
         output_fn("Atlas: interrupción recibida. Sesión finalizada.")
