@@ -1,0 +1,92 @@
+"""Puente conversacional para propuestas seguras de tareas y eventos."""
+from atlas.application.operational_memory_manager import OperationalMemoryManager
+from atlas.core.errors import AtlasError, ContractError
+from atlas.personal_memory.operational_intents import OperationalIntent
+
+
+class ConsoleOperationalAssistant:
+    """Interpreta, consulta y solicita confirmación antes de mutar SQLite."""
+
+    def __init__(self, manager: OperationalMemoryManager, interpreter) -> None:
+        if not callable(getattr(manager, "create_task", None)) or not callable(
+            getattr(manager, "create_event", None)
+        ) or not callable(getattr(manager, "list", None)) or not callable(
+            getattr(manager, "list_upcoming_events", None)
+        ):
+            raise ContractError("manager operativo inválido")
+        if not callable(getattr(interpreter, "interpret", None)):
+            raise ContractError("interpreter debe implementar interpret(text)")
+        self._manager = manager
+        self._interpreter = interpreter
+        self._pending: OperationalIntent | None = None
+
+    @staticmethod
+    def _format(item) -> str:
+        when = item.due_at or item.starts_at
+        when_text = "" if when is None else f" | {when.isoformat()}"
+        location = "" if not item.location else f" | {item.location}"
+        return f"{item.title}{when_text}{location} | ID: {item.entry_id}"
+
+    def _confirm_pending(self, content: str) -> str:
+        answer = content.strip().casefold()
+        if answer in {"sí", "si", "sí.", "si.", "confirmar", "confirmo", "dale", "ok"}:
+            intent = self._pending
+            self._pending = None
+            try:
+                if intent.action == "create_task":
+                    item = self._manager.create_task(intent.title)
+                    return f"Tarea creada: {self._format(item)}"
+                if intent.action == "create_event":
+                    from datetime import datetime
+                    item = self._manager.create_event(
+                        intent.title, datetime.fromisoformat(intent.starts_at),
+                        location=intent.location,
+                    )
+                    return f"Evento creado: {self._format(item)}"
+            except (AtlasError, ValueError) as exc:
+                return f"No se pudo guardar la propuesta: {exc}"
+            return "La propuesta ya no está disponible."
+        if answer in {"no", "no.", "cancelar", "cancela"}:
+            self._pending = None
+            return "De acuerdo. No se realizó ningún cambio."
+        return "Hay una propuesta pendiente. Responde «sí» para confirmarla o «no» para descartarla."
+
+    def handle(self, content: str) -> str | None:
+        if not isinstance(content, str) or not content.strip():
+            return None
+        if self._pending is not None:
+            return self._confirm_pending(content)
+        if content.lstrip().startswith("/"):
+            return None
+        try:
+            intent = self._interpreter.interpret(content)
+        except (AtlasError, ValueError) as exc:
+            return f"No pude interpretar la solicitud: {exc}"
+        if not isinstance(intent, OperationalIntent):
+            return "El intérprete devolvió una propuesta inválida. No se realizó ningún cambio."
+        if intent.action == "none":
+            return None
+        if intent.action == "clarification":
+            return intent.clarification
+        if intent.action == "list_tasks":
+            items = self._manager.list(kind="task", status="open")
+            return "Tareas pendientes:\n" + (
+                "\n".join(f"- {self._format(item)}" for item in items)
+                if items else "No tienes tareas pendientes."
+            )
+        if intent.action == "list_events":
+            items = self._manager.list_upcoming_events()
+            return "Próximos eventos:\n" + (
+                "\n".join(f"- {self._format(item)}" for item in items)
+                if items else "No tienes próximos eventos."
+            )
+        if intent.action in {"create_task", "create_event"}:
+            self._pending = intent
+            if intent.action == "create_task":
+                preview = f"Crear tarea: {intent.title}"
+            else:
+                preview = f"Crear evento: {intent.title} | {intent.starts_at}"
+                if intent.location:
+                    preview += f" | {intent.location}"
+            return preview + "\n¿Confirmas? Responde «sí» o «no»."
+        return "Esa operación todavía no está disponible en lenguaje natural."
