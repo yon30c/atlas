@@ -182,8 +182,10 @@ La rama de trabajo actual incorpora Authentication/Identity Authority nativa, se
 
 El propietario reportó la suite completa: **1,513 tests — OK**. Esta evidencia no equivale a validación E2E ni a habilitación de login, endpoints, runtime AGENT o herramientas. La Fase 4 continúa en curso; F3–F5 siguen pendientes como flujos funcionales integrados. La Fase 3 de evaluación avanzada permanece pausada.
 
-## Actualización de implementación — tareas y eventos locales (2026-11-29)
+## Actualización — primera integración natural de agenda (2026-11-29)
 
-El paso 4 del MVP tiene ahora una primera implementación en PR #31: almacenamiento SQLite V2, modelo operativo, manager, repositorio y comandos explícitos para crear/listar/completar/cancelar tareas y crear/listar/reprogramar/cancelar eventos. Las fechas de eventos requieren offset ISO-8601 explícito. Esto no incluye notificaciones ni scheduler.
+PR #31 añade una capa natural limitada sobre las operaciones locales ya existentes. El intérprete Ollama devuelve una propuesta JSON de catálogo cerrado. Atlas valida y solo permite crear tareas, crear eventos, listar tareas abiertas y listar próximos eventos. La creación exige confirmación explícita del propietario.
 
-El paso siguiente no es construir un scheduler: primero validar localmente este almacenamiento y la composición CLI. Después conectar intenciones estructuradas del LLM con estos casos de uso, pedir aclaración cuando falten campos y devolver resultados verificados al modelo. El archivo de memoria/agenda continúa fuera del backup cifrado actual.
+La fecha y ubicación de un evento deben estar presentes literalmente en el mensaje original; el inicio requiere offset ISO-8601. No se infieren fechas relativas ni vencimientos de tareas. Las consultas filtradas por fecha y las operaciones naturales de completar/cancelar/reprogramar permanecen pendientes. Los mensajes sin indicios de agenda omiten la clasificación y siguen por el chat normal.
+
+El propietario informó 50 pruebas OK para el incremento anterior de memoria operativa. Las nuevas pruebas de intención y composición CLI están pendientes de ejecución local. El siguiente paso es validar este incremento en Debian, no ampliar todavía el catálogo ni construir un scheduler.
