@@ -40,7 +40,7 @@ class ConsoleOperationalAssistant:
 
     def __init__(
         self, manager: OperationalMemoryManager, interpreter, date_resolver=None,
-        response_formatter=None,
+        response_formatter=None, conversation_history_store=None, conversation_id=None,
     ) -> None:
         if any(not callable(getattr(manager, name, None)) for name in (
             "create_task", "create_event", "list", "list_upcoming_events", "complete_task", "cancel_open_task", "reschedule_event",
@@ -52,10 +52,24 @@ class ConsoleOperationalAssistant:
             raise ContractError("date_resolver debe implementar resolve(expression), resolve_due_date(expression) y resolve_date_range(expression)")
         if response_formatter is not None and not callable(getattr(response_formatter, "format_events", None)):
             raise ContractError("response_formatter debe implementar format_events()")
+        if conversation_history_store is not None and any(
+            not callable(getattr(conversation_history_store, name, None))
+            for name in ("get_history", "append_turn")
+        ):
+            raise ContractError("conversation_history_store debe implementar get_history() y append_turn()")
+        if conversation_id is not None and (
+            not isinstance(conversation_id, str) or not conversation_id.strip()
+        ):
+            raise ContractError("conversation_id debe ser texto no vacío")
+        if conversation_history_store is not None and conversation_id is None:
+            raise ContractError("conversation_id es obligatorio con conversation_history_store")
         self._manager = manager
         self._interpreter = interpreter
         self._date_resolver = date_resolver
         self._response_formatter = response_formatter
+        self._conversation_history_store = conversation_history_store
+        self._conversation_id = conversation_id
+        self._history_for_current_turn = ()
         self._pending: OperationalIntent | None = None
         self._pending_event_start: datetime | None = None
         self._pending_task_due: datetime | None = None
@@ -149,6 +163,7 @@ class ConsoleOperationalAssistant:
                     period=period,
                     timezone_name=timezone_name,
                     events=events,
+                    history=self._history_for_current_turn,
                 )
             except (AtlasError, TypeError, ValueError):
                 formatted = None
@@ -218,6 +233,23 @@ class ConsoleOperationalAssistant:
         return "Hay una propuesta pendiente. Responde «sí» para confirmarla o «no» para descartarla."
 
     def handle(self, content: str) -> str | None:
+        if not isinstance(content, str) or not content.strip():
+            return None
+        if content.lstrip().startswith("/"):
+            return None
+        history_store = self._conversation_history_store
+        if history_store is not None:
+            stored_history = history_store.get_history(self._conversation_id)
+            self._history_for_current_turn = tuple(stored_history[-16:])
+        try:
+            result = self._handle(content)
+        finally:
+            self._history_for_current_turn = ()
+        if result is not None and history_store is not None:
+            history_store.append_turn(self._conversation_id, content, result)
+        return result
+
+    def _handle(self, content: str) -> str | None:
         if not isinstance(content, str) or not content.strip():
             return None
         if self._pending is not None:
