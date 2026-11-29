@@ -7,26 +7,33 @@
 
 ## 1. Objetivo de producto
 
-Convertir la experiencia conversacional local existente en un asistente personal que mantenga continuidad, comprenda mensajes naturales y organice información cotidiana.
+Entregar primero un asistente personal local, sencillo y útil en texto. La base conversacional ya existe; el trabajo inmediato consiste en añadir memoria personal explícita y operaciones cotidianas de agenda/tareas sin reconstruir el sistema ni exigir que toda la arquitectura avanzada esté terminada.
 
-El usuario debe poder conversar sin comandos obligatorios, escribir mensajes y, en una etapa posterior del canal de entrada, enviar notas de voz o archivos de audio para transcripción y comprensión. En esta etapa Atlas responde por texto. La generación de voz de Atlas queda fuera de alcance.
+El MVP se limita a:
+- **Chat:** consola local, Ollama e historial persistente existentes.
+- **Memoria personal básica:** guardar un recuerdo solo cuando el propietario lo solicite o confirme; permitir consultar y eliminar recuerdos.
+- **Memoria operativa:** tareas, pendientes, citas y eventos en SQLite estructurado.
+- **Contexto:** recuperar los datos pertinentes y entregarlos al LLM para redactar respuestas naturales.
+- **Operaciones:** el modelo propone; la aplicación valida y ejecuta servicios; el resultado real vuelve al modelo.
 
-El objetivo inicial se concentra en dos dominios:
-- **Memoria personal:** preferencias, rutinas, contexto personal y hechos útiles que el propietario decida conservar.
-- **Memoria operativa:** citas, eventos, agenda, tareas, pendientes, recordatorios y su historial de cambios.
+## 2. Decisión arquitectónica para el MVP
 
-La memoria de proyectos, agentes, Skills y automatización general no se amplían en este incremento.
+1. Reutilizar la composición actual de consola, AssistantService, proveedor Ollama y SQLite.
+2. Mantener tres conjuntos de datos separados lógicamente: conversaciones, recuerdos personales y registros operativos.
+3. Implementar la memoria personal inicial como un servicio/repositorio SQLite pequeño y explícito. No reutilizar directamente el Gateway protegido ni presentarlo como Memory Engine completo.
+4. Implementar agenda y tareas mediante entidades/servicios estructurados propios; la base estructurada será la autoridad sobre fechas, estados y existencia de registros.
+5. Mantener al LLM como generador de lenguaje natural. La aplicación valida propuestas, solicita aclaraciones/confirmaciones y ejecuta únicamente operaciones concretas implementadas.
+6. Evitar dependencias externas nuevas en el MVP.
 
-## 2. Decisión arquitectónica aprobada
+Esta es una decisión de alcance temporal, no una sustitución del diseño avanzado de Atlas. Los contratos del Memory Engine, CAM y Gateway se conservan intactos para una integración futura.
 
-Se aprueba mantener separadas estas responsabilidades:
-1. **Memory Engine de Atlas** conserva el dominio, propiedad, scopes, clasificación, procedencia, versiones, propuestas, autorización, auditoría y ciclo de vida de los recuerdos personales.
-2. **Cognee** se utilizará detrás de un adaptador Atlas para capacidades cognitivas seleccionadas: ingesta/procesamiento, extracción de entidades y relaciones, grafo y recuperación semántica. Cognee no será autoridad ni fuente canónica de permisos o estados.
-3. **Memoria operativa** tendrá almacenamiento estructurado propio y servicios de dominio para eventos, citas, tareas, pendientes y recordatorios. Este almacenamiento es la fuente de verdad de sus estados y fechas.
-4. **Atlas Assistant** coordina el flujo, consulta contexto autorizado, solicita operaciones a servicios y utiliza el modelo generativo para producir las respuestas conversacionales.
-5. **El modelo de IA** redacta la respuesta natural que recibe el usuario. No se sustituirá esa respuesta por mensajes genéricos predefinidos cuando el modelo esté disponible.
+### Fuera del MVP
 
-Esta aprobación selecciona la estrategia Cognee + adaptador, pero no aprueba una versión concreta, instalación en el host, despliegue ni ejecución de código externo sin la revisión estática y la PoC aislada descritas en el documento de evaluación de Cognee.
+- Cognee y su adaptador.
+- Integración completa de Memory Engine/Gateway/CAM.
+- Audio, transcripción, Telegram y voz de salida.
+- Calendarios externos.
+- Memoria de proyectos, agentes, Skills, ejecución genérica y autonomía avanzada.
 
 ## 3. Respuesta generada por el modelo
 
