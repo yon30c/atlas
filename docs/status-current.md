@@ -23,7 +23,7 @@
 - La creación natural presenta una propuesta y requiere «sí» antes de escribir; «no» descarta.
 - El intérprete devuelve JSON de esquema cerrado. Atlas valida y ejecuta casos de uso concretos.
 
-- PR #31 permanece abierto como Draft; último commit de código de fechas relativas: 1fcc78b6f2d62e10bbde0f0b950099d73b11551f.
+- PR #31 permanece abierto como Draft; último commit de código del incremento de vencimientos naturales: f61757e4cdc973e0a5acc24b45eee2834c3cc4b5.
 ### Fechas relativas de eventos — nuevo incremento
 - ATLAS_TIMEZONE configura explícitamente la zona horaria IANA para interpretar expresiones relativas; ejemplo: America/Santo_Domingo.
 - Expresiones iniciales: hoy, mañana, pasado mañana y días de la semana, combinados con una hora explícita como «a las nueve», «a las 15:30» o «a las 3 de la tarde».
