@@ -216,7 +216,7 @@ Implementación y pruebas añadidas en código; el propietario reportó **127 pr
 
 Se amplía el catálogo cerrado con `cancel_task`. El flujo copia el título literal del mensaje, consulta solo tareas abiertas, exige coincidencia exacta y única y muestra título e ID antes de pedir «sí»/«no». La confirmación usa `cancel_open_task`, que vuelve a validar tipo y estado abierto. No hay coincidencia parcial, selección automática entre duplicados, cancelación natural de eventos ni borrado físico.
 
-**Estado:** código y pruebas añadidos; validación local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
+**Validación local comunicada por el propietario (2026-11-29):** 59 pruebas operativas y 14 pruebas de composición local — ambas con `OK` en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 ## Incremento PR #31 — completar tareas en lenguaje natural (2026-11-29)
 
