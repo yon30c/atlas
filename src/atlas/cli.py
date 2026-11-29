@@ -101,7 +101,7 @@ def main(*, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], N
         selected_url = ollama_url if ollama_url is not None else os.environ.get("ATLAS_OLLAMA_URL", DEFAULT_OLLAMA_URL)
         selected_provider = provider if provider is not None else OllamaProvider(base_url=selected_url)
         intent_provider = provider if provider is not None else OllamaProvider(
-            base_url=selected_url, response_format="json", think=False,
+            base_url=selected_url, response_format="json",
         )
         generator = OllamaResponseGenerator(provider=selected_provider, model=selected_model)
         intent_interpreter = OllamaOperationalIntentInterpreter(intent_provider, selected_model)
