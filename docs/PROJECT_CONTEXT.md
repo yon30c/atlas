@@ -10,7 +10,7 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
-- **Último HEAD observado de PR #31:** 0b9389b3bc2408fbe1ee02cfcf9c2d222850a62f, con contrato, implementación y pruebas de finalización natural; los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
+- **Último HEAD observado de PR #31:** 3650b047cd3bfdd96329c609ba09558a114f3e18, con contrato, implementación y pruebas de finalización natural; los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
 - **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
