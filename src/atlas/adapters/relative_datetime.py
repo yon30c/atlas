@@ -57,7 +57,7 @@ class RelativeDateTimeResolver:
     def resolve_date_range(self, expression: str) -> tuple[datetime, datetime]:
         """Devuelve un intervalo local semiabierto para un día o semana ISO relativa."""
         if not isinstance(expression, str) or not expression.strip():
-            raise ContractError("falta la expresión del día que se desea consultar")
+            raise ContractError("falta la expresión temporal que se desea consultar")
         normalized = expression.strip()
         now = self._clock.now()
         if now.tzinfo is None or now.utcoffset() is None:
