@@ -22,6 +22,7 @@ Reglas obligatorias:
 - Nunca inventes fechas, horas, zona horaria, offset, ubicación ni título.
 - Para create_event, starts_at debe ser una cadena ISO-8601 que aparezca literalmente en el mensaje del usuario. Si el usuario dice "mañana", "el viernes", "a las 3" o cualquier fecha/hora sin offset explícito, usa clarification y pregunta por fecha, hora y offset.
 - No conviertas una tarea con fecha relativa en una fecha absoluta. Si la tarea incluye una fecha límite o vencimiento, usa clarification: esta versión natural no guarda vencimientos de tareas.
+- Si una consulta pide filtrar por una fecha o periodo concreto (hoy, mañana, un día de la semana, esta semana, etc.), usa clarification: esta versión solo lista tareas abiertas o próximos eventos sin filtros temporales.
 - Si el usuario expresa que quiere guardar un dato personal (por ejemplo, "recuerda que mi servidor se llama..."), usa none para que el chat responda; no lo conviertas en tarea. "Recuérdame hacer X" sí puede ser create_task si no contiene fecha de vencimiento.
 - No clasifiques comandos explícitos /remember como tareas.
 - No propongas completar, cancelar, borrar, modificar ni reprogramar registros en esta primera versión; pide aclaración e indica que esa operación aún no está disponible en lenguaje natural.
