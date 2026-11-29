@@ -1,0 +1,69 @@
+"""Pruebas del contrato de intenciones operativas en lenguaje natural."""
+import unittest
+
+from atlas.adapters.ollama_operational_intent import OllamaOperationalIntentInterpreter
+from atlas.core.errors import ContractError
+from atlas.personal_memory.operational_intents import OperationalIntent
+from atlas.ports.llm import LLMRequest, LLMResponse
+
+
+class FakeProvider:
+    def __init__(self, content):
+        self.content = content
+        self.requests = []
+
+    def generate(self, request):
+        self.requests.append(request)
+        return LLMResponse("test", request.model, self.content)
+
+
+class OperationalIntentTests(unittest.TestCase):
+    def test_create_task_intent_is_parsed(self):
+        raw = '{"action":"create_task","title":"Comprar leche","starts_at":"","location":"","clarification":""}'
+        intent = OperationalIntent.from_json(raw, user_text="Recuérdame comprar leche")
+        self.assertEqual(intent.action, "create_task")
+        self.assertEqual(intent.title, "Comprar leche")
+
+    def test_event_requires_explicit_offset_and_literal_source_date(self):
+        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00-04:00","location":"","clarification":""}'
+        intent = OperationalIntent.from_json(
+            raw, user_text="Agenda dentista 2026-12-01T09:00-04:00",
+        )
+        self.assertEqual(intent.action, "create_event")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(raw, user_text="Agenda dentista mañana a las nueve")
+
+    def test_event_without_offset_is_rejected(self):
+        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00","location":"","clarification":""}'
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(raw, user_text="Dentista 2026-12-01T09:00")
+
+    def test_unknown_or_extra_fields_are_rejected(self):
+        raw = '{"action":"create_task","title":"x","starts_at":"","location":"","clarification":"","sql":"DELETE"}'
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(raw, user_text="crear tarea x")
+
+    def test_interpreter_uses_json_request_and_closed_prompt(self):
+        raw = '{"action":"list_tasks","title":"","starts_at":"","location":"","clarification":""}'
+        provider = FakeProvider(raw)
+        intent = OllamaOperationalIntentInterpreter(provider, "test-model").interpret(
+            "¿Qué tareas tengo?",
+        )
+        self.assertEqual(intent.action, "list_tasks")
+        self.assertEqual(len(provider.requests), 1)
+        request = provider.requests[0]
+        self.assertIsInstance(request, LLMRequest)
+        self.assertEqual(request.temperature, 0.0)
+        self.assertIn("Devuelve exclusivamente", request.messages[0].content)
+
+    def test_malformed_model_output_fails_closed(self):
+        provider = FakeProvider("No puedo ayudar con eso")
+        intent = OllamaOperationalIntentInterpreter(provider, "test-model").interpret(
+            "Crea una tarea",
+        )
+        self.assertEqual(intent.action, "clarification")
+        self.assertIn("No se realizó ningún cambio", intent.clarification)
+
+
+if __name__ == "__main__":
+    unittest.main()
