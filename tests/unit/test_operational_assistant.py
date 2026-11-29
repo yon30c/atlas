@@ -10,6 +10,7 @@ class FakeManager:
     def __init__(self):
         self.created = []
         self.completed = []
+        self.cancelled = []
         self.items = []
         self.list_calls = []
 
