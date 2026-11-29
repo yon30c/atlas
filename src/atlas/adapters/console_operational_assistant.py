@@ -50,8 +50,11 @@ class ConsoleOperationalAssistant:
             raise ContractError("interpreter debe implementar interpret(text)")
         if date_resolver is not None and any(not callable(getattr(date_resolver, name, None)) for name in ("resolve", "resolve_due_date", "resolve_date_range")):
             raise ContractError("date_resolver debe implementar resolve(expression), resolve_due_date(expression) y resolve_date_range(expression)")
-        if response_formatter is not None and not callable(getattr(response_formatter, "format_events", None)):
-            raise ContractError("response_formatter debe implementar format_events()")
+        if response_formatter is not None and any(
+            not callable(getattr(response_formatter, name, None))
+            for name in ("format_events", "format_tasks")
+        ):
+            raise ContractError("response_formatter debe implementar format_events() y format_tasks()")
         if conversation_history_store is not None and any(
             not callable(getattr(conversation_history_store, name, None))
             for name in ("get_history", "append_turn")
@@ -186,6 +189,77 @@ class ConsoleOperationalAssistant:
         return heading + "\n" + "\n".join(
             f"- «{item.title}», {self._event_when(item)}"
             + (f" en {item.location}" if item.location else "")
+            for item in items
+        )
+
+    def _task_due_when(self, item) -> str:
+        value = item.due_at
+        if self._date_resolver is not None:
+            value = value.astimezone(ZoneInfo(self._date_resolver.timezone_name))
+            timezone_label = ""
+        else:
+            value = value.astimezone(timezone.utc)
+            timezone_label = " UTC"
+        hour = value.hour % 12 or 12
+        meridiem = "a. m." if value.hour < 12 else "p. m."
+        return (
+            f"el {self._WEEKDAYS[value.weekday()]} {value.day} de "
+            f"{self._MONTHS[value.month - 1]} de {value.year} "
+            f"a las {hour}:{value.minute:02d} {meridiem}{timezone_label}"
+        )
+
+    def _format_task_query(self, items, date_expression: str, question: str) -> str:
+        period = self._period_label(date_expression) if date_expression else ""
+        if self._response_formatter is not None:
+            tasks = tuple(
+                {
+                    "title": item.title,
+                    "when": (
+                        f"vence {self._task_due_when(item)}"
+                        if item.due_at is not None else "sin vencimiento"
+                    ),
+                    "location": "",
+                }
+                for item in items
+            )
+            timezone_name = (
+                self._date_resolver.timezone_name
+                if self._date_resolver is not None else "UTC"
+            )
+            try:
+                formatted = self._response_formatter.format_tasks(
+                    question=question,
+                    period=period,
+                    timezone_name=timezone_name,
+                    tasks=tasks,
+                    history=self._history_for_current_turn,
+                )
+            except (AtlasError, TypeError, ValueError):
+                formatted = None
+            if isinstance(formatted, str) and formatted.strip():
+                return formatted.strip()
+        if not items:
+            return (
+                f"No tienes tareas pendientes para {period}."
+                if period else "No tienes tareas pendientes."
+            )
+        if len(items) == 1:
+            item = items[0]
+            due = (
+                f", con vencimiento {self._task_due_when(item)}"
+                if item.due_at is not None else ""
+            )
+            return f"Tienes pendiente «{item.title}»{due}."
+        heading = (
+            f"Tienes {len(items)} tareas pendientes para {period}:"
+            if period else f"Tienes {len(items)} tareas pendientes:"
+        )
+        return heading + "\n" + "\n".join(
+            f"- «{item.title}»"
+            + (
+                f", vence {self._task_due_when(item)}"
+                if item.due_at is not None else ""
+            )
             for item in items
         )
 
@@ -362,12 +436,7 @@ class ConsoleOperationalAssistant:
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar las tareas: {exc}"
             self._last_query_kind = "list_tasks"
-            heading = "Tareas con vencimiento en el periodo consultado:\n" if intent.date_expression else "Tareas pendientes:\n"
-            empty = "No tienes tareas con vencimiento en el periodo consultado." if intent.date_expression else "No tienes tareas pendientes."
-            return heading + (
-                "\n".join(f"- {self._format(item)}" for item in items)
-                if items else empty
-            )
+            return self._format_task_query(items, intent.date_expression, content)
         if intent.action == "list_events":
             try:
                 if intent.date_expression:
