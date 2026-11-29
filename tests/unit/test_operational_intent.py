@@ -46,6 +46,22 @@ class OperationalIntentTests(unittest.TestCase):
                 "list_tasks", title="no permitido", date_expression="mañana",
             )
 
+    def test_complete_task_requires_literal_title_and_no_other_fields(self):
+        raw = '{"action":"complete_task","title":"Pagar factura","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}'
+        intent = OperationalIntent.from_json(
+            raw, user_text="Marca la tarea Pagar factura como completada",
+        )
+        self.assertEqual(intent.action, "complete_task")
+        self.assertEqual(intent.title, "Pagar factura")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="Marca la tarea de electricidad como completada",
+            )
+        with self.assertRaises(ContractError):
+            OperationalIntent(
+                "complete_task", title="Pagar factura", due_at="mañana",
+            )
+
     def test_create_task_intent_is_parsed(self):
         raw = '{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}'
         intent = OperationalIntent.from_json(raw, user_text="Recuérdame comprar leche")
