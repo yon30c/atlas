@@ -187,4 +187,4 @@ Se añade `complete_task` al catálogo cerrado de intenciones. El intérprete de
 
 Con una coincidencia única, Atlas muestra título e ID y solicita confirmación. Solo «sí» llama a `OperationalMemoryManager.complete_task`, que valida de nuevo que el registro sea una tarea abierta. «No» descarta la propuesta. El ID se conserva en el estado pendiente de la aplicación; Ollama nunca lo inventa ni accede al repositorio.
 
-**Estado:** implementación y pruebas añadidas en PR #31; validación local pendiente.
+**Estado:** implementación y pruebas añadidas en PR #31; el propietario reportó 133 pruebas — OK en Debian el 29-11-2026.
