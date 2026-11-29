@@ -63,6 +63,7 @@ class AssistantRequest:
     conversation_id: str | None = None
     attachments: tuple[str, ...] = ()
     history: tuple[ConversationMessage, ...] = ()
+    personal_memories: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         _required(self.request_id, "request_id")
@@ -86,6 +87,11 @@ class AssistantRequest:
             not isinstance(item, ConversationMessage) for item in self.history
         ):
             raise ContractError("history debe ser una tupla de ConversationMessage")
+        if not isinstance(self.personal_memories, tuple) or any(
+            not isinstance(item, str) or not item.strip()
+            for item in self.personal_memories
+        ):
+            raise ContractError("personal_memories debe ser una tupla de textos no vacíos")
 
 
 @dataclass(frozen=True, slots=True)
