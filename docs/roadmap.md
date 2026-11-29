@@ -24,7 +24,7 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 4. Implementado: primera integración natural de creación/listado con confirmación.
 5. Implementado y validado localmente: fechas relativas para eventos; el propietario reportó 93 pruebas OK.
 6. Implementado en código, pendiente de validación local: vencimientos relativos/absolutos de tareas con confirmación.
-7. Implementado en código, pendiente de validación local: consultas naturales de tareas/eventos por día relativo concreto.
+7. Implementado y validado localmente: consultas naturales de tareas/eventos por día relativo concreto.
 8. Posterior: ampliar filtros a periodos semanales o rangos explícitos solo después de validar el alcance actual.
 
 ### Límites vigentes
@@ -36,7 +36,7 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 - Cognee, Memory Engine/Gateway/CAM, audio, Telegram, agentes, Skills y autonomía general siguen aplazados.
 
 ### Validación local comunicada
-El propietario informó 105 pruebas OK para fechas relativas de eventos y vencimientos de tareas. Las nuevas pruebas de consultas naturales por día, contrato y composición CLI quedan pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
+El propietario informó 121 pruebas OK en Debian para fechas relativas de eventos, vencimientos de tareas y consultas naturales por día. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ## Reglas de seguimiento
 
