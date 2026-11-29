@@ -40,6 +40,18 @@ Puede utilizar la solicitud actual, contexto conversacional, identidad y context
 
 La disponibilidad de un dato no implica que sea válido, actual o suficiente para autorizar una operación. La información insuficiente, contradictoria o no verificable debe señalarse, no completarse mediante suposiciones presentadas como hechos.
 
+#### 3.2.1 Generación de respuestas conversacionales
+
+El modelo generativo configurado en Atlas es responsable de redactar la respuesta conversacional final al propietario. La aplicación prepara y entrega un contexto acotado que puede incluir historial relevante, memorias autorizadas, datos consultados mediante servicios de dominio y resultados verificados de operaciones.
+
+Assistant MUST NOT sustituir la respuesta contextual del modelo por plantillas genéricas cuando el proveedor generativo esté disponible. El modelo debe poder explicar, resumir, relacionar información y solicitar aclaraciones utilizando el contexto recibido.
+
+La aplicación conserva la responsabilidad de recuperar y filtrar el contexto, validar propuestas del modelo, autorizar operaciones y ejecutar servicios. El modelo no obtiene acceso directo a bases de datos, repositorios, Cognee ni Scheduler.
+
+Cuando una solicitud modifica información, el modelo prepara una intención/propuesta estructurada; el servicio responsable valida y ejecuta; el resultado real vuelve al modelo para redactar la confirmación. Una respuesta de modelo no demuestra que la operación se haya ejecutado. Assistant MUST NOT afirmar éxito sin un resultado verificable del servicio.
+
+Si el proveedor generativo no está disponible, puede utilizarse un fallback técnico mínimo para informar la indisponibilidad; debe quedar claro que no es una respuesta contextual generada por el modelo.
+
 ### 3.3 Planificación
 
 Assistant puede preparar planes con objetivo, operaciones propuestas, dependencias, proyecto y entorno, recursos requeridos, riesgos, restricciones, autorizaciones potencialmente necesarias, resultados esperados y condiciones de finalización.
@@ -226,21 +238,21 @@ Su finalidad es mantener coherencia durante la interacción y el ciclo de trabaj
 
 ### 9.2 Memoria persistente
 
-Conserva información útil más allá de una conversación, como preferencias aprobadas, conocimiento del propietario, información de proyectos, decisiones importantes y contexto histórico aprobado para conservación.
+Conserva información útil más allá de una conversación, priorizando en la etapa inicial preferencias, rutinas, contexto personal y hechos que el propietario decida conservar. La memoria operativa (agenda, citas, tareas, pendientes y recordatorios) reside en un dominio estructurado separado y no depende de Cognee para definir su estado.
 
-Todo acceso a memoria protegida pasa por Memory Gateway y CAM conforme a CT-05. Assistant no accede directamente al almacenamiento ni modifica estados de memoria.
+Todo acceso a memoria personal protegida pasa por Memory Gateway y CAM conforme a CT-05. Assistant no accede directamente al almacenamiento ni modifica estados de memoria. Cognee se consume mediante un adaptador y sus resultados se consideran recuperación derivada, nunca autoridad o autorización.
 
 ### 9.3 Coordinación
 
-Cuando Assistant necesita continuidad histórica:
+Cuando Assistant necesita continuidad histórica o información operativa:
 
 1. Identifica qué información necesita.
 2. Consulta el contexto conversacional disponible.
-3. Si requiere información persistente, solicita su recuperación mediante Memory Gateway.
-4. Gateway aplica las reglas de acceso y CAM.
-5. Assistant recibe únicamente información autorizada.
-6. Combina el contexto actual con la información recuperada.
-7. Identifica contradicciones, incertidumbres y datos que requieren verificación.
+3. Para recuerdos personales, solicita recuperación mediante Memory Gateway; Gateway aplica CAM y devuelve únicamente contenido autorizado.
+4. Para agenda, citas, tareas y recordatorios, consulta los servicios estructurados responsables; Cognee no es la fuente canónica de su estado.
+5. El ensamblador construye una proyección contextual acotada con procedencia, temporalidad, estado y señales de incertidumbre.
+6. El modelo generativo recibe esa proyección y redacta la respuesta final.
+7. Si la solicitud modifica datos, la aplicación valida y ejecuta mediante el servicio responsable; el resultado verificado vuelve al modelo para redactar la confirmación.
 
 La información conversacional no se convierte automáticamente en memoria persistente. La información recuperada no reemplaza instrucciones normativas ni decisiones de autorización.
 
@@ -278,6 +290,10 @@ Assistant respeta las siguientes reglas:
 Assistant minimiza la exposición de información sensible y evita incluir secretos o datos protegidos innecesarios en respuestas, registros o solicitudes a modelos.
 
 ## 11. Transparencia y comunicación de resultados
+
+La respuesta conversacional ordinaria debe ser redactada por el modelo generativo con el contexto autorizado y la evidencia de ejecución disponible. Las tablas, plantillas o mensajes deterministas pueden describir estados técnicos mínimos o indisponibilidad del proveedor, pero no sustituir una respuesta contextual cuando el modelo está disponible.
+
+Para una mutación, la respuesta final del modelo debe basarse en el resultado estructurado del servicio responsable. Si el resultado es rechazado, parcial, incierto o fallido, la respuesta debe comunicar exactamente ese estado y no sugerir que el cambio quedó aplicado.
 
 | Situación | Comunicación requerida |
 |---|---|
