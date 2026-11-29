@@ -281,7 +281,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 )
         self.assertEqual(len(provider.requests), 2)
         self.assertTrue(any("Tarea creada" in item for item in output))
-        self.assertTrue(any("Tareas con vencimiento ese día" in item for item in output))
+        self.assertTrue(any("Tareas con vencimiento en el periodo consultado" in item for item in output))
         self.assertTrue(any("Pagar factura" in item for item in output))
 
     def test_main_creates_task_from_natural_language_only_after_confirmation(self):
