@@ -35,7 +35,7 @@
 
 ### Límites de la interpretación natural
 - La finalización natural de tareas está implementada en el código de PR #31: exige título literal, coincidencia exacta y única entre tareas abiertas, muestra la tarea/ID y requiere confirmación. El propietario reportó 133 pruebas OK en Debian para este incremento.
-- No cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
+- La cancelación natural de tareas está implementada en el código del incremento actual: requiere título literal, coincidencia exacta y única y confirmación; el manager vuelve a validar que siga abierta. Está pendiente de validación local. Cancelar eventos, borrar registros y reprogramar siguen en comandos explícitos.
 - No hay filtros por hora ni rangos arbitrarios; tampoco notificaciones, recurrencias, scheduler ni calendarios externos.
 - El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
 - El modelo no accede a SQLite, SQL, archivos, shell ni herramientas genéricas.
@@ -44,7 +44,7 @@
 ### Validación local comunicada
 El propietario reportó 133 pruebas — OK en Debian para el incremento de finalización natural de tareas, incluyendo las pruebas focalizadas de contrato, asistente y composición CLI; las 127 pruebas anteriores validaron consultas naturales por día y semana. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** ampliar de forma controlada las operaciones naturales de agenda, comenzando por cancelar una tarea con coincidencia exacta y confirmación. No habilitar modificaciones genéricas ni acceso directo del modelo al almacenamiento.
+**Siguiente paso:** validar localmente la cancelación natural de tareas recién implementada; después, decidir si ampliar de forma controlada las operaciones naturales de agenda.firmación. No habilitar modificaciones genéricas ni acceso directo del modelo al almacenamiento.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
@@ -338,6 +338,14 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
 Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Incremento PR #31 — cancelar tareas en lenguaje natural (2026-11-29)
+
+Se añade `cancel_task` al contrato cerrado. Ollama extrae un título literal, sin generar IDs. Atlas busca solo tareas abiertas y requiere coincidencia exacta y única; ante cero o varias coincidencias no propone escritura. La vista previa muestra título e ID y requiere confirmación explícita.
+
+Al confirmar se invoca `OperationalMemoryManager.cancel_open_task(entry_id)`, que revalida tipo y estado abierto antes de marcar la tarea como `cancelled`. Una tarea completada o cancelada mientras esperaba confirmación no se modifica. No se habilita cancelación natural de eventos, borrado físico ni reprogramación.
+
+**Estado:** implementación y pruebas añadidas en PR #31; pendiente de validación local en Debian. La evidencia de 133 pruebas OK corresponde al incremento anterior de finalización natural. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 ## Incremento PR #31 — completar tareas en lenguaje natural (2026-11-29)
 
