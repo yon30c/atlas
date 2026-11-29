@@ -171,7 +171,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 return LLMResponse(
                     provider="test",
                     model="test-model",
-                    content='{"action":"create_event","title":"Dentista","starts_at":"","time_expression":"mañana a las nueve","due_at":"","location":"","clarification":""}',
+                    content='{"action":"create_event","title":"Dentista","starts_at":"","time_expression":"mañana a las nueve","due_at":"","location":"","clarification":"","date_expression":""}',
                 )
 
         provider = IntentProvider()
@@ -211,7 +211,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 return LLMResponse(
                     provider="test",
                     model="test-model",
-                    content='{"action":"create_task","title":"Pagar factura","starts_at":"","time_expression":"mañana","due_at":"","location":"","clarification":""}',
+                    content='{"action":"create_task","title":"Pagar factura","starts_at":"","time_expression":"mañana","due_at":"","location":"","clarification":"","date_expression":""}',
                 )
 
         provider = IntentProvider()
@@ -251,7 +251,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 return LLMResponse(
                     provider="test",
                     model="test-model",
-                    content='{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":""}',
+                    content='{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}',
                 )
 
         provider = IntentProvider()
