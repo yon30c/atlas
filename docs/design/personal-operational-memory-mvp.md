@@ -133,3 +133,19 @@ La rama PR #31 incorpora una primera integración con Ollama sin concederle acce
 La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Las fechas relativas quedan pendientes hasta definir una política explícita de zona horaria.
 
 **Validación:** el propietario informó 50 pruebas OK para el incremento previo de memoria operativa. Las pruebas nuevas de esta integración quedan pendientes de ejecución local en Debian.
+
+
+## Resolución determinista de fechas relativas — 2026-11-29
+
+La primera gramática natural de eventos admite:
+- hoy, mañana y pasado mañana.
+- Días de semana: el lunes ... el domingo (se elige la próxima ocurrencia; si hoy coincide pero la hora ya pasó, se usa la semana siguiente).
+- Hora explícita: a las nueve, a las 15:30, a las 3 de la tarde, a las 8 de la noche y formatos AM/PM.
+
+ATLAS_TIMEZONE debe contener una zona IANA válida, por ejemplo America/Santo_Domingo. No se infiere desde el sistema ni desde el modelo. El reloj UTC de Atlas se convierte a la zona configurada y el resolvedor calcula el instante local.
+
+El intérprete solo extrae una time_expression que debe aparecer literalmente en el mensaje original. OperationalIntent valida esa literalidad. RelativeDateTimeResolver resuelve fecha/hora de forma determinista; el preview muestra fecha, offset y zona antes de solicitar confirmación. El instante resuelto queda guardado como parte de la propuesta pendiente, por lo que no cambia entre la pregunta y la respuesta afirmativa.
+
+Las horas locales inexistentes o ambiguas por cambios DST se rechazan. El usuario puede proporcionar ISO-8601 con offset explícito. Sin ATLAS_TIMEZONE, la operación relativa falla de forma cerrada. No se soportan todavía fechas relativas para vencimientos de tareas ni filtros naturales de consultas.
+
+**Validación:** el propietario reportó 79 pruebas OK para el incremento anterior. Las nuevas pruebas de test_relative_datetime, intención, asistente y composición CLI quedan pendientes de ejecución local en Debian.
