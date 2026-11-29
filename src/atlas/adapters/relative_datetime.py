@@ -82,8 +82,10 @@ class RelativeDateTimeResolver:
         if meridiem:
             if hour < 1 or hour > 12:
                 raise ContractError("con AM/PM o mañana/tarde/noche usa una hora entre 1 y 12")
-            if meridiem == "pm" or "tarde" in meridiem or "noche" in meridiem:
+            if meridiem == "pm" or "tarde" in meridiem:
                 hour = 12 if hour == 12 else hour + 12
+            elif "noche" in meridiem:
+                hour = 0 if hour == 12 else hour + 12
             elif hour == 12:
                 hour = 0
         elif hour > 23:
