@@ -26,7 +26,7 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 6. Implementado en código, pendiente de validación local: vencimientos relativos/absolutos de tareas con confirmación.
 7. Implementado y validado localmente: consultas naturales de tareas/eventos por día relativo concreto.
 8. Implementado y validado localmente: consultas naturales de tareas/eventos por semana ISO; el propietario reportó 127 pruebas OK.
-9. Implementado y validado localmente: completar una tarea por lenguaje natural con coincidencia exacta y confirmación; el propietario reportó 133 pruebas OK.
+9. Implementado y validado localmente: completar una tarea por lenguaje natural con coincidencia exacta y confirmación; el propietario reportó 133 pruebas OK.\n10. Implementado en código, pendiente de validación local: cancelar una tarea por lenguaje natural con título literal, coincidencia exacta y única y confirmación; el manager revalida que siga abierta.
 
 ### Límites vigentes
 - ATLAS_TIMEZONE debe ser una zona IANA explícita. Sin ella, las fechas relativas no se resuelven.
@@ -211,6 +211,12 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
 Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Incremento PR #31 — cancelar tareas en lenguaje natural (2026-11-29)
+
+Se amplía el catálogo cerrado con `cancel_task`. El flujo copia el título literal del mensaje, consulta solo tareas abiertas, exige coincidencia exacta y única y muestra título e ID antes de pedir «sí»/«no». La confirmación usa `cancel_open_task`, que vuelve a validar tipo y estado abierto. No hay coincidencia parcial, selección automática entre duplicados, cancelación natural de eventos ni borrado físico.
+
+**Estado:** código y pruebas añadidos; validación local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ## Incremento PR #31 — completar tareas en lenguaje natural (2026-11-29)
 
