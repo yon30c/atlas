@@ -70,6 +70,17 @@ class OperationalMemoryManager:
         if entry.status == "cancelled": raise ContractError("el registro ya está cancelado")
         return self._repository.update(replace(entry, status="cancelled", updated_at=_utc(self._clock.now())))
 
+    def cancel_open_task(self, entry_id: str) -> OperationalEntry:
+        """Cancela una tarea solo si todavía está abierta."""
+        entry = self.get(entry_id)
+        if entry.kind != "task":
+            raise ContractError("solo se pueden cancelar tareas con esta operación")
+        if entry.status != "open":
+            raise ContractError("solo se pueden cancelar tareas abiertas")
+        return self._repository.update(
+            replace(entry, status="cancelled", updated_at=_utc(self._clock.now()))
+        )
+
     def cancel_task(self, entry_id: str) -> OperationalEntry:
         entry = self.get(entry_id)
         if entry.kind != "task": raise ContractError("solo se pueden cancelar tareas con esta operación")
