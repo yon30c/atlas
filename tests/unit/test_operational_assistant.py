@@ -11,9 +11,9 @@ class FakeManager:
         self.created = []
         self.items = []
 
-    def create_task(self, title):
+    def create_task(self, title, *, due_at=None):
         item = SimpleNamespace(
-            title=title, entry_id="task-1", due_at=None, starts_at=None, location="",
+            title=title, entry_id="task-1", due_at=due_at, starts_at=None, location="",
         )
         self.created.append(item)
         return item
@@ -54,6 +54,10 @@ class FakeDateResolver:
         self.expressions.append(expression)
         return self.value
 
+    def resolve_due_date(self, expression):
+        self.expressions.append(expression)
+        return self.value
+
 
 class ConsoleOperationalAssistantTests(unittest.TestCase):
     def test_create_task_waits_for_explicit_confirmation(self):
@@ -67,6 +71,36 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         result = assistant.handle("sí")
         self.assertIn("Tarea creada", result)
         self.assertEqual(manager.created[0].title, "Comprar leche")
+
+    def test_relative_task_due_date_is_resolved_and_requires_confirmation(self):
+        from datetime import datetime
+        due = datetime.fromisoformat("2026-11-30T23:59:00-04:00")
+        intent = OperationalIntent(
+            "create_task", title="Pagar factura", time_expression="mañana",
+        )
+        manager = FakeManager()
+        resolver = FakeDateResolver(due)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(intent), date_resolver=resolver,
+        )
+        proposal = assistant.handle("Recuérdame pagar factura mañana")
+        self.assertIn("Vencimiento: 2026-11-30T23:59:00-04:00", proposal)
+        self.assertIn("America/Santo_Domingo", proposal)
+        self.assertEqual(manager.created, [])
+        self.assertEqual(resolver.expressions, ["mañana"])
+        result = assistant.handle("sí")
+        self.assertIn("Tarea creada", result)
+        self.assertEqual(manager.created[0].due_at, due)
+
+    def test_relative_task_due_date_without_timezone_fails_closed(self):
+        intent = OperationalIntent(
+            "create_task", title="Pagar factura", time_expression="mañana",
+        )
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
+        result = assistant.handle("Recuérdame pagar factura mañana")
+        self.assertIn("ATLAS_TIMEZONE", result)
+        self.assertEqual(manager.created, [])
 
     def test_create_event_waits_for_explicit_confirmation(self):
         from datetime import datetime
