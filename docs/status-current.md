@@ -16,37 +16,34 @@
 
 **Prioridad:** entregar primero un asistente personal local, básico y utilizable. No completar la arquitectura avanzada antes de tener valor funcional.
 
-### Base existente
-- Consola local python -m atlas, Ollama y streaming.
-- Conversaciones y mensajes persistidos en SQLite; recuperación de conversación activa y administración.
-- Historial durable y proyección acotada al modelo.
-- PR #31 añade un segundo SQLite local para recuerdos y agenda; la memoria personal se recupera por palabras clave y se incorpora al contexto de Ollama.
-
-### MVP implementado en PR #31
-- Memoria personal explícita: /remember, /memories, /forget ID CONFIRM.
-- Recuperación contextual léxica acotada para respuestas normales y streaming.
+### Base y MVP implementado en PR #31
+- Consola local, Ollama, streaming e historial conversacional SQLite.
+- Memoria personal explícita y recuperación léxica acotada para el contexto de Ollama.
 - Tareas/eventos con SQLite V2, repositorio, manager y comandos explícitos.
-- Primera interpretación natural limitada para crear tareas/eventos y consultar tareas/próximos eventos.
-- La creación natural muestra una propuesta y requiere «sí» antes de escribir. «No» descarta la propuesta.
-- El intérprete usa JSON de esquema cerrado; Atlas valida campos y fechas. El modelo no accede a SQLite, SQL, archivos ni herramientas.
+- Interpretación natural limitada para crear tareas/eventos y consultar tareas/próximos eventos.
+- La creación natural presenta una propuesta y requiere «sí» antes de escribir; «no» descarta.
+- El intérprete devuelve JSON de esquema cerrado. Atlas valida y ejecuta casos de uso concretos.
+
+### Fechas relativas de eventos — nuevo incremento
+- ATLAS_TIMEZONE configura explícitamente la zona horaria IANA para interpretar expresiones relativas; ejemplo: America/Santo_Domingo.
+- Expresiones iniciales: hoy, mañana, pasado mañana y días de la semana, combinados con una hora explícita como «a las nueve», «a las 15:30» o «a las 3 de la tarde».
+- El modelo copia la frase temporal literal; Atlas la resuelve con RelativeDateTimeResolver, el reloj del sistema y zoneinfo. El modelo no calcula ni inventa el timestamp.
+- La fecha/hora resuelta se muestra antes de pedir confirmación. Solo «sí» guarda el evento.
+- Sin ATLAS_TIMEZONE, la operación falla de forma cerrada y pide configurar la zona.
+- Horas locales inexistentes o ambiguas por DST se rechazan; el usuario puede usar ISO-8601 con offset explícito.
+- No se resuelven fechas relativas para vencimientos de tareas ni filtros temporales de consultas.
 
 ### Límites de la interpretación natural
 - No completa, cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
-- No interpreta fechas relativas ni vencimientos naturales de tareas. Un evento exige un ISO-8601 con offset escrito literalmente por el usuario.
-- No hay filtros naturales por día, notificaciones, recurrencias, scheduler ni calendarios externos.
+- No hay vencimientos naturales de tareas, filtros por día/periodo, notificaciones, recurrencias, scheduler ni calendarios externos.
 - El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
-- La respuesta de éxito utiliza datos devueltos por el manager, no afirmaciones del modelo.
-
-### Validación comunicada
-El propietario reportó Ran 50 tests in 0.070s — OK para el incremento anterior de memoria operativa. Las nuevas pruebas test_operational_intent.py, test_operational_assistant.py y la composición CLI de lenguaje natural quedan pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
-
-### Límites transversales
-- Conversaciones, recuerdos y operaciones permanecen en archivos separados según el diseño; el archivo de memoria/agenda es distinto de la base conversacional.
+- El modelo no accede a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
-- No ejecutar comandos arbitrarios, no permitir SQL generado por el modelo y no dar acceso directo del modelo a los almacenes.
-- Cognee, Memory Engine/Gateway/CAM para este flujo, audio/Telegram, calendarios externos, agentes, Skills y autonomía general siguen aplazados.
 
-**Siguiente paso:** validar localmente la nueva capa natural en Debian; después corregir cualquier fallo antes de ampliar operaciones o añadir interpretación de fechas relativas.
+### Validación local comunicada
+El propietario reportó Ran 79 tests in 0.096s — OK para el incremento anterior, incluida la primera integración natural. El resolvedor de fechas relativas y sus nuevas pruebas se añadieron después; quedan pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** ejecutar en Debian las pruebas focalizadas de fechas relativas, intención, asistente natural y composición CLI. Corregir cualquier fallo antes de ampliar la gramática.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
