@@ -24,12 +24,13 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 4. Implementado: primera integración natural de creación/listado con confirmación.
 5. Implementado y validado localmente: fechas relativas para eventos; el propietario reportó 93 pruebas OK.
 6. Implementado en código, pendiente de validación local: vencimientos relativos/absolutos de tareas con confirmación.
-7. Posterior: filtros naturales de consulta por fecha, después de definir sus reglas y validarlas.
+7. Implementado en código, pendiente de validación local: consultas naturales de tareas/eventos por día relativo concreto.
+8. Posterior: ampliar filtros a periodos semanales o rangos explícitos solo después de validar el alcance actual.
 
 ### Límites vigentes
 - ATLAS_TIMEZONE debe ser una zona IANA explícita. Sin ella, las fechas relativas no se resuelven.
 - Horas DST inexistentes/ambiguas se rechazan.
-- Se admiten vencimientos relativos para tareas; los filtros temporales naturales siguen pendientes.
+- Se admiten vencimientos relativos de tareas y consultas por día relativo concreto; periodos amplios y filtros por hora siguen pendientes.
 - No hay notificaciones, scheduler, recurrencias ni calendarios externos.
 - El backup cifrado de conversaciones no incluye el archivo separado de memoria/agenda.
 - Cognee, Memory Engine/Gateway/CAM, audio, Telegram, agentes, Skills y autonomía general siguen aplazados.
@@ -187,7 +188,7 @@ El propietario reportó la suite completa: **1,513 tests — OK**. Esta evidenci
 
 PR #31 añade una capa natural limitada sobre las operaciones locales ya existentes. El intérprete Ollama devuelve una propuesta JSON de catálogo cerrado. Atlas valida y solo permite crear tareas, crear eventos, listar tareas abiertas y listar próximos eventos. La creación exige confirmación explícita del propietario.
 
-La fecha y ubicación de un evento deben estar presentes literalmente en el mensaje original; el inicio requiere offset ISO-8601. No se infieren fechas relativas ni vencimientos de tareas. Las consultas filtradas por fecha y las operaciones naturales de completar/cancelar/reprogramar permanecen pendientes. Los mensajes sin indicios de agenda omiten la clasificación y siguen por el chat normal.
+La fecha y ubicación de un evento deben estar presentes literalmente en el mensaje original; el inicio requiere offset ISO-8601. No se infieren fechas relativas ni vencimientos de tareas. Las consultas por día relativo concreto ya están implementadas; los periodos amplios y las operaciones naturales de completar/cancelar/reprogramar permanecen pendientes. Los mensajes sin indicios de agenda omiten la clasificación y siguen por el chat normal.
 
 El propietario informó 50 pruebas OK para el incremento anterior de memoria operativa. Las nuevas pruebas de intención y composición CLI están pendientes de ejecución local. El siguiente paso es validar este incremento en Debian, no ampliar todavía el catálogo ni construir un scheduler.
 
@@ -195,4 +196,4 @@ El propietario informó 50 pruebas OK para el incremento anterior de memoria ope
 
 PR #31 añade vencimientos naturales a la creación de tareas. El almacenamiento ya tenía `due_at`, por lo que no se requiere migración. La integración acepta fecha relativa literal (con o sin hora) o fecha ISO-8601 literal con offset. Una fecha sin hora usa 23:59 en `ATLAS_TIMEZONE`; una hora explícita se conserva. La propuesta requiere confirmación antes de guardar.
 
-Pendiente: validación local en Debian de las pruebas nuevas. No se añaden todavía filtros naturales por fecha, notificaciones, scheduler ni recurrencias.
+Pendiente: validación local en Debian de las pruebas nuevas. No se añaden todavía filtros por hora o periodos amplios, notificaciones, scheduler ni recurrencias.
