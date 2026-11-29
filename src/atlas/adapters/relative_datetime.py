@@ -21,6 +21,12 @@ _DATE_PATTERN = re.compile(
     r"(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo)\b",
     re.IGNORECASE,
 )
+_DATE_ONLY_PATTERN = re.compile(
+    r"^(?P<relative>hoy|mañana|pasado\\s+mañana|"
+    r"(?:(?:el\\s+)?(?:este|próximo|proximo)\\s+|el\\s+)"
+    r"(?P<weekday>lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo))$",
+    re.IGNORECASE,
+)
 _TIME_PATTERN = re.compile(
     r"\ba\s+las\s+(?P<hour>\d{1,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)"
     r"(?::(?P<minute>\d{2}))?"
@@ -48,17 +54,16 @@ class RelativeDateTimeResolver:
         """Devuelve [medianoche local, medianoche del día siguiente) para un día relativo."""
         if not isinstance(expression, str) or not expression.strip():
             raise ContractError("falta la expresión del día que se desea consultar")
-        matches = list(_DATE_PATTERN.finditer(expression))
-        if len(matches) != 1:
-            raise ContractError("indica un solo día: hoy, mañana, pasado mañana o un día de la semana")
-        if _TIME_PATTERN.search(expression):
-            raise ContractError("las consultas por día no admiten un filtro de hora")
-        match = matches[0]
+        match = _DATE_ONLY_PATTERN.fullmatch(expression.strip())
+        if match is None:
+            raise ContractError(
+                "indica solo hoy, mañana, pasado mañana o un día de semana, sin hora"
+            )
         now = self._clock.now()
         if now.tzinfo is None or now.utcoffset() is None:
             raise ContractError("el reloj debe devolver un instante con zona horaria")
         local_now = now.astimezone(self._timezone)
-        token = match.group(0).casefold()
+        token = match.group("relative").casefold()
         if token == "hoy":
             target_date = local_now.date()
         elif token == "mañana":
@@ -66,7 +71,7 @@ class RelativeDateTimeResolver:
         elif token == "pasado mañana":
             target_date = local_now.date() + timedelta(days=2)
         else:
-            weekday = _WEEKDAYS[match.group(1).casefold()]
+            weekday = _WEEKDAYS[match.group("weekday").casefold()]
             days_ahead = (weekday - local_now.weekday()) % 7
             target_date = local_now.date() + timedelta(days=days_ahead)
         start = datetime.combine(target_date, time.min, tzinfo=self._timezone)
