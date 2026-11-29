@@ -407,7 +407,7 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
             )), date_resolver=resolver,
         )
         result = assistant.handle("¿Qué tareas vencen mañana?")
-        self.assertIn("Tareas con vencimiento en el periodo consultado", result)
+        self.assertIn("No tienes tareas pendientes para mañana", result)
         self.assertEqual(resolver.expressions, ["mañana"])
         self.assertEqual(manager.list_calls[0], {
             "kind": "task", "status": "open", "from_at": start, "until_at": end,
@@ -445,7 +445,7 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
             )), date_resolver=resolver,
         )
         result = assistant.handle("¿Qué tareas vencen esta semana?")
-        self.assertIn("Tareas con vencimiento en el periodo consultado", result)
+        self.assertIn("No tienes tareas pendientes para esta semana", result)
         self.assertEqual(manager.list_calls[0]["from_at"], start)
         self.assertEqual(manager.list_calls[0]["until_at"], end)
         self.assertEqual(manager.created, [])
