@@ -12,7 +12,7 @@ def _parse_datetime(value: str) -> datetime:
 
 class OperationalMemoryConsoleCommands:
     def __init__(self, manager: OperationalMemoryManager) -> None:
-        if any(not callable(getattr(manager,n,None)) for n in ("create_task","create_event","list","complete_task","cancel","reschedule_event")):
+        if any(not callable(getattr(manager,n,None)) for n in ("create_task","create_event","list","list_upcoming_events","complete_task","cancel","reschedule_event")):
             raise ContractError("manager operativo inválido")
         self._manager=manager
 
@@ -53,7 +53,7 @@ class OperationalMemoryConsoleCommands:
                 if action=="cancel": return f"Evento cancelado: {self._manager.cancel(rest).title}"
                 return "Uso: /event add <inicio-ISO-8601> | <título> | [ubicación] | /event move <id> <inicio-ISO-8601> | /event cancel <id>"
             if command=="/events":
-                items=self._manager.list(kind="event",status=None if argument=="all" else "open")
+                items=self._manager.list(kind="event",status=None) if argument=="all" else self._manager.list_upcoming_events()
                 return "Eventos:\n"+("\n".join(self._format(x) for x in items) if items else "No hay eventos.")
         except (AtlasError,ValueError) as exc: return f"No se pudo ejecutar el comando: {exc}"
         return None
