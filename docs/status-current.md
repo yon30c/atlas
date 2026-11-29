@@ -34,16 +34,17 @@
 - Los vencimientos relativos de tareas y los filtros naturales por día concreto ya están implementados; los filtros por hora y periodos amplios siguen pendientes.
 
 ### Límites de la interpretación natural
-- No completa, cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
-- No hay filtros por hora o periodos amplios, notificaciones, recurrencias, scheduler ni calendarios externos.
+- La finalización natural de tareas está implementada en el código de PR #31: exige título literal, coincidencia exacta y única entre tareas abiertas, muestra la tarea/ID y requiere confirmación. La validación local de este incremento está pendiente.
+- No cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
+- No hay filtros por hora ni rangos arbitrarios; tampoco notificaciones, recurrencias, scheduler ni calendarios externos.
 - El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
 - El modelo no accede a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
 
 ### Validación local comunicada
-El propietario reportó 121 pruebas — OK en Debian para el incremento de consultas naturales por día, además de las validaciones previas de fechas relativas de eventos y vencimientos de tareas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+El propietario reportó 127 pruebas — OK en Debian para el incremento de consultas naturales por día y semana, además de las validaciones previas de fechas relativas de eventos y vencimientos de tareas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** estudiar y definir el contrato para consultas naturales por periodos (por ejemplo, «esta semana»), antes de implementar. Mantener separados los filtros de vencimientos de tareas y fechas de eventos, y preservar la zona horaria explícita.
+**Siguiente paso:** validar localmente la finalización natural de tareas. La búsqueda usa coincidencia exacta y única de título; las tareas duplicadas o no encontradas no se modifican. La confirmación conserva el ID resuelto y el manager vuelve a validar que la tarea siga abierta.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
@@ -336,4 +337,16 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
-Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Incremento PR #31 — completar tareas en lenguaje natural (2026-11-29)
+
+Se añade la acción cerrada `complete_task` al intérprete natural. El modelo solo puede proponer el título literal presente en el mensaje; no genera ni elige identificadores.
+
+- Atlas consulta tareas abiertas y exige coincidencia exacta, sin búsqueda parcial ni selección difusa.
+- Si no hay coincidencia o existen títulos duplicados, no se propone ninguna escritura y se indica usar los comandos explícitos.
+- Si existe una única coincidencia, Atlas muestra título e ID y solicita «sí»/«no».
+- La confirmación llama a `OperationalMemoryManager.complete_task(entry_id)`, que vuelve a comprobar tipo y estado abierto antes de actualizar.
+- Ollama no accede a SQLite, repositorios ni herramientas; el flujo queda mediado por el manager.
+
+**Estado:** implementación y pruebas añadidas en la rama; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
