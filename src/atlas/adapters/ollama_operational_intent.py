@@ -5,7 +5,7 @@ from atlas.ports.llm import LLMMessage, LLMMessageRole, LLMRequest, LLMResponse
 
 
 _OPERATIONAL_INTENT_PROMPT = """Eres un clasificador de intención para Atlas.
-Tu única tarea es clasificar si el mensaje solicita crear, completar o consultar tareas/eventos.
+Tu única tarea es clasificar si el mensaje solicita crear, completar, cancelar o consultar tareas/eventos.
 No ejecutes nada, no inventes datos y no respondas con prosa.
 Devuelve exclusivamente un objeto JSON válido con exactamente estas ocho claves:
 {"action":"...","title":"","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}
@@ -18,6 +18,7 @@ Acciones permitidas:
 - list_tasks: consultar/listar tareas; puede incluir date_expression para un día relativo concreto o un periodo semanal soportado.
 - list_events: consultar/listar próximos eventos; puede incluir date_expression para un día relativo concreto o un periodo semanal soportado.
 - complete_task: marcar como completada una tarea abierta identificada por su título literal. Copia en title únicamente el título exacto que aparece en el mensaje.
+- cancel_task: cancelar una tarea abierta identificada por su título literal. Copia en title únicamente el título exacto que aparece en el mensaje.
 
 Reglas obligatorias:
 - Nunca inventes fechas, horas, zona horaria, offset, ubicación ni título.
@@ -27,8 +28,9 @@ Reglas obligatorias:
 - Para list_tasks, date_expression filtra por due_at; para list_events, filtra por starts_at. Si el usuario pide un día concreto (hoy, mañana, pasado mañana o un día de semana), copia en date_expression la frase exacta del día. También admite «esta semana», «la próxima semana», «la proxima semana» y «la semana que viene»; copia literalmente la expresión completa. Atlas resolverá el intervalo local con semanas de lunes 00:00 a lunes siguiente 00:00 usando ATLAS_TIMEZONE. No incluyas horas ni calcules fechas. Otros periodos o rangos no soportados usan clarification.
 - Si el usuario expresa que quiere guardar un dato personal (por ejemplo, "recuerda que mi servidor se llama..."), usa none para que el chat responda; no lo conviertas en tarea. "Recuérdame hacer X" puede ser create_task con o sin vencimiento; copia cualquier fecha literal en los campos de vencimiento.
 - No clasifiques comandos explícitos /remember como tareas.
-- Para complete_task, el título debe ser una frase literal del mensaje original. No inventes IDs ni elijas entre tareas similares; Atlas localizará una coincidencia exacta y pedirá confirmación antes de completar.
-- No propongas cancelar, borrar, modificar ni reprogramar registros en esta versión; pide aclaración e indica que esa operación aún no está disponible en lenguaje natural.
+- Para complete_task y cancel_task, el título debe ser una frase literal del mensaje original. No inventes IDs ni elijas entre tareas similares; Atlas localizará una coincidencia exacta y única y pedirá confirmación antes de completar o cancelar.
+- La cancelación natural solo aplica a tareas abiertas. No interpretes borrar/eliminar registros ni cancelar eventos como cancel_task; usa clarification para esas solicitudes.
+- No propongas cancelar eventos, borrar registros, modificar tareas ni reprogramar eventos en lenguaje natural; pide aclaración para esas solicitudes.
 - Si faltan datos esenciales, usa clarification.
 - Para none, los otros siete campos deben ser cadenas vacías. Para list_tasks/list_events, los otros seis campos deben ser vacíos; date_expression es opcional y debe copiarse literalmente (día o periodo semanal admitido).
 - Para create_task, title es obligatorio; puede contener due_at o time_expression, pero nunca ambos. starts_at, location, clarification y date_expression deben ser vacíos.
