@@ -101,8 +101,8 @@ class ConsoleOperationalAssistant:
                     items = self._manager.list(kind="task", status="open")
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar las tareas: {exc}"
-            heading = "Tareas con vencimiento ese día:\n" if intent.date_expression else "Tareas pendientes:\n"
-            empty = "No tienes tareas con vencimiento ese día." if intent.date_expression else "No tienes tareas pendientes."
+            heading = "Tareas con vencimiento en el periodo consultado:\n" if intent.date_expression else "Tareas pendientes:\n"
+            empty = "No tienes tareas con vencimiento en el periodo consultado." if intent.date_expression else "No tienes tareas pendientes."
             return heading + (
                 "\n".join(f"- {self._format(item)}" for item in items)
                 if items else empty
@@ -118,11 +118,11 @@ class ConsoleOperationalAssistant:
                     items = self._manager.list_upcoming_events()
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar los eventos: {exc}"
-            heading = "Eventos para el día:\n" if intent.date_expression else "Próximos eventos:\n"
+            heading = "Eventos para el periodo consultado:\n" if intent.date_expression else "Próximos eventos:\n"
             return heading + (
                 "\n".join(f"- {self._format(item)}" for item in items)
                 if items else (
-                    "No tienes eventos para ese día."
+                    "No tienes eventos para el periodo consultado."
                     if intent.date_expression else "No tienes próximos eventos."
                 )
             )
