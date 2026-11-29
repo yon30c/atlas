@@ -44,6 +44,32 @@ class RelativeDateTimeResolver:
         self.timezone_name = timezone_name.strip()
         self._clock = clock
 
+    def resolve_date_range(self, expression: str) -> tuple[datetime, datetime]:
+        """Devuelve [medianoche local, medianoche del día siguiente) para un día relativo."""
+        if not isinstance(expression, str) or not expression.strip():
+            raise ContractError("falta la expresión del día que se desea consultar")
+        match = _DATE_PATTERN.search(expression)
+        if match is None:
+            raise ContractError("indica hoy, mañana, pasado mañana o un día de la semana")
+        now = self._clock.now()
+        if now.tzinfo is None or now.utcoffset() is None:
+            raise ContractError("el reloj debe devolver un instante con zona horaria")
+        local_now = now.astimezone(self._timezone)
+        token = match.group(0).casefold()
+        if token == "hoy":
+            target_date = local_now.date()
+        elif token == "mañana":
+            target_date = local_now.date() + timedelta(days=1)
+        elif token == "pasado mañana":
+            target_date = local_now.date() + timedelta(days=2)
+        else:
+            weekday = _WEEKDAYS[match.group(1).casefold()]
+            days_ahead = (weekday - local_now.weekday()) % 7
+            target_date = local_now.date() + timedelta(days=days_ahead)
+        start = datetime.combine(target_date, time.min, tzinfo=self._timezone)
+        end = datetime.combine(target_date + timedelta(days=1), time.min, tzinfo=self._timezone)
+        return start, end
+
     def resolve_due_date(self, expression: str) -> datetime:
         """Resuelve un vencimiento; una fecha sin hora vence al final del día local."""
         if not isinstance(expression, str) or not expression.strip():
