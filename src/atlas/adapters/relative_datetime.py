@@ -97,6 +97,10 @@ class RelativeDateTimeResolver:
         if first.utcoffset() != second.utcoffset():
             raise ContractError("esa hora local es ambigua por el cambio horario; usa fecha ISO con offset")
         if first <= local_now:
-            if date_token in {"hoy"} or date_match.group(1) if date_match.lastindex else False:
-                raise ContractError("la hora indicada ya pasó; especifica otro día")
+            if date_token == "hoy":
+                raise ContractError("la hora indicada hoy ya pasó; especifica otro día")
+            if date_match.group(1) is not None and target_date == local_now.date():
+                target_date += timedelta(days=7)
+                local_naive = datetime.combine(target_date, time(hour, minute))
+                first = local_naive.replace(tzinfo=self._timezone, fold=0)
         return first
