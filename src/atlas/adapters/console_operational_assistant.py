@@ -1,4 +1,6 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
+import sqlite3
+
 from atlas.application.operational_memory_manager import OperationalMemoryManager
 from atlas.core.errors import AtlasError, ContractError
 from atlas.personal_memory.operational_intents import OperationalIntent
@@ -10,8 +12,9 @@ class ConsoleOperationalAssistant:
     _OPERATIONAL_HINTS = (
         "tarea", "tareas", "pendiente", "pendientes", "recuérdame", "recuerdame",
         "recordatorio", "recordatorios", "agenda", "evento", "eventos", "cita",
-        "citas", "agend", "program", "anota", "apunta", "qué tengo", "que tengo",
-        "próximos", "proximos", "mis tareas", "my tasks", "schedule", "remind me",
+        "citas", "agend", "program", "anota", "apunta", "recuerda", "recordar",
+        "tengo que", "qué tengo", "que tengo", "próximos", "proximos",
+        "mis tareas", "my task", "my tasks", "schedule", "remind me",
     )
 
     def __init__(self, manager: OperationalMemoryManager, interpreter) -> None:
@@ -50,7 +53,7 @@ class ConsoleOperationalAssistant:
                         location=intent.location,
                     )
                     return f"Evento creado: {self._format(item)}"
-            except (AtlasError, ValueError) as exc:
+            except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No se pudo guardar la propuesta: {exc}"
             return "La propuesta ya no está disponible."
         if answer in {"no", "no.", "cancelar", "cancela"}:
@@ -79,13 +82,19 @@ class ConsoleOperationalAssistant:
         if intent.action == "clarification":
             return intent.clarification
         if intent.action == "list_tasks":
-            items = self._manager.list(kind="task", status="open")
+            try:
+                items = self._manager.list(kind="task", status="open")
+            except (AtlasError, sqlite3.Error) as exc:
+                return f"No pude consultar las tareas: {exc}"
             return "Tareas pendientes:\n" + (
                 "\n".join(f"- {self._format(item)}" for item in items)
                 if items else "No tienes tareas pendientes."
             )
         if intent.action == "list_events":
-            items = self._manager.list_upcoming_events()
+            try:
+                items = self._manager.list_upcoming_events()
+            except (AtlasError, sqlite3.Error) as exc:
+                return f"No pude consultar los eventos: {exc}"
             return "Próximos eventos:\n" + (
                 "\n".join(f"- {self._format(item)}" for item in items)
                 if items else "No tienes próximos eventos."
