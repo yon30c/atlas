@@ -35,7 +35,7 @@
 
 ### Límites de la interpretación natural
 - La finalización natural de tareas está implementada en el código de PR #31: exige título literal, coincidencia exacta y única entre tareas abiertas, muestra la tarea/ID y requiere confirmación. El propietario reportó 133 pruebas OK en Debian para este incremento.
-- La cancelación natural de tareas está implementada en el código del incremento actual: requiere título literal, coincidencia exacta y única y confirmación; el manager vuelve a validar que siga abierta. Está pendiente de validación local. Cancelar eventos, borrar registros y reprogramar siguen en comandos explícitos.
+- La cancelación natural de tareas está implementada y validada localmente: requiere título literal, coincidencia exacta y única y confirmación; el manager vuelve a validar que siga abierta. La reprogramación natural de eventos está implementada en el incremento actual y pendiente de validación local. Cancelar eventos y borrar registros siguen en comandos explícitos.
 - No hay filtros por hora ni rangos arbitrarios; tampoco notificaciones, recurrencias, scheduler ni calendarios externos.
 - El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
 - El modelo no accede a SQLite, SQL, archivos, shell ni herramientas genéricas.
