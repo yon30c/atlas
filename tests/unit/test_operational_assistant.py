@@ -243,6 +243,24 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertEqual(manager.list_calls[0]["from_at"], start)
         self.assertEqual(manager.list_calls[0]["until_at"], end)
 
+    def test_list_tasks_for_week_passes_monday_to_monday_range(self):
+        from datetime import datetime
+        start = datetime.fromisoformat("2026-11-23T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-11-30T00:00:00-04:00")
+        manager = FakeManager()
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "list_tasks", date_expression="esta semana",
+            )), date_resolver=resolver,
+        )
+        result = assistant.handle("¿Qué tareas vencen esta semana?")
+        self.assertIn("Tareas con vencimiento en el periodo consultado", result)
+        self.assertEqual(manager.list_calls[0]["from_at"], start)
+        self.assertEqual(manager.list_calls[0]["until_at"], end)
+        self.assertEqual(manager.created, [])
+
     def test_relative_day_query_without_timezone_fails_closed(self):
         manager = FakeManager()
         assistant = ConsoleOperationalAssistant(
