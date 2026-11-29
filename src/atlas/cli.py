@@ -31,7 +31,7 @@ from atlas.assistant.local_console import LocalConsoleRequestFactory, LocalModeR
 from atlas.assistant.service import AssistantService
 from atlas.ports.llm import LLMProvider
 
-DEFAULT_MODEL = "gemma4:e2b"
+DEFAULT_MODEL = "gemma4:e2b-it-q4_K_M"
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 DEFAULT_CONVERSATION_HISTORY_TURNS = 8
 DEFAULT_CONVERSATION_MESSAGE_CHARS = 2000
