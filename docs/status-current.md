@@ -323,3 +323,17 @@ Se amplía el clasificador cerrado con `date_expression` opcional para `list_tas
 El manager y el repositorio SQLite aceptan `until_at` exclusivo además de `from_at`, de modo que se excluyen registros del día siguiente. Las tareas se filtran por `due_at`; los eventos, por `starts_at`. Las consultas son de solo lectura y devuelven únicamente registros abiertos. Sin `ATLAS_TIMEZONE`, las consultas relativas fallan de forma cerrada.
 
 No se admiten todavía periodos como «esta semana», filtros por hora ni consultas combinadas de tareas y eventos. Se añadieron pruebas de contrato, límites de SQLite, resolución de intervalos, flujo de asistente y composición CLI. **Pendientes de ejecución local en Debian.** No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Incremento PR #31 — consultas naturales por semana (2026-11-29)
+
+Se amplía la consulta natural de agenda con periodos semanales, manteniendo el contrato cerrado y el acceso de solo lectura.
+
+- Expresiones admitidas: «esta semana», «la próxima semana», «la proxima semana» y «la semana que viene».
+- Las semanas siguen calendario ISO: comienzan el lunes a las 00:00 locales y terminan el lunes siguiente a las 00:00 (límite superior exclusivo).
+- «Esta semana» incluye la semana calendario actual completa, incluso los días anteriores al momento de consulta; «la próxima semana» comienza el lunes siguiente.
+- Se usa ATLAS_TIMEZONE y el intervalo se pasa al manager/repositorio existente. Tareas filtran por due_at; eventos por starts_at; solo registros abiertos.
+- El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
+- Los resultados se describen como correspondientes al periodo consultado, no a un único día.
+
+Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
