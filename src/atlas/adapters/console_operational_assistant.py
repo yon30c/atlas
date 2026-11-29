@@ -132,7 +132,7 @@ class ConsoleOperationalAssistant:
             self._pending_task_due = None
             self._pending_task_id = task.entry_id
             return (
-                f"{operation} tarea: {self._format(task)}\\n"
+                f"{operation} tarea: {self._format(task)}\n"
                 "¿Confirmas? Responde «sí» o «no»."
             )
         if intent.action == "list_tasks":
