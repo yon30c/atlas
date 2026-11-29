@@ -1,6 +1,6 @@
 # Evaluación y adaptación de Cognee para Atlas Memory Engine
 
-> Estado: decisión de iniciar evaluación; no autoriza instalación, integración ni cambios en el servidor.
+> Estado: adopción mediante adaptador Atlas aprobada como dirección arquitectónica el 29-11-2026. La versión concreta y la integración requieren inspección estática y PoC aislada; no autoriza instalación en el host ni cambios en el servidor.
 > Rama documental: `feature/terminal-commands`.
 > Repositorio de Atlas: `yon30c/atlas`.
 > Fecha de registro: 17 de noviembre de 2026.
@@ -9,20 +9,21 @@
 
 Evaluar Cognee como base tecnológica candidata para determinadas capacidades de Atlas Memory Engine. La intención no es adoptar Cognee como sistema de memoria completo ni adaptar Atlas a su arquitectura. Primero se analizará el proyecto externo y, posteriormente, se conservarán o adaptarán únicamente los componentes que aporten valor a los requisitos de Atlas.
 
-La dirección acordada es construir una solución de memoria propia de Atlas, potencialmente **basada parcialmente en Cognee**, manteniendo Cognee intercambiable y evitando dependencias innecesarias.
+La dirección aprobada es construir una solución de memoria propia de Atlas apoyada en Cognee mediante un adaptador, manteniendo Cognee intercambiable y evitando dependencias innecesarias. Cognee aporta capacidades cognitivas seleccionadas; Atlas conserva autoridad, identidad, scopes, CAM, propiedad, procedencia, versiones, aprobación, retención y olvido.
 
 ## 2. Decisión de trabajo
 
-Se adopta la siguiente estrategia inicial:
+La estrategia aprobada es:
 
-1. Mantener Cognee como dependencia externa e intacta durante la primera etapa.
-2. Analizar su arquitectura, módulos, dependencias, contratos, almacenamiento y ciclo de procesamiento.
-3. Identificar qué capacidades se pueden reutilizar a través de un adaptador sin modificar Cognee.
-4. Crear una prueba de concepto aislada y no privilegiada únicamente después de revisar el análisis y acordar su alcance.
-5. Determinar con evidencia si conviene mantener la dependencia, crear un fork o extraer selectivamente módulos.
-6. Adaptar la selección final a los contratos y políticas de Atlas, no al revés.
+1. Mantener Cognee externo e intacto, consumido exclusivamente mediante un adaptador de Atlas.
+2. Completar la inspección estática de arquitectura, APIs, dependencias, almacenamiento y ciclo de procesamiento.
+3. Fijar versión/tag/commit y verificar licencia y dependencias transitivas.
+4. Crear una PoC aislada y no privilegiada con datos sintéticos.
+5. Integrar únicamente capacidades demostradas y necesarias para memoria personal: ingesta/procesamiento, entidades/relaciones, grafo y recuperación semántica.
+6. No crear un fork ni extraer código preventivamente; reconsiderar solo con evidencia técnica.
+7. Mantener contratos y políticas Atlas como autoridad, no adaptar el dominio para heredar permisos o semántica de Cognee.
 
-**No instalar Cognee todavía.** La primera actividad es análisis estático del repositorio y de sus dependencias. Cualquier instalación o ejecución de código externo requerirá una decisión posterior y un entorno aislado aprobado.
+La decisión de usar Cognee está aprobada; su versión e integración concreta no. No instalar en el servidor Debian ni ejecutar código externo en el entorno principal durante la revisión estática.
 
 ## 3. Capacidades de Cognee que interesa evaluar
 
@@ -58,17 +59,21 @@ El motor semántico no concede permisos. Una coincidencia en un embedding o una 
 
 ## 5. Modelo conceptual de memoria para Atlas
 
-La conversación identificó tres dimensiones que deben diseñarse formalmente. Esta sección registra la dirección conceptual, no un esquema definitivo.
+La dirección de producto actual prioriza memoria personal y memoria operativa. La memoria de proyecto permanece como dominio futuro y no forma parte del incremento inmediato.
 
 ### 5.1 Memoria personal
 
 Conocimiento persistente asociado a un usuario: preferencias, contexto personal, decisiones y hechos que el usuario quiera conservar. Debe tener propietario, procedencia, estado, vigencia y reglas de acceso.
 
-### 5.2 Memoria de proyecto
+### 5.2 Memoria operativa (dominio separado)
+
+Agenda, eventos, citas, tareas, pendientes y recordatorios se almacenarán en un dominio estructurado propio, con servicios y estados canónicos. Este dominio no se implementa como memoria semántica de Cognee ni depende de similitud vectorial para determinar fechas, estados o existencia de registros. Cognee no será fuente de verdad operativa.
+
+### 5.3 Memoria de proyecto (fuera de prioridad inmediata)
 
 Conocimiento asociado a un proyecto: objetivos, requisitos, decisiones, documentación, arquitectura, restricciones, estado y contexto operativo. Debe permanecer aislado de otros proyectos salvo autorización explícita.
 
-### 5.3 Memoria relacional o Graph Memory
+### 5.4 Memoria relacional o Graph Memory
 
 Capa que conecta recuerdos, entidades y conceptos para descubrir relaciones y mejorar la recuperación contextual. Atlas debería poder detectar relaciones candidatas aunque el usuario no haya declarado explícitamente que dos recuerdos están relacionados.
 
@@ -86,23 +91,27 @@ La relación entre memoria personal y memoria de proyecto no se habilitará por 
 
 ## 6. Arquitectura candidata
 
-La arquitectura de referencia para la evaluación es:
+La arquitectura de referencia es:
 
 ```
-Atlas Assistant / casos de uso
-             |
-      Atlas Memory Gateway
-             |
-    Atlas Memory Application
-             |
-      Cognee Adapter
-             |
-       Cognee Core
-             |
-  Graph / Vector / Relational stores
-             |
-     Local model providers
+                 Atlas Assistant
+                       |
+          Context Assembly / LLM Router
+             /                    \\
+   Memory Gateway             Operational Services
+         |                           |
+   Atlas Memory Engine        Structured Operational Store
+         |                           |
+   Canonical personal data     Events / Tasks / Reminders
+         |
+    Cognee Adapter
+         |
+      Cognee Core
+         |
+  Graph / Vector / selected stores
 ```
+
+El modelo LLM recibe una proyección contextual autorizada y genera la respuesta natural. No se comunica directamente con los almacenes.
 
 Responsabilidades:
 
@@ -110,7 +119,8 @@ Responsabilidades:
 - **Atlas Memory Application:** ciclo de vida del recuerdo, propuestas, versiones, procedencia, retención y auditoría.
 - **Cognee Adapter:** traduce los contratos propios de Atlas a las operaciones del motor y normaliza sus resultados.
 - **Cognee Core:** capacidades seleccionadas de ingesta, extracción, grafo y recuperación.
-- **Backends:** almacenamiento relacional, grafo y vectorial, elegidos después de revisar compatibilidad y necesidades reales.
+- **Backends Cognee:** almacenamiento relacional, grafo y vectorial seleccionados después de revisar compatibilidad y necesidades reales; son infraestructura de recuperación derivada, no autoridad de Atlas.
+- **Operational Store:** almacenamiento estructurado independiente para agenda, citas, tareas y recordatorios; fuente de verdad del estado operativo.
 - **Proveedor de modelos:** inicialmente se evaluará compatibilidad con modelos locales/Ollama, sin asumir que todos los flujos funcionarán igual con cada modelo.
 
 Los nombres y límites de los componentes son una arquitectura candidata. Se deberán contrastar con los módulos existentes de Memory Engine y evitar duplicar infraestructura ya implementada.
@@ -217,7 +227,11 @@ La decisión debe considerar funcionalidad, seguridad, licencias, mantenibilidad
 
 ### Etapa 5 — Integración progresiva con Atlas
 
-La integración con Assistant solo comenzará cuando Memory Engine tenga persistencia real, autorización, aislamiento, ciclo de vida y auditoría suficientes para el flujo seleccionado. Se respetará el orden general de integración de Atlas y el Recovery Gate seguirá cerrado hasta satisfacer sus propios criterios.
+La integración comenzará por memoria personal, una vez que el flujo canónico de persistencia, autorización, aislamiento, ciclo de vida y auditoría sea suficiente. El adaptador Cognee indexará y recuperará únicamente datos autorizados y reconciliables con Atlas.
+
+La memoria operativa se implementará en su dominio estructurado independiente. Assistant consultará ambos dominios a través de servicios y ensamblará el contexto que recibe el LLM. En mutaciones, el servicio devolverá un resultado estructurado al modelo para que este redacte la confirmación conversacional.
+
+Se respetará el orden general de integración de Atlas y el Recovery Gate seguirá cerrado hasta satisfacer sus propios criterios.
 
 ## 10. Criterios de aceptación de la evaluación
 
