@@ -390,3 +390,16 @@ Se corrige la experiencia de consulta semanal de eventos y tareas:
 - La consulta continúa siendo read-only. No se amplían las operaciones de escritura ni el catálogo de mutaciones.
 
 **Estado:** implementación y pruebas focalizadas añadidas en PR #31. **Validación local pendiente** de ejecución por el propietario en Debian; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub. Las 127 pruebas comunicadas anteriormente validan el incremento semanal previo, no estos cambios nuevos.
+
+## Incremento — continuidad conversacional en consultas operativas (2026-11-29)
+
+- Las respuestas naturales de consultas de eventos y tareas usan el mismo historial persistido de la conversación activa. `ConsoleOperationalAssistant` recupera los últimos 16 mensajes, los entrega a `OllamaOperationalResponseFormatter` y guarda cada turno operativo atendido en el repositorio de conversaciones.
+- Gemma recibe por separado el historial conversacional y los hechos actuales que Atlas acaba de recuperar de `OperationalMemoryManager`. El historial ayuda a resolver referencias y reconocer repeticiones; no es fuente de verdad. Los hechos actuales prevalecen ante cualquier contradicción.
+- El formateador de eventos y tareas permite una redacción espontánea y natural, con humor ligero cuando encaja, sin frases o respuestas repetidas codificadas. Se elevó la temperatura de generación a 0.65 tanto para conversación general como para estas respuestas.
+- La consulta sigue siendo de solo lectura. Gemma no recibe managers, repositorios, SQL ni herramientas; las escrituras siguen sujetas al preview y a la confirmación explícita de Atlas.
+- Si Ollama falla o devuelve contenido inválido, se conserva un fallback determinista basado en los mismos datos verificados. Este fallback es una vía de disponibilidad, no el mecanismo de personalidad.
+- Se añadieron pruebas para el historial en el formateador, hechos de tareas y repetición de consultas semanales en la composición CLI.
+
+**Validación:** pendiente de ejecución local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Límite restante:** el historial operativo se incorpora al formateador de consultas naturales de eventos y tareas. Los mensajes de preview/confirmación de mutaciones siguen siendo mensajes de protocolo deterministas por razones de seguridad; no se debe permitir que la libertad expresiva altere el significado de una confirmación ni la autoridad de Atlas.
