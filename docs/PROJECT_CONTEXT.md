@@ -10,7 +10,7 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
-- **Último commit de código observado:** 96aead0c20ca1c0386a2756aa6f859e789128a5e. Los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
+- **Último commit de código observado:** c386d9a4aadf93004dfea2cdc22d44c890c1f5f2. Los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
 - **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
@@ -22,7 +22,7 @@
 - **Límites:** consultas naturales limitadas a días concretos (hoy, mañana, pasado mañana, días de semana); no hay filtros por hora o periodos amplios, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
-- **Validación previa:** el propietario reportó 93 pruebas OK para la integración de fechas relativas de eventos. Las nuevas pruebas de vencimientos naturales de tareas, la intención ampliada y la composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
+- **Validación previa:** el propietario reportó 105 pruebas OK para fechas relativas de eventos y vencimientos naturales de tareas. Las nuevas pruebas de consultas naturales por día, contrato ampliado y composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Metodología de trabajo
@@ -34,7 +34,7 @@
 6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
 7. Distinguir código implementado, validación local reportada y capacidades pendientes.
 
-**Siguiente paso:** validar localmente los vencimientos naturales de tareas en Debian antes de ampliar la gramática.
+**Siguiente paso:** validar localmente las consultas naturales por día en Debian antes de ampliar la gramática.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
