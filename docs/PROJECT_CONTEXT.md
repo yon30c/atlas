@@ -636,7 +636,7 @@ PR #31, rama `work/personal-assistant-memory-foundation`, amplía la integració
 - No se requiere migración: `OperationalEntry.due_at`, columna SQLite y argumento `OperationalMemoryManager.create_task(..., due_at=...)` ya existían.
 
 ### Límites
-- No hay filtros naturales por hora o periodos amplios, notificaciones, scheduler, recurrencias ni calendarios externos.
+- En ese corte no había filtros naturales por hora ni periodos semanales; las semanas ISO se añadieron en el incremento posterior. Notificaciones, scheduler, recurrencias y calendarios externos siguen pendientes.
 - La fecha sin hora usa la convención explícita 23:59 local; no representa una notificación programada.
 - La interpretación continúa limitada al catálogo cerrado y confirmación explícita.
 
@@ -647,11 +647,11 @@ Se añadieron pruebas de contrato, resolución relativa, propuesta/confirmación
 
 ## Actualización — consultas naturales por día (2026-11-29)
 
-El contrato `OperationalIntent` incorpora `date_expression` opcional para acciones read-only `list_tasks` y `list_events`. La expresión debe aparecer literalmente en el mensaje original. Se admiten hoy, mañana, pasado mañana y días de semana; periodos amplios como «esta semana» generan aclaración. El modelo no calcula intervalos ni tiene acceso a SQLite.
+El contrato `OperationalIntent` incorpora `date_expression` opcional para acciones read-only `list_tasks` y `list_events`. La expresión debe aparecer literalmente en el mensaje original. Se admiten hoy, mañana, pasado mañana y días de semana; los periodos semanales todavía no estaban admitidos en ese corte (se añadieron en el incremento posterior). El modelo no calcula intervalos ni tiene acceso a SQLite.
 
 `RelativeDateTimeResolver.resolve_date_range` resuelve el día en la zona IANA configurada por `ATLAS_TIMEZONE` y devuelve el intervalo semiabierto [medianoche local, medianoche del día siguiente). `OperationalMemoryManager.list` y `SQLiteOperationalEntryRepository.list` admiten `until_at` exclusivo junto con `from_at`. Se filtra por `due_at` en tareas y `starts_at` en eventos; solo estados abiertos. Sin zona horaria configurada, la consulta relativa falla de forma cerrada.
 
-Las consultas naturales siguen siendo de solo lectura. No hay filtros por hora, periodos semanales, consultas combinadas ni operaciones naturales de modificación. El propietario ejecutó localmente 127 pruebas en Debian y reportó `OK`, cubriendo consultas naturales por día/semana, contrato, resolver, repositorio, asistente y CLI. No se ejecutaron pruebas ni workflows desde GitHub.
+Las consultas naturales siguen siendo de solo lectura. En el incremento posterior se añadieron periodos semanales ISO; el propietario ejecutó localmente 127 pruebas en Debian y reportó `OK`, cubriendo consultas naturales por día/semana, contrato, resolver, repositorio, asistente y CLI. La finalización natural de tareas se implementó después y sigue pendiente de validación local. No se ejecutaron pruebas ni workflows desde GitHub.
 
 
 ## Incremento PR #31 — consultas naturales por semana (2026-11-29)
