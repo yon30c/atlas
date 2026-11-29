@@ -1,6 +1,8 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
 from datetime import datetime
+import re
 import sqlite3
+from zoneinfo import ZoneInfo
 
 from atlas.application.operational_memory_manager import OperationalMemoryManager
 from atlas.core.errors import AtlasError, ContractError
@@ -18,6 +20,22 @@ class ConsoleOperationalAssistant:
         "mis tareas", "my task", "my tasks", "schedule", "remind me",
         "completa", "completar", "completada", "completado", "termina la tarea", "finaliza la tarea", "cancela", "cancelar", "anula", "anular", "ya no necesito",
         "reprograma", "reprogramar", "posponer", "mover la cita", "cambiar la hora", "cambiar fecha",
+        "semana",
+    )
+    _WEEK_EXPRESSION = re.compile(
+        r"(?P<period>esta\s+semana|(?:la\s+)?pr[oó]xima\s+semana|la\s+semana\s+que\s+viene)",
+        re.IGNORECASE,
+    )
+    _WEEK_FOLLOW_UP = re.compile(
+        r"^\s*[¿¡]?\s*y\s+(?:para\s+)?"
+        r"(?P<period>esta\s+semana|(?:la\s+)?pr[oó]xima\s+semana|la\s+semana\s+que\s+viene)"
+        r"\s*[?!.]*\s*$",
+        re.IGNORECASE,
+    )
+    _WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+    _MONTHS = (
+        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
     )
 
     def __init__(self, manager: OperationalMemoryManager, interpreter, date_resolver=None) -> None:
@@ -37,6 +55,7 @@ class ConsoleOperationalAssistant:
         self._pending_task_due: datetime | None = None
         self._pending_task_id: str | None = None
         self._pending_event_id: str | None = None
+        self._last_query_kind: str | None = None
 
     @staticmethod
     def _format(item) -> str:
@@ -45,6 +64,73 @@ class ConsoleOperationalAssistant:
         when_text = "" if when is None else f" | {when_label}: {when.isoformat()}"
         location = "" if not item.location else f" | {item.location}"
         return f"{item.title}{when_text}{location} | ID: {item.entry_id}"
+
+    @classmethod
+    def _explicit_week_query(cls, content: str) -> OperationalIntent | None:
+        period_match = cls._WEEK_EXPRESSION.search(content)
+        if period_match is None:
+            return None
+        normalized = content.casefold()
+        if re.search(r"\b(?:eventos?|citas?)\b", normalized):
+            return OperationalIntent("list_events", date_expression=period_match.group("period"))
+        if re.search(r"\b(?:tareas?|pendientes?)\b", normalized):
+            return OperationalIntent("list_tasks", date_expression=period_match.group("period"))
+        return None
+
+    def _follow_up_week_query(self, content: str) -> OperationalIntent | None:
+        if self._last_query_kind not in {"list_events", "list_tasks"}:
+            return None
+        match = self._WEEK_FOLLOW_UP.fullmatch(content)
+        if match is None:
+            return None
+        return OperationalIntent(self._last_query_kind, date_expression=match.group("period"))
+
+    def _event_when(self, item) -> str:
+        value = item.starts_at
+        timezone_label = " UTC"
+        if self._date_resolver is not None:
+            value = value.astimezone(ZoneInfo(self._date_resolver.timezone_name))
+            timezone_label = ""
+        else:
+            value = value.astimezone()
+        hour = value.hour % 12 or 12
+        meridiem = "a. m." if value.hour < 12 else "p. m."
+        return (
+            f"el {self._WEEKDAYS[value.weekday()]} {value.day} de "
+            f"{self._MONTHS[value.month - 1]} de {value.year} "
+            f"a las {hour}:{value.minute:02d} {meridiem}{timezone_label}"
+        )
+
+    @staticmethod
+    def _period_label(expression: str) -> str:
+        normalized = expression.casefold()
+        if normalized == "esta semana":
+            return "esta semana"
+        if "semana" in normalized:
+            return "la próxima semana"
+        return expression
+
+    def _format_event_query(self, items, date_expression: str) -> str:
+        period = self._period_label(date_expression) if date_expression else ""
+        if not items:
+            return (
+                f"No tienes eventos programados para {period}."
+                if period else "No tienes próximos eventos."
+            )
+        if len(items) == 1:
+            item = items[0]
+            prefix = f"Para {period}, " if period else "Tu próximo evento es "
+            location = f" en {item.location}" if item.location else ""
+            return f"{prefix}tienes «{item.title}» programado para {self._event_when(item)}{location}."
+        heading = (
+            f"Para {period}, tienes {len(items)} eventos programados:"
+            if period else "Estos son tus próximos eventos:"
+        )
+        return heading + "\n" + "\n".join(
+            f"- «{item.title}», {self._event_when(item)}"
+            + (f" en {item.location}" if item.location else "")
+            for item in items
+        )
 
     def _confirm_pending(self, content: str) -> str:
         answer = content.strip().casefold()
@@ -96,19 +182,30 @@ class ConsoleOperationalAssistant:
             return self._confirm_pending(content)
         if content.lstrip().startswith("/"):
             return None
-        normalized = content.casefold()
-        if not any(hint in normalized for hint in self._OPERATIONAL_HINTS):
-            return None
-        try:
-            intent = self._interpreter.interpret(content)
-        except (AtlasError, ValueError) as exc:
-            return f"No pude interpretar la solicitud: {exc}"
+        intent = self._follow_up_week_query(content)
+        if intent is None:
+            intent = self._explicit_week_query(content)
+        if intent is None:
+            normalized = content.casefold()
+            if not any(hint in normalized for hint in self._OPERATIONAL_HINTS):
+                self._last_query_kind = None
+                return None
+            try:
+                intent = self._interpreter.interpret(content)
+            except (AtlasError, ValueError) as exc:
+                self._last_query_kind = None
+                return f"No pude interpretar la solicitud: {exc}"
         if not isinstance(intent, OperationalIntent):
+            self._last_query_kind = None
             return "El intérprete devolvió una propuesta inválida. No se realizó ningún cambio."
         if intent.action == "none":
+            self._last_query_kind = None
             return None
         if intent.action == "clarification":
+            self._last_query_kind = None
             return intent.clarification
+        if intent.action not in {"list_events", "list_tasks"}:
+            self._last_query_kind = None
         if intent.action in {"complete_task", "cancel_task"}:
             operation = "Completar" if intent.action == "complete_task" else "Cancelar"
             try:
@@ -207,14 +304,8 @@ class ConsoleOperationalAssistant:
                     items = self._manager.list_upcoming_events()
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar los eventos: {exc}"
-            heading = "Eventos para el periodo consultado:\n" if intent.date_expression else "Próximos eventos:\n"
-            return heading + (
-                "\n".join(f"- {self._format(item)}" for item in items)
-                if items else (
-                    "No tienes eventos para el periodo consultado."
-                    if intent.date_expression else "No tienes próximos eventos."
-                )
-            )
+            self._last_query_kind = "list_events"
+            return self._format_event_query(items, intent.date_expression)
         if intent.action == "create_task":
             task_due = None
             if intent.due_at:
