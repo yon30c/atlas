@@ -706,3 +706,33 @@ No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/
 - Esa prueba manual usó un prompt reducido y produjo una estructura incompleta (`action=schedule` y solo tres claves), por lo que **no valida el contrato cerrado de Atlas**. La validación local de la integración real sigue pendiente.
 - No se han ejecutado pruebas, compilaciones ni workflows desde GitHub.
 
+
+
+## Incremento reciente — consultas semanales con continuidad y respuesta natural (2026-11-29)
+
+### Problemas observados en Debian
+
+El propietario comunicó estos comportamientos:
+- «¿Qué eventos tengo la próxima semana?» produjo «No pude validar la intención devuelta por el modelo», sin cambios.
+- «¿Y para la próxima semana?» perdió el referente de la consulta previa y el chat general pidió aclaración sobre planes/tareas.
+- Las consultas que sí se ejecutaban exponían una plantilla técnica con timestamps UTC e IDs en lugar de una respuesta conversacional local.
+
+La inspección confirmó dos causas en el flujo:
+1. La clasificación semanal dependía del JSON completo del LLM, aunque el periodo ya pertenecía a una gramática local cerrada y determinista.
+2. `ConsoleOperationalAssistant` intercepta las consultas antes de la conversación normal; por tanto, esos turnos no quedan en el historial conversacional que consume Ollama. No existía estado local para resolver elípticamente el seguimiento.
+
+### Implementación en PR #31
+
+- `ConsoleOperationalAssistant` reconoce de forma determinista consultas semanales explícitas de eventos/citas y tareas/pendientes. Solo acepta expresiones semanales ya admitidas por `RelativeDateTimeResolver`; copia la expresión literal del mensaje y conserva los límites ISO lunes 00:00 a lunes siguiente 00:00, con `ATLAS_TIMEZONE`.
+- Se conserva únicamente el tipo de la última consulta de agenda en la instancia viva. Un seguimiento breve como «¿Y para la próxima semana?» hereda `list_events` o `list_tasks` de la consulta anterior. Un mensaje general no relacionado o una intención diferente limpia ese contexto. No es memoria persistente y no autoriza mutaciones.
+- Se añade `OllamaOperationalResponseFormatter`. Atlas recupera primero los eventos mediante el manager; luego entrega al formateador una proyección acotada con título, fecha/hora ya convertida a la zona configurada y ubicación. El formateador solo redacta texto: no recibe repositorios, managers, SQL ni herramientas.
+- Las respuestas de eventos evitan IDs y timestamps UTC. Si el modelo de redacción falla o devuelve contenido vacío/inválido, se usa un fallback determinista natural basado en los mismos datos. Si no hay `ATLAS_TIMEZONE`, el fallback identifica la hora como UTC en lugar de asumir una zona local.
+- Las consultas siguen siendo read-only. No se modifica el contrato de escritura, la confirmación explícita ni la autoridad del manager.
+
+### Validación
+
+Se añadieron pruebas para el reconocimiento semanal independiente del modelo, seguimiento contextual, presentación de hora local sin IDs y el adaptador de redacción Ollama. **Pendiente de ejecución local en Debian por el propietario.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. La validación anterior de 127 pruebas corresponde al incremento semanal anterior y no cubre estos cambios.
+
+### Siguiente paso
+
+Actualizar la rama en Debian y ejecutar las pruebas focalizadas de `test_operational_assistant.py`, `test_ollama_operational_response.py` y `test_local_console_composition.py`; compartir el resultado antes de ampliar el alcance.
