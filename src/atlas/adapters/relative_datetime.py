@@ -21,6 +21,10 @@ _DATE_PATTERN = re.compile(
     r"(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo)\b",
     re.IGNORECASE,
 )
+_WEEK_RANGE_PATTERN = re.compile(
+    r"^(?:esta\s+semana|(?:la\s+)?(?:próxima|proxima)\s+semana|la\s+semana\s+que\s+viene)$",
+    re.IGNORECASE,
+)
 _DATE_ONLY_PATTERN = re.compile(
     r"^(?P<relative>hoy|mañana|pasado\s+mañana|"
     r"(?:(?:el\s+)?(?:este|próximo|proximo)\s+|el\s+)?"
@@ -54,15 +58,23 @@ class RelativeDateTimeResolver:
         """Devuelve [medianoche local, medianoche del día siguiente) para un día relativo."""
         if not isinstance(expression, str) or not expression.strip():
             raise ContractError("falta la expresión del día que se desea consultar")
-        match = _DATE_ONLY_PATTERN.fullmatch(expression.strip())
-        if match is None:
-            raise ContractError(
-                "indica solo hoy, mañana, pasado mañana o un día de semana, sin hora"
-            )
+        normalized = expression.strip()
         now = self._clock.now()
         if now.tzinfo is None or now.utcoffset() is None:
             raise ContractError("el reloj debe devolver un instante con zona horaria")
         local_now = now.astimezone(self._timezone)
+        if _WEEK_RANGE_PATTERN.fullmatch(normalized):
+            monday = local_now.date() - timedelta(days=local_now.weekday())
+            if normalized.casefold() != "esta semana":
+                monday += timedelta(days=7)
+            start = datetime.combine(monday, time.min, tzinfo=self._timezone)
+            end = datetime.combine(monday + timedelta(days=7), time.min, tzinfo=self._timezone)
+            return start, end
+        match = _DATE_ONLY_PATTERN.fullmatch(normalized)
+        if match is None:
+            raise ContractError(
+                "indica hoy, mañana, pasado mañana, un día de semana, esta semana o la próxima semana"
+            )
         token = match.group("relative").casefold()
         if token == "hoy":
             target_date = local_now.date()
