@@ -498,7 +498,7 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         assistant.handle("¿Qué eventos tengo esta semana?")
         result = assistant.handle("¿Y para la proxima semana?")
 
-        self.assertIn("No tienes eventos programados para la proxima semana", result)
+        self.assertIn("No tienes eventos programados para la próxima semana", result)
         self.assertEqual(interpreter.calls, [])
         self.assertEqual(resolver.expressions, ["esta semana", "la proxima semana"])
         self.assertEqual([call["kind"] for call in manager.list_calls], ["event", "event"])
