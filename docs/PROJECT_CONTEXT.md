@@ -10,7 +10,7 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
-- **Último HEAD observado de PR #31:** 3650b047cd3bfdd96329c609ba09558a114f3e18, con contrato, implementación y pruebas de finalización natural; los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
+- **Último HEAD observado de PR #31:** 5c2ef72543cbc89c3d645c78fed318665ac4d7f3 antes del incremento actual de cancelación natural de tareas; PR #31 sigue abierto, Draft y sin merge. PR #31 sigue abierto, Draft y sin merge.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
 - **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
@@ -19,10 +19,10 @@
 - **Fechas relativas:** eventos requieren día y hora explícitos; tareas aceptan fecha sola o fecha/hora. RelativeDateTimeResolver usa reloj y ATLAS_TIMEZONE (zona IANA obligatoria). En tareas, una fecha sin hora vence a las 23:59 locales. El LLM solo extrae la frase temporal literal; Atlas calcula la fecha, presenta el resultado y espera confirmación.
 - **DST:** horas locales inexistentes o ambiguas se rechazan; alternativa: fecha ISO con offset.
 - **Sin zona configurada:** la creación natural relativa no propone escritura y solicita configurar ATLAS_TIMEZONE.
-- **Límites:** consultas naturales admiten días concretos y semanas ISO; no hay filtros por hora ni rangos arbitrarios. Completar tareas está implementado y validado localmente; cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias y scheduler siguen pendientes.
+- **Límites:** consultas naturales admiten días concretos y semanas ISO; no hay filtros por hora ni rangos arbitrarios. Completar tareas está implementado y validado localmente (133 pruebas OK). La cancelación natural de tareas ya está implementada en código y pendiente de validación local; cancelar eventos, borrar registros, reprogramar, notificaciones, recurrencias y scheduler siguen pendientes.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
-- **Validación local:** el propietario reportó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día/semana. La finalización natural de tareas está pendiente de validación. No se ejecutaron pruebas ni workflows desde GitHub.
+- **Validación local:** el propietario reportó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día/semana. La finalización natural de tareas fue validada localmente con 133 pruebas OK; la cancelación natural de tareas se añadió después y está pendiente de validación local. No se ejecutaron pruebas ni workflows desde GitHub.
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Metodología de trabajo
@@ -676,3 +676,14 @@ Implementación y pruebas añadidas en código; el propietario reportó **127 pr
 - Con coincidencia única, muestra título e ID y espera confirmación «sí»/«no».
 - Al confirmar, llama al manager; este vuelve a validar tipo y estado antes de marcar completada.
 - Código y pruebas añadidas en PR #31; el propietario reportó 133 pruebas — OK en Debian el 29-11-2026. No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Incremento PR #31 — cancelar tareas en lenguaje natural (2026-11-29)
+
+- Acción cerrada nueva: `cancel_task`. El modelo debe copiar en `title` un título literal presente en el mensaje original; no puede inventar IDs ni otros campos.
+- Atlas consulta exclusivamente tareas abiertas y requiere una coincidencia exacta y única. No hay coincidencia parcial ni fuzzy matching. Sin coincidencia o con títulos duplicados, no se crea propuesta ni se modifica el almacenamiento.
+- La vista previa muestra título e ID y exige confirmación explícita «sí»/«no». «No» descarta la propuesta.
+- «Sí» llama a `OperationalMemoryManager.cancel_open_task(entry_id)`, que vuelve a comprobar que el registro sea de tipo `task` y permanezca en estado `open` antes de marcarlo `cancelled`.
+- Cancelar eventos, borrar físicamente registros y reprogramar siguen fuera de la interpretación natural. Los comandos explícitos existentes permanecen disponibles.
+- Se añadieron pruebas de contrato, coincidencia única/exacta, rechazo, duplicados, ausencia de coincidencia y revalidación del estado al confirmar.
+- **Validación:** implementación y pruebas añadidas en GitHub; pendiente de ejecución local en Debian. Las 133 pruebas OK comunicadas anteriormente validan el incremento de finalización natural, no esta cancelación. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
