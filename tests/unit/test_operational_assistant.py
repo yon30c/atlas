@@ -485,6 +485,20 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertEqual(resolver.expressions, ["la próxima semana"])
         self.assertEqual(manager.list_calls[0]["kind"], "event")
 
+    def test_weekly_event_creation_is_not_treated_as_a_read_query(self):
+        manager = FakeManager()
+        interpreter = FakeInterpreter(OperationalIntent(
+            "clarification", clarification="¿Qué día y hora quieres para el evento?",
+        ))
+        assistant = ConsoleOperationalAssistant(manager, interpreter)
+
+        result = assistant.handle("Crea un evento para la próxima semana")
+
+        self.assertIn("¿Qué día y hora", result)
+        self.assertEqual(interpreter.calls, ["Crea un evento para la próxima semana"])
+        self.assertEqual(manager.list_calls, [])
+        self.assertEqual(manager.created, [])
+
     def test_weekly_follow_up_keeps_previous_event_query_context(self):
         from datetime import datetime
         manager = FakeManager()
