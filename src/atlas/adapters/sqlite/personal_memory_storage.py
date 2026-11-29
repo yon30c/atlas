@@ -19,6 +19,8 @@ def prepare_personal_memory_database_path(path: str | Path) -> Path:
             raise ContractError("el directorio de memoria personal no puede ser symlink")
         if hasattr(os, "getuid") and directory_info.st_uid != os.getuid():
             raise ContractError("el directorio de memoria personal pertenece a otro usuario")
+        if directory_info.st_mode & 0o077:
+            raise ContractError("el directorio de memoria personal debe ser privado (0700)")
 
         directory_fd = os.open(
             target.parent,
