@@ -15,10 +15,10 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 - Consola local, Ollama, streaming y modo offline informativo.
 - AtlasCore y AssistantService conectados en la composición local.
 - Historial de conversaciones persistido en SQLite y enviado al modelo con límites.
-- PR #31 añade memoria personal persistente y comandos explícitos en consola; la recuperación al prompt de Ollama y el uso mediante lenguaje natural siguen pendientes. Agenda y tareas siguen pendientes.
+- PR #31 añade memoria personal persistente, comandos explícitos y recuperación por palabras clave al contexto de Ollama; el uso mediante lenguaje natural sigue pendiente. Agenda y tareas siguen pendientes.
 
 ### Alcance MVP
-1. Memoria personal simple: primera entrega en PR #31 mediante `/remember`, `/memories` y `/forget <id> CONFIRM`; recuperación contextual pendiente.
+1. Memoria personal simple: PR #31 incluye `/remember`, `/memories`, `/forget <id> CONFIRM` y recuperación contextual léxica acotada; ampliar pruebas de recuperación queda pendiente de validación local.
 2. Agenda y eventos: crear, listar, consultar y cancelar registros estructurados.
 3. Tareas y pendientes: crear, listar, completar y cancelar/eliminar registros.
 4. Contexto: recuperar solo recuerdos y registros operativos relevantes para la solicitud actual.
@@ -26,7 +26,7 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 6. Respuestas: el LLM genera la respuesta final en lenguaje natural; no se afirma éxito sin resultado del servicio.
 
 ### Orden de implementación
-1. **Primera entrega en PR #31:** segundo archivo SQLite, migración, modelo, repositorio, manager y comandos de memoria personal.
+1. **Primera entrega en PR #31:** segundo archivo SQLite, migración, modelo, repositorio, manager, comandos y recuperación contextual por palabras clave hacia Ollama.
 2. Validar localmente la persistencia, consulta, filtrado, borrado y comandos en Debian.
 3. Integrar recuerdos relevantes al contexto de Ollama; no guardar automáticamente mensajes.
 4. Implementar y conectar agenda/tareas en el mismo archivo SQLite separado.
