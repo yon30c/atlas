@@ -40,7 +40,8 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y primera interpretación natural limitada; nuevas pruebas de intención pendientes** |\n| Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y primera interpretación natural limitada; nuevas pruebas de intención pendientes** |
+| Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
 | Memory Engine como producto/paquete independiente | **Diseño parcialmente desacoplado; independencia ejecutable no demostrada** |
