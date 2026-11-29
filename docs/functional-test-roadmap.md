@@ -985,3 +985,7 @@ Pruebas focalizadas añadidas, pendientes de ejecución local:
   - `python -m unittest discover -s tests -p 'test_local_console_composition.py' -v`
 
 No se ejecutaron pruebas ni workflows desde GitHub.
+
+### Ajuste de expectativas para consultas vacías de tareas — 2026-11-29
+
+Los tests de rango relativo diario y semanal deben esperar «No tienes tareas pendientes para [periodo]» cuando el repositorio de prueba está vacío. Además del texto, deben seguir verificando los límites `from_at`/`until_at` y que no se produzcan escrituras. Las aserciones antiguas que esperaban el encabezado de una lista fueron actualizadas; repetir la ejecución local está pendiente.
