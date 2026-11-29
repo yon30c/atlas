@@ -164,4 +164,4 @@ Política de fecha:
 
 El almacenamiento ya disponía de `due_at` en `OperationalEntry` y SQLite, por lo que este incremento no requiere migración. No incorpora scheduler, notificaciones, recurrencias ni filtros por hora o periodos amplios.
 
-El propietario reportó 105 pruebas — OK, validando los incrementos de fechas relativas de eventos y vencimientos de tareas. Las pruebas del incremento posterior de consultas naturales por día siguen pendientes.
+El propietario reportó 121 pruebas — OK en Debian, validando fechas relativas de eventos, vencimientos de tareas y consultas naturales por día.
