@@ -323,6 +323,26 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertEqual(manager.cancelled, [])
         self.assertEqual(task.status, "open")
 
+    def test_cancel_task_revalidates_open_status_after_confirmation_preview(self):
+        task = SimpleNamespace(
+            kind="task", status="open", title="Pagar factura",
+            entry_id="task-53", due_at=None, starts_at=None, location="",
+        )
+        manager = FakeManager()
+        manager.items.append(task)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "cancel_task", title="Pagar factura",
+            )),
+        )
+        proposal = assistant.handle("Cancela la tarea Pagar factura")
+        self.assertIn("¿Confirmas?", proposal)
+        task.status = "completed"
+        result = assistant.handle("sí")
+        self.assertIn("No se pudo guardar", result)
+        self.assertEqual(manager.cancelled, [])
+        self.assertEqual(task.status, "completed")
+
     def test_cancel_task_requires_unique_exact_open_title(self):
         manager = FakeManager()
         manager.items.extend([
