@@ -6,21 +6,23 @@
 
 ## Estado operativo vigente — 2026-11-29
 
-> Esta sección prevalece sobre snapshots históricos. El estado de producto se actualizó tras acordar priorizar el asistente personal y las memorias personal/operativa. No se afirma que esta integración esté implementada.
+> Esta sección prevalece sobre snapshots históricos. La prioridad acordada ahora es entregar un asistente personal básico y utilizable, evitando que subsistemas avanzados bloqueen el primer producto funcional. No se afirma que las capacidades nuevas estén implementadas.
 
-- **Repositorio:** yon30c/atlas; main observado en 7614457b4a0c7437249b2d0379aff68812c789dd.
-- **Rama de este incremento documental:** work/personal-assistant-memory-foundation, creada desde ese SHA. No se modificó main.
-- **Prioridad vigente:** hacer funcional el Assistant como asistente personal, conectando respuestas generadas por el modelo con contexto persistente y operaciones verificables.
-- **Alcance inmediato:** memoria personal y memoria operativa (agenda, citas, tareas, pendientes y recordatorios). Memoria de proyectos y autonomía general quedan fuera de esta prioridad.
-- **Decisión aprobada:** Cognee se utilizará detrás de un adaptador Atlas para capacidades cognitivas/semánticas; Atlas conserva autoridad, propiedad, scopes, CAM, procedencia, versiones y ciclo de vida.
-- **Decisión aprobada:** la memoria operativa tendrá almacenamiento estructurado propio y servicios de dominio; será la fuente de verdad de eventos, tareas, estados y recordatorios. Cognee no será autoridad de estado operativo.
-- **Respuesta del Assistant:** el modelo LLM configurado genera la respuesta conversacional final usando contexto autorizado y resultados reales. La aplicación valida/ejecuta operaciones; no reemplaza la respuesta del modelo por plantillas genéricas ni permite que el modelo escriba directamente en los almacenes.
-- **Cognee:** adopción por adaptador aprobada como dirección. La versión/commit, dependencias, APIs y PoC aislada aún deben evaluarse. No se afirma instalación o integración.
-- **Memory Engine:** existe base de dominio, Gateway, consistencia, journal, checkpoints y recuperación parcial; persistencia durable completa del contenido y composición protegida de extremo a extremo siguen pendientes.
-- **Validación:** no se ejecutaron pruebas durante esta actualización documental. Las pruebas siguen correspondiendo al propietario en Debian.
-- **Trabajo técnico inmediato:** auditar composición Assistant/Memory Engine, definir contrato de contexto/respuesta, completar flujo durable de memoria personal, evaluar Cognee en aislamiento, definir dominio operativo estructurado e integrar contexto con el modelo.
-- **Canales:** Telegram queda como canal previsto de texto y entrada de audio en una etapa posterior. En esta etapa Atlas responde por texto; generación de voz queda aplazada.
-- **Trabajo de autoridad/IPC:** los contratos, pruebas y pendientes del listener administrativo se conservan, pero no son la prioridad inmediata del producto.
+- **Repositorio:** yon30c/atlas; base observada al crear esta rama: `7614457b4a0c7437249b2d0379aff68812c789dd`.
+- **Rama de trabajo:** `work/personal-assistant-memory-foundation`; PR #31 sigue abierto como Draft. No se modifica `main`.
+- **Prioridad inmediata:** aprovechar el chat local existente con Ollama y el historial SQLite persistente para convertirlo en un asistente personal básico.
+- **Ya implementado en la rama revisada:** consola local, integración Ollama, generación conversacional/streaming, historial SQLite, conversación activa y administración de conversaciones. El historial se proyecta al modelo con límites de contexto.
+- **Pendiente para el MVP:** memoria personal sencilla y explícita; agenda/eventos y tareas en almacenamiento estructurado SQLite; integración de consultas y operaciones básicas con el Assistant; confirmación clara de resultados.
+- **Memoria personal MVP:** guardar solo cuando el propietario lo solicite o confirme; permitir consultar y eliminar recuerdos. Será una implementación pequeña y separada, no se presentará como Memory Engine completo ni accederá directamente al Gateway protegido.
+- **Memoria operativa MVP:** tablas/repositorios/servicios sencillos para tareas, citas y eventos. SQLite estructurado será la fuente de verdad de fechas y estados.
+- **Flujo del modelo:** el LLM interpreta y redacta; la aplicación valida los datos y ejecuta operaciones mediante servicios; el resultado real vuelve al LLM para redactar la confirmación. El modelo no escribe directamente en almacenes ni puede declarar una operación exitosa sin resultado.
+- **Límites básicos:** datos locales; no ejecutar comandos arbitrarios del sistema; pedir confirmación antes de borrar o realizar cambios sensibles; no permitir que el modelo ejecute SQL ni acceda directamente a archivos o bases de datos.
+- **Fuera del MVP:** Cognee, integración completa del Memory Engine/CAM/Gateway, audio, Telegram, voz de salida, calendarios externos, agentes, Skills, autonomía general y expansión de Workstation/Broker.
+- **Memory Engine existente:** conservarlo como trabajo/fundación avanzada para una etapa posterior. No modificar ni debilitar sus contratos para acelerar el MVP.
+- **Validación:** no se ejecutaron pruebas, compilaciones ni workflows durante esta actualización documental. Las pruebas locales siguen correspondiendo al propietario en Debian.
+- **Siguiente paso técnico:** definir el diseño mínimo compatible con el código actual; revisar la composición SQLite y añadir primero memoria personal simple, después tareas/agenda y su conexión al contexto del modelo.
+- **Canales:** mantener la consola local como interfaz inicial. Telegram/audio se reconsideran cuando el asistente de texto esté estable.
+- **Autoridad/IPC:** conservar contratos y evidencia histórica; no son prioridad inmediata de producto.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
