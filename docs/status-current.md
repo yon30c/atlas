@@ -19,11 +19,11 @@
 - Consola local, Ollama, streaming e historial conversacional SQLite.
 - Memoria personal explícita y recuperación léxica acotada para el contexto de Ollama.
 - Tareas/eventos con SQLite V2, repositorio, manager y comandos explícitos.
-- Interpretación natural limitada para crear tareas/eventos y consultar tareas/próximos eventos.
+- Interpretación natural limitada para crear tareas/eventos, consultar por día/semana y completar tareas con coincidencia exacta y confirmación.
 - La creación natural presenta una propuesta y requiere «sí» antes de escribir; «no» descarta.
 - El intérprete devuelve JSON de esquema cerrado. Atlas valida y ejecuta casos de uso concretos.
 
-- PR #31 permanece abierto como Draft; último commit de código de consultas naturales por día: 994e3c3b8dbaa596450958ac9f8b421e474828c9.
+- PR #31 permanece abierto como Draft; la finalización natural de tareas está implementada en código y pendiente de validación local.
 ### Fechas relativas de eventos — nuevo incremento
 - ATLAS_TIMEZONE configura explícitamente la zona horaria IANA para interpretar expresiones relativas; ejemplo: America/Santo_Domingo.
 - Expresiones iniciales: hoy, mañana, pasado mañana y días de la semana, combinados con una hora explícita como «a las nueve», «a las 15:30» o «a las 3 de la tarde».
@@ -31,7 +31,7 @@
 - La fecha/hora resuelta se muestra antes de pedir confirmación. Solo «sí» guarda el evento.
 - Sin ATLAS_TIMEZONE, la operación falla de forma cerrada y pide configurar la zona.
 - Horas locales inexistentes o ambiguas por DST se rechazan; el usuario puede usar ISO-8601 con offset explícito.
-- Los vencimientos relativos de tareas y los filtros naturales por día concreto ya están implementados; los filtros por hora y periodos amplios siguen pendientes.
+- Los vencimientos relativos de tareas y los filtros naturales por día/semana ISO ya están implementados; los filtros por hora y rangos arbitrarios siguen pendientes.
 
 ### Límites de la interpretación natural
 - La finalización natural de tareas está implementada en el código de PR #31: exige título literal, coincidencia exacta y única entre tareas abiertas, muestra la tarea/ID y requiere confirmación. La validación local de este incremento está pendiente.
@@ -323,7 +323,7 @@ Se amplía el clasificador cerrado con `date_expression` opcional para `list_tas
 
 El manager y el repositorio SQLite aceptan `until_at` exclusivo además de `from_at`, de modo que se excluyen registros del día siguiente. Las tareas se filtran por `due_at`; los eventos, por `starts_at`. Las consultas son de solo lectura y devuelven únicamente registros abiertos. Sin `ATLAS_TIMEZONE`, las consultas relativas fallan de forma cerrada.
 
-En el incremento posterior se añadieron consultas semanales ISO; siguen pendientes filtros por hora y consultas combinadas de tareas y eventos. Se añadieron pruebas de contrato, límites de SQLite, resolución de intervalos, flujo de asistente y composición CLI. **Pendientes de ejecución local en Debian.** No se ejecutaron pruebas ni workflows desde GitHub.
+En el incremento posterior se añadieron consultas semanales ISO; el propietario reportó 127 pruebas OK en Debian. Siguen pendientes filtros por hora y consultas combinadas de tareas y eventos. No se ejecutaron pruebas ni workflows desde GitHub.
 
 
 ## Incremento PR #31 — consultas naturales por semana (2026-11-29)
