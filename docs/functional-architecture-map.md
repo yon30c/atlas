@@ -1,6 +1,6 @@
 # F0 — Mapa de composición funcional de Atlas
 
-> Snapshot de composición funcional inicial: 16 de noviembre de 2026. Se añade una actualización incremental de memoria personal correspondiente a PR #31 (29 de noviembre de 2026); no implica validación local nueva.
+> Snapshot de composición funcional inicial: 16 de noviembre de 2026. Se añaden actualizaciones incrementales de memoria personal correspondientes a PR #31 (29 de noviembre de 2026). El propietario validó localmente las 15 pruebas focalizadas del almacenamiento; las pruebas nuevas de recuperación contextual siguen pendientes.
 > Rama de actualización: `design/verified-agent-delegation-i3-2b`.
 > Alcance del mapa F0: snapshot estático inicial. Las actualizaciones de autoridad e identidad se registran en la sección 53; no equivalen a una ejecución local nueva.
 > Propósito: seleccionar el primer flujo funcional sin duplicar la base conversacional.
@@ -80,7 +80,7 @@ El modo offline sustituye el generador Ollama por `LocalModeResponseGenerator`. 
 
 ## 2.1 Memoria personal básica — primer incremento en PR #31
 
-La composición local añade un segundo archivo SQLite, `personal-memory.sqlite3`, separado del historial conversacional. Su migración crea `personal_memory_entries`; el repositorio y manager exponen guardar, listar/filtrar y eliminar. La consola ofrece `/remember`, `/memories` y `/forget ID CONFIRM`. El LLM todavía no recibe estos recuerdos como contexto y no existe captura automática. El backup cifrado de conversaciones no cubre este archivo.
+La composición local añade un segundo archivo SQLite, `personal-memory.sqlite3`, separado del historial conversacional. Su migración crea `personal_memory_entries`; el repositorio y manager exponen guardar, listar/filtrar y eliminar. La consola ofrece `/remember`, `/memories` y `/forget ID CONFIRM`. Los recuerdos pertinentes se recuperan por palabras clave y se inyectan como contexto acotado en Ollama; no existe captura automática. El backup cifrado de conversaciones no cubre este archivo.
 
 ## 3.1 Planificación funcional aislada (F1)
 
