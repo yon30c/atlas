@@ -652,3 +652,17 @@ El contrato `OperationalIntent` incorpora `date_expression` opcional para accion
 `RelativeDateTimeResolver.resolve_date_range` resuelve el día en la zona IANA configurada por `ATLAS_TIMEZONE` y devuelve el intervalo semiabierto [medianoche local, medianoche del día siguiente). `OperationalMemoryManager.list` y `SQLiteOperationalEntryRepository.list` admiten `until_at` exclusivo junto con `from_at`. Se filtra por `due_at` en tareas y `starts_at` en eventos; solo estados abiertos. Sin zona horaria configurada, la consulta relativa falla de forma cerrada.
 
 Las consultas naturales siguen siendo de solo lectura. No hay filtros por hora, periodos semanales, consultas combinadas ni operaciones naturales de modificación. El propietario ejecutó localmente 121 pruebas en Debian y reportó `OK`, cubriendo contrato, resolver, repositorio, asistente y CLI. No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Incremento PR #31 — consultas naturales por semana (2026-11-29)
+
+Se amplía la consulta natural de agenda con periodos semanales, manteniendo el contrato cerrado y el acceso de solo lectura.
+
+- Expresiones admitidas: «esta semana», «la próxima semana», «la proxima semana» y «la semana que viene».
+- Las semanas siguen calendario ISO: comienzan el lunes a las 00:00 locales y terminan el lunes siguiente a las 00:00 (límite superior exclusivo).
+- «Esta semana» incluye la semana calendario actual completa, incluso los días anteriores al momento de consulta; «la próxima semana» comienza el lunes siguiente.
+- Se usa ATLAS_TIMEZONE y el intervalo se pasa al manager/repositorio existente. Tareas filtran por due_at; eventos por starts_at; solo registros abiertos.
+- El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
+- Los resultados se describen como correspondientes al periodo consultado, no a un único día.
+
+Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
