@@ -578,3 +578,19 @@ PR #31 conecta ahora la memoria personal SQLite con el flujo conversacional exis
 **Validación local comunicada por el propietario:** el 2026-11-29 ejecutó 15 pruebas de test_personal_memory y test_local_console_composition; resultado OK. Las nuevas pruebas de recuperación en test_conversation_context y test_ollama_assistant se añadieron en este cambio y quedan pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Límites:** la búsqueda por palabras clave puede no encontrar sinónimos o paráfrasis; no es búsqueda semántica. El archivo de memoria personal aún no está incluido en el backup cifrado de conversaciones. Agenda, tareas y operaciones en lenguaje natural siguen pendientes.
+
+## Actualización de validación — 29 de noviembre de 2026
+
+El propietario ejecutó localmente en Debian las pruebas focalizadas de memoria personal y su integración con Ollama:
+
+```text
+Ran 39 tests in 0.036s
+
+OK
+```
+
+La validación cubre almacenamiento, comandos, recuperación contextual, límites de contexto e integración de consola/Ollama en los módulos incluidos en la ejecución. No equivale a una ejecución de la suite completa. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+La memoria personal ya está conectada al contexto de generación normal y streaming. La captura sigue siendo explícita y el modelo no puede modificar ni borrar recuerdos.
+
+**Siguiente incremento:** memoria operativa para tareas, citas y eventos. El diseño está en `docs/design/personal-operational-memory-mvp.md`. Los registros de agenda no se modelarán como `DomainEvent`: los primeros son mutables y representan estado futuro; los segundos son hechos inmutables de Atlas.
