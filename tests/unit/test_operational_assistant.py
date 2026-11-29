@@ -10,6 +10,7 @@ class FakeManager:
     def __init__(self):
         self.created = []
         self.items = []
+        self.list_calls = []
 
     def create_task(self, title, *, due_at=None):
         item = SimpleNamespace(
@@ -26,7 +27,10 @@ class FakeManager:
         self.created.append(item)
         return item
 
-    def list(self, *, kind=None, status=None):
+    def list(self, *, kind=None, status=None, from_at=None, until_at=None):
+        self.list_calls.append({
+            "kind": kind, "status": status, "from_at": from_at, "until_at": until_at,
+        })
         return tuple(item for item in self.items if kind is None or item.kind == kind)
 
     def list_upcoming_events(self):
@@ -49,6 +53,7 @@ class FakeDateResolver:
     def __init__(self, value):
         self.value = value
         self.expressions = []
+        self.range_value = (value, value)
 
     def resolve(self, expression):
         self.expressions.append(expression)
@@ -57,6 +62,10 @@ class FakeDateResolver:
     def resolve_due_date(self, expression):
         self.expressions.append(expression)
         return self.value
+
+    def resolve_date_range(self, expression):
+        self.expressions.append(expression)
+        return self.range_value
 
 
 class ConsoleOperationalAssistantTests(unittest.TestCase):
@@ -195,6 +204,55 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         result = assistant.handle("¿Qué tareas tengo?")
         self.assertIn("No tienes tareas pendientes", result)
         self.assertEqual(manager.created, [])
+
+    def test_list_tasks_for_relative_day_uses_bounded_local_range(self):
+        from datetime import datetime
+        start = datetime.fromisoformat("2026-11-30T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-12-01T00:00:00-04:00")
+        manager = FakeManager()
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "list_tasks", date_expression="mañana",
+            )), date_resolver=resolver,
+        )
+        result = assistant.handle("¿Qué tareas vencen mañana?")
+        self.assertIn("Tareas pendientes", result)
+        self.assertEqual(resolver.expressions, ["mañana"])
+        self.assertEqual(manager.list_calls[0], {
+            "kind": "task", "status": "open", "from_at": start, "until_at": end,
+        })
+        self.assertEqual(manager.created, [])
+
+    def test_list_events_for_relative_day_uses_bounded_local_range(self):
+        from datetime import datetime
+        start = datetime.fromisoformat("2026-12-04T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-12-05T00:00:00-04:00")
+        manager = FakeManager()
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "list_events", date_expression="el viernes",
+            )), date_resolver=resolver,
+        )
+        result = assistant.handle("¿Qué eventos tengo el viernes?")
+        self.assertIn("Próximos eventos", result)
+        self.assertEqual(manager.list_calls[0]["kind"], "event")
+        self.assertEqual(manager.list_calls[0]["from_at"], start)
+        self.assertEqual(manager.list_calls[0]["until_at"], end)
+
+    def test_relative_day_query_without_timezone_fails_closed(self):
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "list_tasks", date_expression="mañana",
+            )),
+        )
+        result = assistant.handle("¿Qué tareas vencen mañana?")
+        self.assertIn("ATLAS_TIMEZONE", result)
+        self.assertEqual(manager.list_calls, [])
 
     def test_general_conversation_skips_intent_model_call(self):
         manager = FakeManager()
