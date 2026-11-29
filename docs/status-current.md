@@ -44,7 +44,7 @@
 ### Validación local comunicada
 El propietario reportó 133 pruebas — OK en Debian para el incremento de finalización natural de tareas, incluyendo las pruebas focalizadas de contrato, asistente y composición CLI; las 127 pruebas anteriores validaron consultas naturales por día y semana. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** validar localmente la cancelación natural de tareas recién implementada; después, decidir si ampliar de forma controlada las operaciones naturales de agenda.firmación. No habilitar modificaciones genéricas ni acceso directo del modelo al almacenamiento.
+**Siguiente paso:** validar localmente la cancelación natural de tareas recién implementada; después, decidir si ampliar de forma controlada las operaciones naturales de agenda. La cancelación natural no habilita modificaciones genéricas ni acceso directo del modelo al almacenamiento.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
