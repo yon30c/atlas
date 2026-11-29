@@ -621,3 +621,26 @@ PR #31 ya no contiene únicamente memoria personal: incorpora una primera implem
 - Se añadió `tests/unit/test_operational_memory.py`; validación local pendiente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 La agenda no reutiliza `DomainEvent`: los registros operativos son mutables y representan tareas/citas futuras; `DomainEvent` sigue representando hechos inmutables de Atlas. El diseño de referencia es `docs/design/personal-operational-memory-mvp.md`.
+
+## Actualización vigente — vencimientos naturales de tareas (2026-11-29)
+
+PR #31, rama `work/personal-assistant-memory-foundation`, amplía la integración natural del asistente para crear tareas con vencimiento opcional.
+
+### Implementación
+- `OperationalIntent` amplía el JSON cerrado con `due_at`. Para tareas, usa `due_at` para fecha ISO-8601 literal con offset o `time_expression` para expresión relativa literal; ambos campos no pueden coexistir.
+- El contrato valida que la fecha/expresión exista literalmente en el mensaje del usuario. El modelo no calcula ni inventa vencimientos.
+- `RelativeDateTimeResolver.resolve_due_date` comparte la zona IANA `ATLAS_TIMEZONE`. Si la expresión solo contiene un día, se resuelve a las 23:59 de ese día local; si incluye hora explícita, se conserva.
+- `ConsoleOperationalAssistant` presenta vencimiento resuelto, offset y zona cuando corresponda. La fecha queda fijada en la propuesta pendiente. Solo la confirmación afirmativa invoca `create_task(..., due_at=...)`; una negativa descarta sin escribir.
+- Las fechas ISO absolutas requieren offset explícito.
+- Sin `ATLAS_TIMEZONE`, la creación con vencimiento relativo falla de forma cerrada.
+- No se requiere migración: `OperationalEntry.due_at`, columna SQLite y argumento `OperationalMemoryManager.create_task(..., due_at=...)` ya existían.
+
+### Límites
+- No hay filtros naturales por fecha, notificaciones, scheduler, recurrencias ni calendarios externos.
+- La fecha sin hora usa la convención explícita 23:59 local; no representa una notificación programada.
+- La interpretación continúa limitada al catálogo cerrado y confirmación explícita.
+
+### Validación
+Se añadieron pruebas de contrato, resolución relativa, propuesta/confirmación y composición CLI. **Pendientes de ejecución local por el propietario en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. Las 93 pruebas comunicadas previamente validan el incremento anterior de fechas relativas para eventos, no este incremento de vencimientos de tareas.
+
+**Siguiente paso:** el propietario actualiza la rama en Debian y ejecuta las pruebas focalizadas; no ampliar filtros temporales ni scheduler hasta revisar ese resultado.
