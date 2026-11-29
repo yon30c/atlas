@@ -16,11 +16,12 @@ class ConsoleOperationalAssistant:
         "citas", "agend", "program", "anota", "apunta", "recuerda", "recordar",
         "tengo que", "qué tengo", "que tengo", "próximos", "proximos", "vence", "vencen", "vencimiento", "vencimientos",
         "mis tareas", "my task", "my tasks", "schedule", "remind me",
+        "completa", "completar", "completada", "completado", "termina la tarea", "finaliza la tarea",
     )
 
     def __init__(self, manager: OperationalMemoryManager, interpreter, date_resolver=None) -> None:
         if any(not callable(getattr(manager, name, None)) for name in (
-            "create_task", "create_event", "list", "list_upcoming_events",
+            "create_task", "create_event", "list", "list_upcoming_events", "complete_task",
         )):
             raise ContractError("manager operativo inválido")
         if not callable(getattr(interpreter, "interpret", None)):
@@ -33,6 +34,7 @@ class ConsoleOperationalAssistant:
         self._pending: OperationalIntent | None = None
         self._pending_event_start: datetime | None = None
         self._pending_task_due: datetime | None = None
+        self._pending_task_id: str | None = None
 
     @staticmethod
     def _format(item) -> str:
@@ -48,9 +50,11 @@ class ConsoleOperationalAssistant:
             intent = self._pending
             event_start = self._pending_event_start
             task_due = self._pending_task_due
+            task_id = self._pending_task_id
             self._pending = None
             self._pending_event_start = None
             self._pending_task_due = None
+            self._pending_task_id = None
             try:
                 if intent.action == "create_task":
                     item = self._manager.create_task(intent.title, due_at=task_due)
@@ -60,6 +64,9 @@ class ConsoleOperationalAssistant:
                         intent.title, event_start, location=intent.location,
                     )
                     return f"Evento creado: {self._format(item)}"
+                if intent.action == "complete_task" and task_id is not None:
+                    item = self._manager.complete_task(task_id)
+                    return f"Tarea completada: {self._format(item)}"
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No se pudo guardar la propuesta: {exc}"
             return "La propuesta ya no está disponible."
@@ -67,6 +74,7 @@ class ConsoleOperationalAssistant:
             self._pending = None
             self._pending_event_start = None
             self._pending_task_due = None
+            self._pending_task_id = None
             return "De acuerdo. No se realizó ningún cambio."
         return "Hay una propuesta pendiente. Responde «sí» para confirmarla o «no» para descartarla."
 
@@ -90,6 +98,39 @@ class ConsoleOperationalAssistant:
             return None
         if intent.action == "clarification":
             return intent.clarification
+        if intent.action == "complete_task":
+            try:
+                items = self._manager.list(kind="task", status="open")
+            except (AtlasError, ValueError, sqlite3.Error) as exc:
+                return f"No pude localizar la tarea: {exc}"
+            if len(items) >= 50:
+                return (
+                    "Hay demasiadas tareas abiertas para identificar una coincidencia con seguridad. "
+                    "Usa /tasks y luego /task done <id>."
+                )
+            matches = tuple(
+                item for item in items
+                if item.title.strip().casefold() == intent.title.strip().casefold()
+            )
+            if not matches:
+                return (
+                    f"No encontré una tarea abierta cuyo título sea exactamente «{intent.title}». "
+                    "Consulta /tasks para revisar los títulos disponibles."
+                )
+            if len(matches) > 1:
+                return (
+                    f"Hay varias tareas abiertas llamadas «{intent.title}». "
+                    "Consulta /tasks y usa /task done <id> para elegir una sin ambigüedad."
+                )
+            task = matches[0]
+            self._pending = intent
+            self._pending_event_start = None
+            self._pending_task_due = None
+            self._pending_task_id = task.entry_id
+            return (
+                f"Completar tarea: {self._format(task)}\n"
+                "¿Confirmas? Responde «sí» o «no»."
+            )
         if intent.action == "list_tasks":
             try:
                 if intent.date_expression:
@@ -146,6 +187,7 @@ class ConsoleOperationalAssistant:
             self._pending = intent
             self._pending_event_start = None
             self._pending_task_due = task_due
+            self._pending_task_id = None
             preview = f"Crear tarea: {intent.title}"
             if task_due is not None:
                 preview += f" | Vencimiento: {task_due.isoformat()}"
@@ -168,6 +210,7 @@ class ConsoleOperationalAssistant:
             self._pending = intent
             self._pending_event_start = event_start
             self._pending_task_due = None
+            self._pending_task_id = None
             timezone_label = (
                 f" [{self._date_resolver.timezone_name}]"
                 if intent.time_expression and self._date_resolver is not None else ""
