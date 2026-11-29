@@ -182,3 +182,9 @@ Las fases organizan el camino de entrega; no sustituyen el estado de cada domini
 La rama de trabajo actual incorpora Authentication/Identity Authority nativa, servicios de contexto verificado USER/AGENT, delegación AGENT con consentimiento del propietario, renovación delegada bajo CAM y lifecycle auditable de asociaciones Project–Environment. La separación de capacidades de escritura lifecycle (7B.6B) está implementada y validada en Debian: 37 pruebas focalizadas OK y `compileall` exit 0 sobre `main` (`f0070dd`). Queda cerrada en el alcance validado. 7B.6C se plantea como auditoría read-only de imports/call-sites/exports antes de cualquier cambio adicional.
 
 El propietario reportó la suite completa: **1,513 tests — OK**. Esta evidencia no equivale a validación E2E ni a habilitación de login, endpoints, runtime AGENT o herramientas. La Fase 4 continúa en curso; F3–F5 siguen pendientes como flujos funcionales integrados. La Fase 3 de evaluación avanzada permanece pausada.
+
+## Actualización de implementación — tareas y eventos locales (2026-11-29)
+
+El paso 4 del MVP tiene ahora una primera implementación en PR #31: almacenamiento SQLite V2, modelo operativo, manager, repositorio y comandos explícitos para crear/listar/completar/cancelar tareas y crear/listar/reprogramar/cancelar eventos. Las fechas de eventos requieren offset ISO-8601 explícito. Esto no incluye notificaciones ni scheduler.
+
+El paso siguiente no es construir un scheduler: primero validar localmente este almacenamiento y la composición CLI. Después conectar intenciones estructuradas del LLM con estos casos de uso, pedir aclaración cuando falten campos y devolver resultados verificados al modelo. El archivo de memoria/agenda continúa fuera del backup cifrado actual.
