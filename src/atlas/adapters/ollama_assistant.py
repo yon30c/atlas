@@ -42,7 +42,7 @@ class OllamaResponseGenerator:
         model: str = "gemma4:e2b",
         *,
         system_prompt: str = ATLAS_SYSTEM_PROMPT,
-        temperature: float | None = 0.2,
+        temperature: float | None = 0.65,
         max_tokens: int | None = 512,
     ) -> None:
         if not callable(getattr(provider, "generate", None)):
