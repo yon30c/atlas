@@ -19,7 +19,7 @@
 - **Fechas relativas:** eventos requieren día y hora explícitos; tareas aceptan fecha sola o fecha/hora. RelativeDateTimeResolver usa reloj y ATLAS_TIMEZONE (zona IANA obligatoria). En tareas, una fecha sin hora vence a las 23:59 locales. El LLM solo extrae la frase temporal literal; Atlas calcula la fecha, presenta el resultado y espera confirmación.
 - **DST:** horas locales inexistentes o ambiguas se rechazan; alternativa: fecha ISO con offset.
 - **Sin zona configurada:** la creación natural relativa no propone escritura y solicita configurar ATLAS_TIMEZONE.
-- **Límites:** no hay consultas filtradas por fecha, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
+- **Límites:** consultas naturales limitadas a días concretos (hoy, mañana, pasado mañana, días de semana); no hay filtros por hora o periodos amplios, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
 - **Validación previa:** el propietario reportó 93 pruebas OK para la integración de fechas relativas de eventos. Las nuevas pruebas de vencimientos naturales de tareas, la intención ampliada y la composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
@@ -636,7 +636,7 @@ PR #31, rama `work/personal-assistant-memory-foundation`, amplía la integració
 - No se requiere migración: `OperationalEntry.due_at`, columna SQLite y argumento `OperationalMemoryManager.create_task(..., due_at=...)` ya existían.
 
 ### Límites
-- No hay filtros naturales por fecha, notificaciones, scheduler, recurrencias ni calendarios externos.
+- No hay filtros naturales por hora o periodos amplios, notificaciones, scheduler, recurrencias ni calendarios externos.
 - La fecha sin hora usa la convención explícita 23:59 local; no representa una notificación programada.
 - La interpretación continúa limitada al catálogo cerrado y confirmación explícita.
 
