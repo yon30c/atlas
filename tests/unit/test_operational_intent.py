@@ -73,6 +73,13 @@ class OperationalIntentTests(unittest.TestCase):
                 raw, user_text="Recuérdame pagar factura mañana",
             )
 
+    def test_absolute_task_due_date_without_offset_is_rejected(self):
+        raw = '{"action":"create_task","title":"Pagar factura","starts_at":"","time_expression":"","due_at":"2026-12-01T23:59","location":"","clarification":""}'
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="Recuérdame pagar factura antes de 2026-12-01T23:59",
+            )
+
     def test_task_cannot_mix_two_due_date_fields(self):
         with self.assertRaises(ContractError):
             OperationalIntent(
