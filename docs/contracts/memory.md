@@ -14,6 +14,14 @@ Los términos OBLIGATORIO/DEBE y PROHIBIDO/NO DEBE expresan requisitos normativo
 
 Este contrato define las garantías del dominio y no especifica la versión, configuración ni APIs de un backend. La dirección arquitectónica aprobada el 29-11-2026 es utilizar Cognee mediante un adaptador Atlas para capacidades cognitivas/semánticas; la decisión y sus límites se documentan en docs/design/cognee-adoption-evaluation.md. Cognee no reemplaza MemoryGateway, CAM, propiedad, scopes, procedencia, ciclo de vida ni olvido. La memoria operativa de agenda/tareas pertenece a un dominio estructurado separado y no se define en este contrato.
 
+## 2.1 Alcance temporal del MVP del Assistant
+
+El primer MVP del Assistant puede incorporar una memoria personal local mínima, separada del Memory Engine avanzado y de la memoria operativa. Esta implementación temporal se limita a recuerdos explícitamente solicitados o confirmados por el propietario, con operaciones básicas de consulta y eliminación confirmada.
+
+Esta vía simplificada NO se declara implementación del presente contrato ni sustituye Memory Gateway/CAM, procedencia, versionado, clasificación, revisión o ciclo de vida normativo. No debe conectarse directamente al almacenamiento protegido del Memory Engine ni alterar sus contratos. Cuando se integre la memoria protegida completa, deberá realizarse como una fase independiente y demostrar conformidad con este contrato.
+
+La agenda, citas, eventos, tareas y recordatorios no son recuerdos personales: pertenecen al dominio operativo estructurado y tienen su propio almacenamiento y servicios canónicos.
+
 ## 3. Modelo conceptual
 
 - **Memory:** identidad lógica de una memoria y su propietario canónico.
