@@ -48,6 +48,27 @@ class OperationalMemoryTests(unittest.TestCase):
         self.manager.cancel(event.entry_id)
         self.assertEqual(self.manager.list_upcoming_events(), ())
 
+    def test_list_supports_exclusive_upper_time_boundary(self):
+        start = datetime(2026, 12, 2, 0, 0, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 3, 0, 0, tzinfo=timezone.utc)
+        inside = self.manager.create_task(
+            "Dentro del día", due_at=datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc),
+        )
+        boundary = self.manager.create_task(
+            "Al día siguiente", due_at=end,
+        )
+        result = self.manager.list(
+            kind="task", status="open", from_at=start, until_at=end,
+        )
+        self.assertEqual(tuple(item.entry_id for item in result), (inside.entry_id,))
+        self.assertNotIn(boundary, result)
+
+    def test_list_rejects_invalid_time_range(self):
+        start = datetime(2026, 12, 3, 0, 0, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 2, 0, 0, tzinfo=timezone.utc)
+        with self.assertRaises(ContractError):
+            self.manager.list(kind="task", from_at=start, until_at=end)
+
     def test_event_rejects_naive_datetime(self):
         with self.assertRaises(ContractError):
             self.manager.create_event("Evento", datetime(2026, 12, 2, 9, 0))
