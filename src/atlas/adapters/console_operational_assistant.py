@@ -32,11 +32,13 @@ class ConsoleOperationalAssistant:
         self._date_resolver = date_resolver
         self._pending: OperationalIntent | None = None
         self._pending_event_start: datetime | None = None
+        self._pending_task_due: datetime | None = None
 
     @staticmethod
     def _format(item) -> str:
         when = item.due_at or item.starts_at
-        when_text = "" if when is None else f" | {when.isoformat()}"
+        when_label = "Vencimiento" if item.due_at is not None else "Inicio"
+        when_text = "" if when is None else f" | {when_label}: {when.isoformat()}"
         location = "" if not item.location else f" | {item.location}"
         return f"{item.title}{when_text}{location} | ID: {item.entry_id}"
 
@@ -45,11 +47,13 @@ class ConsoleOperationalAssistant:
         if answer in {"sí", "si", "sí.", "si.", "confirmar", "confirmo", "dale", "ok"}:
             intent = self._pending
             event_start = self._pending_event_start
+            task_due = self._pending_task_due
             self._pending = None
             self._pending_event_start = None
+            self._pending_task_due = None
             try:
                 if intent.action == "create_task":
-                    item = self._manager.create_task(intent.title)
+                    item = self._manager.create_task(intent.title, due_at=task_due)
                     return f"Tarea creada: {self._format(item)}"
                 if intent.action == "create_event" and event_start is not None:
                     item = self._manager.create_event(
@@ -62,6 +66,7 @@ class ConsoleOperationalAssistant:
         if answer in {"no", "no.", "cancelar", "cancela"}:
             self._pending = None
             self._pending_event_start = None
+            self._pending_task_due = None
             return "De acuerdo. No se realizó ningún cambio."
         return "Hay una propuesta pendiente. Responde «sí» para confirmarla o «no» para descartarla."
 
@@ -104,9 +109,30 @@ class ConsoleOperationalAssistant:
                 if items else "No tienes próximos eventos."
             )
         if intent.action == "create_task":
+            task_due = None
+            if intent.due_at:
+                try:
+                    task_due = datetime.fromisoformat(intent.due_at)
+                except ValueError as exc:
+                    return f"No pude resolver el vencimiento de la tarea: {exc}"
+            elif intent.time_expression:
+                if self._date_resolver is None:
+                    return (
+                        "Para interpretar vencimientos como «mañana» configura ATLAS_TIMEZONE "
+                        "con una zona IANA, por ejemplo America/Santo_Domingo."
+                    )
+                try:
+                    task_due = self._date_resolver.resolve_due_date(intent.time_expression)
+                except (AtlasError, ValueError) as exc:
+                    return f"No pude resolver el vencimiento de la tarea: {exc}"
             self._pending = intent
             self._pending_event_start = None
+            self._pending_task_due = task_due
             preview = f"Crear tarea: {intent.title}"
+            if task_due is not None:
+                preview += f" | Vencimiento: {task_due.isoformat()}"
+                if intent.time_expression and self._date_resolver is not None:
+                    preview += f" [{self._date_resolver.timezone_name}]"
             return preview + "\n¿Confirmas? Responde «sí» o «no»."
         if intent.action == "create_event":
             try:
@@ -123,6 +149,7 @@ class ConsoleOperationalAssistant:
                 return f"No pude resolver la fecha del evento: {exc}"
             self._pending = intent
             self._pending_event_start = event_start
+            self._pending_task_due = None
             timezone_label = (
                 f" [{self._date_resolver.timezone_name}]"
                 if intent.time_expression and self._date_resolver is not None else ""
