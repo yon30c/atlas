@@ -1,5 +1,6 @@
 """Casos de uso mínimos para recuerdos personales explícitos."""
 
+from typing import Protocol
 from uuid import uuid4
 
 from atlas.core.errors import ContractError
@@ -7,7 +8,7 @@ from atlas.personal_memory.models import PersonalMemoryEntry
 from atlas.ports.clock import Clock
 
 
-class PersonalMemoryRepository:
+class PersonalMemoryRepository(Protocol):
     """Contrato estructural del repositorio de recuerdos personales."""
 
     def create(self, entry: PersonalMemoryEntry) -> PersonalMemoryEntry: ...
