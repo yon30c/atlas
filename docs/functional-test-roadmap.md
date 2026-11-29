@@ -15,7 +15,7 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 - Consola local, Ollama, streaming y modo offline informativo.
 - AtlasCore y AssistantService conectados en la composición local.
 - Historial de conversaciones persistido en SQLite y enviado al modelo con límites.
-- PR #31 añade memoria personal persistente, comandos explícitos y recuperación por palabras clave al contexto de Ollama; el uso mediante lenguaje natural sigue pendiente. Agenda y tareas siguen pendientes.
+- PR #31 añade memoria personal persistente, agenda/tareas SQLite e interpretación natural limitada: crear, consultar por día/semana, completar y cancelar tareas con confirmación. La cancelación natural acaba de implementarse y está pendiente de validación local.
 
 ### Alcance MVP
 1. Memoria personal simple: PR #31 incluye `/remember`, `/memories`, `/forget <id> CONFIRM` y recuperación contextual léxica acotada; ampliar pruebas de recuperación queda pendiente de validación local.
@@ -913,3 +913,10 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
 Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Incremento PR #31 — cancelación natural de tareas (2026-11-29)
+
+Se incorpora `cancel_task` al contrato cerrado de intenciones. Atlas extrae y valida un título literal, busca exclusivamente tareas abiertas y requiere coincidencia exacta y única. Con una coincidencia única muestra título e ID y espera confirmación «sí»/«no». El manager revalida tipo y estado abierto al confirmar. Sin coincidencia o con duplicados no se modifica nada.
+
+La cancelación natural no incluye eventos, borrado físico ni reprogramación. Las pruebas de contrato, manager y asistente están añadidas, pero **pendientes de ejecución local en Debian**. No se ejecutaron pruebas ni workflows desde GitHub.
