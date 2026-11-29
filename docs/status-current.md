@@ -311,7 +311,7 @@ PR #31 amplía la integración natural para que las tareas puedan incluir un ven
 - No se requiere migración: `OperationalEntry.due_at`, la columna SQLite y `OperationalMemoryManager.create_task(..., due_at=...)` ya existían.
 - No se añaden notificaciones, scheduler, recurrencias ni filtros por hora o periodos amplios.
 
-Se añadieron pruebas para literalidad del vencimiento, fechas ISO, resolución al final del día, preservación de hora explícita, confirmación/declinación y composición CLI. **Estas nuevas pruebas están pendientes de ejecución local en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Se añadieron pruebas para literalidad del vencimiento, fechas ISO, resolución al final del día, preservación de hora explícita, confirmación/declinación y composición CLI. El propietario reportó posteriormente 105 pruebas — OK, validando este incremento. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 
 ## Incremento PR #31 — consultas naturales por día (2026-11-29)
