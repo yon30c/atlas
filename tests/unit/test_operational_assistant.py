@@ -43,6 +43,18 @@ class FakeInterpreter:
         return self.intents.pop(0)
 
 
+class FakeDateResolver:
+    timezone_name = "America/Santo_Domingo"
+
+    def __init__(self, value):
+        self.value = value
+        self.expressions = []
+
+    def resolve(self, expression):
+        self.expressions.append(expression)
+        return self.value
+
+
 class ConsoleOperationalAssistantTests(unittest.TestCase):
     def test_create_task_waits_for_explicit_confirmation(self):
         manager = FakeManager()
@@ -71,6 +83,38 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertIn("Evento creado", result)
         self.assertEqual(manager.created[0].starts_at, datetime.fromisoformat(intent.starts_at))
         self.assertEqual(manager.created[0].location, "Clínica")
+
+    def test_relative_event_is_resolved_and_requires_confirmation(self):
+        from datetime import datetime
+        start = datetime.fromisoformat("2026-11-30T09:00-04:00")
+        intent = OperationalIntent(
+            "create_event", title="Dentista",
+            time_expression="mañana a las nueve",
+        )
+        manager = FakeManager()
+        resolver = FakeDateResolver(start)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(intent), date_resolver=resolver,
+        )
+        proposal = assistant.handle("Agenda dentista mañana a las nueve")
+        self.assertIn("2026-11-30T09:00:00-04:00", proposal)
+        self.assertIn("America/Santo_Domingo", proposal)
+        self.assertEqual(manager.created, [])
+        self.assertEqual(resolver.expressions, ["mañana a las nueve"])
+        result = assistant.handle("sí")
+        self.assertIn("Evento creado", result)
+        self.assertEqual(manager.created[0].starts_at, start)
+
+    def test_relative_event_without_configured_timezone_fails_closed(self):
+        intent = OperationalIntent(
+            "create_event", title="Dentista",
+            time_expression="mañana a las nueve",
+        )
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
+        result = assistant.handle("Agenda dentista mañana a las nueve")
+        self.assertIn("ATLAS_TIMEZONE", result)
+        self.assertEqual(manager.created, [])
 
     def test_declining_proposal_does_not_write(self):
         manager = FakeManager()
