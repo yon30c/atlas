@@ -35,6 +35,25 @@ class OperationalMemoryTests(unittest.TestCase):
         self.assertEqual(completed.status, "completed")
         self.assertEqual(self.manager.list(kind="task", status="open"), ())
 
+    def test_cancel_open_task_updates_status(self):
+        task = self.manager.create_task("Cancelar suscripción")
+        cancelled = self.manager.cancel_open_task(task.entry_id)
+        self.assertEqual(cancelled.status, "cancelled")
+        self.assertEqual(self.manager.list(kind="task", status="open"), ())
+
+    def test_cancel_open_task_rejects_non_open_task(self):
+        task = self.manager.create_task("Tarea completada")
+        self.manager.complete_task(task.entry_id)
+        with self.assertRaises(ContractError):
+            self.manager.cancel_open_task(task.entry_id)
+
+    def test_cancel_open_task_rejects_event(self):
+        event = self.manager.create_event(
+            "Reunión", datetime(2026, 12, 2, 9, 0, tzinfo=timezone.utc),
+        )
+        with self.assertRaises(ContractError):
+            self.manager.cancel_open_task(event.entry_id)
+
     def test_event_persists_and_can_be_rescheduled(self):
         start = datetime(2026, 12, 2, 9, 0, tzinfo=timezone.utc)
         event = self.manager.create_event("Cita médica", start, location="Centro")
