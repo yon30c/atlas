@@ -152,7 +152,9 @@ class ConversationContextProcessor:
             "para", "como", "que", "del", "los", "las", "una", "uno",
             "por", "con", "sobre", "mi", "mis", "me", "te", "de", "la",
             "el", "en", "es", "un", "al", "y", "o", "a", "the", "and",
-            "for", "with", "you", "your", "what", "how", "about", "is",
+            "for", "with", "you", "your", "what", "how", "about", "is", "cómo",
+            "qué", "dónde", "cuál", "cuáles", "cuándo", "quién", "quiénes",
+            "cuánto", "cuánta", "dime", "recuerdas",
         }
         terms: list[str] = []
         for raw in content.casefold().split():
