@@ -820,7 +820,7 @@ Se añadió `tests/unit/test_operational_memory.py` para validar el almacenamien
 3. Repetir y responder «sí». Comprobar que /tasks muestra la tarea y su ID.
 4. Escribir «Agenda dentista 2026-12-01T09:00-04:00». Confirmar que solicita aprobación y que la cita se guarda solo después de «sí».
 5. Probar «Agenda dentista mañana a las nueve». Atlas debe pedir fecha/hora/offset explícitos y no crear un evento.
-6. Probar «Recuérdame pagar la factura mañana». Debe pedir aclaración porque el vencimiento natural de tareas aún no está soportado.
+6. Probar «Recuérdame pagar la factura mañana». Debe proponer un vencimiento mañana a las 23:59 locales y esperar confirmación; sin ATLAS_TIMEZONE debe fallar de forma cerrada.
 7. Probar «¿Qué tareas tengo?» y «¿Qué eventos vienen?». Debe consultar SQLite sin modificar registros.
 8. Probar una conversación normal sin vocabulario de agenda. Debe ir directamente al chat normal sin una clasificación adicional.
 9. Probar comandos explícitos /task, /tasks, /event y /events para verificar que siguen funcionando.
