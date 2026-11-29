@@ -3,13 +3,19 @@
 > **Estado:** dirección de producto y arquitectura aprobada por el propietario el 29 de noviembre de 2026.
 > **Alcance inmediato:** asistente conversacional útil, memoria personal y memoria operativa.
 > **Base revisada:** main en 7614457b4a0c7437249b2d0379aff68812c789dd.
-> **Implementación:** parcial en PR #31. Existe memoria personal explícita por comandos; recuperación contextual, agenda/tareas y operaciones en lenguaje natural siguen pendientes. No afirma que Cognee esté instalado.
+> **Implementación:** parcial en PR #31. Existe memoria personal explícita por comandos y recuperación contextual por palabras clave conectada a Ollama; agenda/tareas y operaciones en lenguaje natural siguen pendientes. No afirma que Cognee esté instalado.
 
 ## 1.1 Primer incremento implementado en PR #31
 
 Se añadió una memoria personal mínima y separada del historial conversacional: archivo `personal-memory.sqlite3`, migración propia, modelo `PersonalMemoryEntry`, repositorio SQLite, manager y comandos `/remember`, `/memories` y `/forget <id> CONFIRM`. El usuario decide qué texto se guarda; no hay captura automática.
 
-Este incremento aún no inyecta recuerdos en las solicitudes a Ollama, no interpreta órdenes de memoria en lenguaje natural y no incluye el archivo de recuerdos en el backup cifrado de conversaciones. Las pruebas unitarias se añadieron, pero su ejecución local está pendiente.
+La recuperación contextual ya inyecta recuerdos pertinentes en las solicitudes a Ollama mediante una proyección léxica acotada. Todavía no interpreta órdenes de memoria en lenguaje natural ni incluye el archivo de recuerdos en el backup cifrado de conversaciones. El propietario validó localmente 15 pruebas del almacenamiento; las nuevas pruebas de recuperación están pendientes.
+
+### 1.2 Recuperación contextual conectada en PR #31
+
+La composición de consola entrega PersonalMemoryManager al ConversationContextProcessor. Este realiza una búsqueda léxica por hasta cinco términos no triviales del mensaje actual, deduplica resultados y limita la proyección a cinco recuerdos/1.600 caracteres. La solicitud transporta personal_memories y el adaptador Ollama los incluye en un mensaje system separado como datos contextuales, no instrucciones. La misma ruta se usa en generación normal y streaming. No existe captura automática ni escritura de memoria por parte del modelo. La recuperación semántica, agenda/tareas y backup del archivo personal siguen pendientes.
+
+**Validación del propietario:** 15 pruebas focalizadas del primer incremento de almacenamiento pasaron localmente el 2026-11-29. Las pruebas nuevas de recuperación contextual están pendientes de ejecución local.
 
 ## 1. Objetivo de producto
 
@@ -160,9 +166,3 @@ Cada incremento será pequeño, tendrá pruebas locales para que el propietario 
 - Integración del Broker para operaciones Docker desde Assistant.
 - Apertura del Recovery Gate o relajación de las fronteras de autoridad.
 
-
-### 1.2 Recuperación contextual conectada en PR #31
-
-La composición de consola entrega PersonalMemoryManager al ConversationContextProcessor. Este realiza una búsqueda léxica por hasta cinco términos no triviales del mensaje actual, deduplica resultados y limita la proyección a cinco recuerdos/1.600 caracteres. La solicitud transporta personal_memories y el adaptador Ollama los incluye en un mensaje system separado como datos contextuales, no instrucciones. La misma ruta se usa en generación normal y streaming. No existe captura automática ni escritura de memoria por parte del modelo. La recuperación semántica, agenda/tareas y backup del archivo personal siguen pendientes.
-
-**Validación del propietario:** 15 pruebas focalizadas del primer incremento de almacenamiento pasaron localmente el 2026-11-29. Las pruebas nuevas de recuperación contextual están pendientes de ejecución local.
