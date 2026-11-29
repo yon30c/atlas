@@ -827,3 +827,30 @@ Se añadió `tests/unit/test_operational_memory.py` para validar el almacenamien
 
 ### Estado
 El propietario informó 50 pruebas OK para el incremento operativo anterior. Las nuevas pruebas de interpretación y composición natural todavía no han sido ejecutadas localmente. No se ejecutan pruebas ni workflows desde GitHub.
+
+
+## Incremento — fechas relativas de eventos (2026-11-29)
+
+### Pruebas automatizadas añadidas
+- Resolver «mañana a las nueve» con zona America/Santo_Domingo.
+- Resolver «pasado mañana a las 3 de la tarde».
+- Resolver «el viernes a las 9» y día de semana actual cuya hora ya pasó.
+- Rechazar «hoy» con hora ya pasada, expresiones sin día/hora y zona IANA inválida.
+- Rechazar horas DST inexistentes y ambiguas.
+- Validar que time_expression aparezca literalmente en el mensaje original.
+- Verificar que el preview muestra la hora resuelta y que la escritura solo ocurre tras confirmación.
+- Verificar que sin ATLAS_TIMEZONE la operación relativa falla de forma cerrada.
+- Composición CLI con zona explícita, propuesta, confirmación y consulta posterior.
+
+### Validación manual pendiente en Debian
+1. Configurar export ATLAS_TIMEZONE=America/Santo_Domingo y reiniciar Atlas.
+2. Escribir «Agenda dentista mañana a las nueve». Confirmar que el preview muestra la fecha de mañana a las 09:00 con offset -04:00 y la zona configurada.
+3. Responder «no» y verificar que /events no muestra el evento.
+4. Repetir, responder «sí» y verificar que /events muestra el evento persistido.
+5. Probar «Agenda reunión pasado mañana a las 3 de la tarde».
+6. Probar «Agenda reunión el viernes a las 9».
+7. Quitar ATLAS_TIMEZONE y comprobar que no se propone ninguna escritura relativa.
+8. Probar una fecha ISO-8601 con offset explícito; debe seguir funcionando sin depender de ATLAS_TIMEZONE.
+
+### Estado
+El propietario informó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor, contrato ampliado y composición CLI aún no se han ejecutado localmente. No se ejecutan pruebas ni workflows desde GitHub.
