@@ -16,12 +16,12 @@ class ConsoleOperationalAssistant:
         "citas", "agend", "program", "anota", "apunta", "recuerda", "recordar",
         "tengo que", "qué tengo", "que tengo", "próximos", "proximos", "vence", "vencen", "vencimiento", "vencimientos",
         "mis tareas", "my task", "my tasks", "schedule", "remind me",
-        "completa", "completar", "completada", "completado", "termina la tarea", "finaliza la tarea",
+        "completa", "completar", "completada", "completado", "termina la tarea", "finaliza la tarea", "cancela", "cancelar", "anula", "anular", "ya no necesito",
     )
 
     def __init__(self, manager: OperationalMemoryManager, interpreter, date_resolver=None) -> None:
         if any(not callable(getattr(manager, name, None)) for name in (
-            "create_task", "create_event", "list", "list_upcoming_events", "complete_task",
+            "create_task", "create_event", "list", "list_upcoming_events", "complete_task", "cancel_open_task",
         )):
             raise ContractError("manager operativo inválido")
         if not callable(getattr(interpreter, "interpret", None)):
@@ -67,6 +67,9 @@ class ConsoleOperationalAssistant:
                 if intent.action == "complete_task" and task_id is not None:
                     item = self._manager.complete_task(task_id)
                     return f"Tarea completada: {self._format(item)}"
+                if intent.action == "cancel_task" and task_id is not None:
+                    item = self._manager.cancel_open_task(task_id)
+                    return f"Tarea cancelada: {self._format(item)}"
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No se pudo guardar la propuesta: {exc}"
             return "La propuesta ya no está disponible."
@@ -98,7 +101,8 @@ class ConsoleOperationalAssistant:
             return None
         if intent.action == "clarification":
             return intent.clarification
-        if intent.action == "complete_task":
+        if intent.action in {"complete_task", "cancel_task"}:
+            operation = "Completar" if intent.action == "complete_task" else "Cancelar"
             try:
                 items = self._manager.list(kind="task", status="open")
             except (AtlasError, ValueError, sqlite3.Error) as exc:
@@ -106,7 +110,7 @@ class ConsoleOperationalAssistant:
             if len(items) >= 50:
                 return (
                     "Hay demasiadas tareas abiertas para identificar una coincidencia con seguridad. "
-                    "Usa /tasks y luego /task done <id>."
+                    "Usa /tasks y luego el comando explícito correspondiente con el ID."
                 )
             matches = tuple(
                 item for item in items
@@ -120,7 +124,7 @@ class ConsoleOperationalAssistant:
             if len(matches) > 1:
                 return (
                     f"Hay varias tareas abiertas llamadas «{intent.title}». "
-                    "Consulta /tasks y usa /task done <id> para elegir una sin ambigüedad."
+                    "Consulta /tasks y usa el comando explícito con el ID para elegir una sin ambigüedad."
                 )
             task = matches[0]
             self._pending = intent
@@ -128,7 +132,7 @@ class ConsoleOperationalAssistant:
             self._pending_task_due = None
             self._pending_task_id = task.entry_id
             return (
-                f"Completar tarea: {self._format(task)}\n"
+                f"{operation} tarea: {self._format(task)}\\n"
                 "¿Confirmas? Responde «sí» o «no»."
             )
         if intent.action == "list_tasks":
