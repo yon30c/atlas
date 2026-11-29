@@ -312,7 +312,13 @@ class ConsoleOperationalAssistant:
         if content.lstrip().startswith("/"):
             return None
         history_store = self._conversation_history_store
-        if history_store is not None:
+        normalized = content.casefold()
+        needs_operational_context = (
+            self._pending is not None
+            or self._follow_up_week_query(content) is not None
+            or any(hint in normalized for hint in self._OPERATIONAL_HINTS)
+        )
+        if history_store is not None and needs_operational_context:
             stored_history = history_store.get_history(self._conversation_id)
             self._history_for_current_turn = tuple(stored_history[-16:])
         try:
