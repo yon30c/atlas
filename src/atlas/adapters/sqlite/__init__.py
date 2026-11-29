@@ -39,9 +39,10 @@ from atlas.adapters.sqlite.conversation_export import ConversationExport
 from atlas.adapters.sqlite.conversation_migrations import CONVERSATION_MIGRATIONS, CONVERSATION_SCHEMA_V1
 from atlas.adapters.sqlite.conversation_repository import SQLiteConversationRepository
 from atlas.adapters.sqlite.personal_memory_migrations import (
-    PERSONAL_MEMORY_MIGRATIONS, PERSONAL_MEMORY_SCHEMA_V1,
+    PERSONAL_MEMORY_MIGRATIONS, PERSONAL_MEMORY_SCHEMA_V1, PERSONAL_OPERATIONAL_SCHEMA_V2,
 )
 from atlas.adapters.sqlite.personal_memory_repository import SQLitePersonalMemoryRepository
+from atlas.adapters.sqlite.operational_entry_repository import SQLiteOperationalEntryRepository
 from atlas.adapters.sqlite.personal_memory_storage import prepare_personal_memory_database_path
 from atlas.adapters.sqlite.conversation_storage import prepare_conversation_database_path
 from atlas.adapters.sqlite.recovery_gate import LocalSQLiteRecoveryGateAdapter
@@ -65,9 +66,9 @@ __all__ = [
     "compose_sqlite_local_authority_storage",
     "compose_sqlite_local_authority_storage_on_database",
     "SQLiteAuthorizationUnitOfWork", "SQLiteAuthorizationUnitOfWorkFactory",
-    "SQLiteConversationRepository", "SQLitePersonalMemoryRepository",
+    "SQLiteConversationRepository", "SQLitePersonalMemoryRepository", "SQLiteOperationalEntryRepository",
     "prepare_personal_memory_database_path", "PERSONAL_MEMORY_MIGRATIONS",
-    "PERSONAL_MEMORY_SCHEMA_V1",
+    "PERSONAL_MEMORY_SCHEMA_V1", "PERSONAL_OPERATIONAL_SCHEMA_V2",
     "ConversationBackup", "ConversationExport", "prepare_conversation_database_path",
     "LocalSQLiteRecoveryGateAdapter", "SQLITE_MIGRATIONS",
     "CORE_SCHEMA_V1", "CORE_SCHEMA_V2", "CORE_SCHEMA_V3",
