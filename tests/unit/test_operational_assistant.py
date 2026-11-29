@@ -1,0 +1,91 @@
+"""Pruebas del flujo de propuesta y confirmación en consola."""
+import unittest
+from types import SimpleNamespace
+
+from atlas.adapters.console_operational_assistant import ConsoleOperationalAssistant
+from atlas.personal_memory.operational_intents import OperationalIntent
+
+
+class FakeManager:
+    def __init__(self):
+        self.created = []
+        self.items = []
+
+    def create_task(self, title):
+        item = SimpleNamespace(
+            title=title, entry_id="task-1", due_at=None, starts_at=None, location="",
+        )
+        self.created.append(item)
+        return item
+
+    def create_event(self, title, starts_at, *, location=""):
+        item = SimpleNamespace(
+            title=title, entry_id="event-1", due_at=None,
+            starts_at=starts_at, location=location,
+        )
+        self.created.append(item)
+        return item
+
+    def list(self, *, kind=None, status=None):
+        return tuple(item for item in self.items if kind is None or item.kind == kind)
+
+    def list_upcoming_events(self):
+        return tuple(item for item in self.items if getattr(item, "kind", None) == "event")
+
+
+class FakeInterpreter:
+    def __init__(self, *intents):
+        self.intents = list(intents)
+
+    def interpret(self, _text):
+        return self.intents.pop(0)
+
+
+class ConsoleOperationalAssistantTests(unittest.TestCase):
+    def test_create_task_waits_for_explicit_confirmation(self):
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent("create_task", title="Comprar leche")),
+        )
+        proposal = assistant.handle("Recuérdame comprar leche")
+        self.assertIn("¿Confirmas?", proposal)
+        self.assertEqual(manager.created, [])
+        result = assistant.handle("sí")
+        self.assertIn("Tarea creada", result)
+        self.assertEqual(manager.created[0].title, "Comprar leche")
+
+    def test_declining_proposal_does_not_write(self):
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent("create_task", title="Pagar factura")),
+        )
+        assistant.handle("Crea una tarea para pagar factura")
+        result = assistant.handle("no")
+        self.assertIn("No se realizó ningún cambio", result)
+        self.assertEqual(manager.created, [])
+
+    def test_pending_proposal_cannot_be_replaced_by_new_message(self):
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(
+                OperationalIntent("create_task", title="Comprar leche"),
+                OperationalIntent("create_task", title="Comprar pan"),
+            ),
+        )
+        assistant.handle("Recuérdame comprar leche")
+        result = assistant.handle("mejor comprar pan")
+        self.assertIn("propuesta pendiente", result)
+        self.assertEqual(manager.created, [])
+
+    def test_list_tasks_is_read_only(self):
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent("list_tasks")),
+        )
+        result = assistant.handle("¿Qué tareas tengo?")
+        self.assertIn("No tienes tareas pendientes", result)
+        self.assertEqual(manager.created, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
