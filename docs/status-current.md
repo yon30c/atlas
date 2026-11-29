@@ -1,6 +1,7 @@
 # Estado vigente de Atlas
 
  > **HEAD de main observado al iniciar este incremento:** 7614457b4a0c7437249b2d0379aff68812c789dd.
+> **HEAD de main observado al iniciar este incremento:** `7614457b4a0c7437249b2d0379aff68812c789dd`.
 > **Corte documental:** 29 de noviembre de 2026.
 > **Main actual:** PR #29 integrado mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b` (21-11-2026). La suite comunicada fue ejecutada sobre el HEAD de PR `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`, antes de los commits documentales y del merge; no se ha reportado una nueva ejecución sobre el merge commit.
 > **PR #29:** cerrado e integrado en `main`; HEAD probado `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`.
