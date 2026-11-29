@@ -21,7 +21,7 @@ class OperationalIntent:
     clarification: str = ""
 
     def __post_init__(self) -> None:
-        if self.action not in _ALLOWED_ACTIONS:
+        if not isinstance(self.action, str) or self.action not in _ALLOWED_ACTIONS:
             raise ContractError("acción operativa no permitida")
         for name in ("title", "starts_at", "location", "clarification"):
             value = getattr(self, name)
