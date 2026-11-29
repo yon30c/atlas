@@ -20,15 +20,21 @@
 - Consola local `python -m atlas`, Ollama y streaming.
 - Conversaciones y mensajes persistidos en SQLite; recuperación de conversación activa y administración.
 - Contexto conversacional acotado que ya se envía al modelo.
-- La integración de memoria personal, agenda y tareas todavía no existe en el flujo conversacional.
+- PR #31 añade un archivo SQLite separado y comandos explícitos de memoria personal; los recuerdos todavía no se inyectan al prompt ni se gestionan mediante lenguaje natural.
 
 ### MVP acordado
 1. Mantener la consola y el adaptador Ollama actuales.
-2. Añadir memoria personal pequeña, explícita y persistente: guardar por solicitud/confirmación del propietario, consultar y eliminar.
+2. Memoria personal básica: primer incremento en PR #31 con `/remember`, `/memories` y `/forget <id> CONFIRM`; almacenamiento separado, captura explícita y borrado confirmado. Recuperación contextual pendiente.
 3. Añadir tareas, citas y eventos en un segundo archivo SQLite local; mantener intactos el archivo y el backup actuales de conversaciones.
 4. Recuperar solo el contexto relevante para cada mensaje y entregarlo al LLM.
 5. Para operaciones: el modelo propone; la aplicación valida y ejecuta; el resultado verificado vuelve al modelo para redactar la respuesta.
 6. Mantener la interfaz inicial en texto y validar el uso cotidiano antes de ampliar canales.
+
+### Estado del primer incremento de memoria
+- Implementados en PR #31: modelo `PersonalMemoryEntry`, migración SQLite propia, repositorio, manager, preparación de archivo privado y comandos de consola.
+- El archivo por defecto es `personal-memory.sqlite3`, junto a la base de conversaciones; se puede cambiar con `ATLAS_PERSONAL_MEMORY_DB`.
+- La base de conversaciones y su backup no se modifican. El backup de recuerdos todavía no está implementado; no confundir ambos respaldos.
+- Se añadió `tests/unit/test_personal_memory.py`; está pendiente de ejecución local por el propietario. No se ejecutaron pruebas ni compilaciones desde GitHub.
 
 ### Límites mínimos
 - Datos locales y almacenamiento separado lógicamente para conversaciones, recuerdos personales y datos operativos.
@@ -41,7 +47,7 @@ Cognee; integración completa del Memory Engine, Memory Gateway y CAM para este 
 
 **Estado real:** el chat y el historial sí están implementados. Memoria personal MVP, agenda/tareas y su integración con el Assistant siguen pendientes. Esta rama contiene cambios documentales; no se ejecutaron pruebas, compilaciones ni workflows.
 
-**Siguiente paso:** definir el diseño mínimo sobre la infraestructura SQLite existente y presentar un plan de implementación acotado antes de tocar código.
+**Siguiente paso:** integrar recuerdos relevantes en el contexto de Ollama sin guardado automático; después avanzar a agenda y tareas.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
