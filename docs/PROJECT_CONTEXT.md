@@ -1,12 +1,30 @@
 # Atlas — contexto operativo del proyecto
 
-> **Última actualización:** 2026-11-21.
+> **Última actualización:** 2026-11-29.
 > **Repositorio:** [yon30c/atlas](https://github.com/yon30c/atlas)
 > **Propósito:** documento de transferencia de contexto para continuar el desarrollo sin reconstruir decisiones ni confundir código publicado, código en ramas y validación local.
 
-## Estado operativo vigente — 2026-11-21
+## Estado operativo vigente — 2026-11-29
 
-> Esta sección es la referencia operativa prioritaria. Las secciones posteriores conservan decisiones y snapshots históricos; cuando un dato histórico contradiga este bloque, prevalece este bloque para el estado actual. No se elimina la historia de decisiones.
+> Esta sección prevalece sobre snapshots históricos. El estado de producto se actualizó tras acordar priorizar el asistente personal y las memorias personal/operativa. No se afirma que esta integración esté implementada.
+
+- **Repositorio:** yon30c/atlas; main observado en 7614457b4a0c7437249b2d0379aff68812c789dd.
+- **Rama de este incremento documental:** work/personal-assistant-memory-foundation, creada desde ese SHA. No se modificó main.
+- **Prioridad vigente:** hacer funcional el Assistant como asistente personal, conectando respuestas generadas por el modelo con contexto persistente y operaciones verificables.
+- **Alcance inmediato:** memoria personal y memoria operativa (agenda, citas, tareas, pendientes y recordatorios). Memoria de proyectos y autonomía general quedan fuera de esta prioridad.
+- **Decisión aprobada:** Cognee se utilizará detrás de un adaptador Atlas para capacidades cognitivas/semánticas; Atlas conserva autoridad, propiedad, scopes, CAM, procedencia, versiones y ciclo de vida.
+- **Decisión aprobada:** la memoria operativa tendrá almacenamiento estructurado propio y servicios de dominio; será la fuente de verdad de eventos, tareas, estados y recordatorios. Cognee no será autoridad de estado operativo.
+- **Respuesta del Assistant:** el modelo LLM configurado genera la respuesta conversacional final usando contexto autorizado y resultados reales. La aplicación valida/ejecuta operaciones; no reemplaza la respuesta del modelo por plantillas genéricas ni permite que el modelo escriba directamente en los almacenes.
+- **Cognee:** adopción por adaptador aprobada como dirección. La versión/commit, dependencias, APIs y PoC aislada aún deben evaluarse. No se afirma instalación o integración.
+- **Memory Engine:** existe base de dominio, Gateway, consistencia, journal, checkpoints y recuperación parcial; persistencia durable completa del contenido y composición protegida de extremo a extremo siguen pendientes.
+- **Validación:** no se ejecutaron pruebas durante esta actualización documental. Las pruebas siguen correspondiendo al propietario en Debian.
+- **Trabajo técnico inmediato:** auditar composición Assistant/Memory Engine, definir contrato de contexto/respuesta, completar flujo durable de memoria personal, evaluar Cognee en aislamiento, definir dominio operativo estructurado e integrar contexto con el modelo.
+- **Canales:** Telegram queda como canal previsto de texto y entrada de audio en una etapa posterior. En esta etapa Atlas responde por texto; generación de voz queda aplazada.
+- **Trabajo de autoridad/IPC:** los contratos, pruebas y pendientes del listener administrativo se conservan, pero no son la prioridad inmediata del producto.
+
+## Snapshot operativo anterior — 2026-11-21 (histórico)
+
+> La siguiente sección conserva la evidencia técnica de autoridad/IPC de esa fecha. No debe interpretarse como prioridad de producto vigente.
 
 - **Repositorio:** `yon30c/atlas`.
 - **Rama de trabajo activa:** `work/systemd-socket-activation-probe-contract-alignment`.
