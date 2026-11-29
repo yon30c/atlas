@@ -29,6 +29,17 @@ class OperationalIntentTests(unittest.TestCase):
                 raw, user_text="¿Qué tareas vencen el viernes?",
             )
 
+    def test_weekly_query_expression_must_be_literal(self):
+        raw = '{"action":"list_events","title":"","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":"la próxima semana"}'
+        intent = OperationalIntent.from_json(
+            raw, user_text="¿Qué eventos tengo la próxima semana?",
+        )
+        self.assertEqual(intent.date_expression, "la próxima semana")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="¿Qué eventos tengo esta semana?",
+            )
+
     def test_list_query_rejects_non_date_fields(self):
         with self.assertRaises(ContractError):
             OperationalIntent(
