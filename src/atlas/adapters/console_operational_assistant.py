@@ -179,9 +179,14 @@ class ConsoleOperationalAssistant:
             )
         if len(items) == 1:
             item = items[0]
-            prefix = f"Para {period}, " if period else "Tu próximo evento es "
-            location = f" en {item.location}" if item.location else ""
-            return f"{prefix}tienes «{item.title}» programado para {self._event_when(item)}{location}."
+            prefix = (
+                f"Para {period}, tu evento «{item.title}» está programado para "
+                if period else f"Tu próximo evento es «{item.title}», programado para "
+            )
+            sentence = prefix + self._event_when(item)
+            if item.location:
+                sentence += f" en {item.location}"
+            return sentence if sentence.endswith(".") else sentence + "."
         heading = (
             f"Para {period}, tienes {len(items)} eventos programados:"
             if period else "Estos son tus próximos eventos:"
@@ -249,7 +254,8 @@ class ConsoleOperationalAssistant:
                 f", con vencimiento {self._task_due_when(item)}"
                 if item.due_at is not None else ""
             )
-            return f"Tienes pendiente «{item.title}»{due}."
+            sentence = f"Tienes pendiente «{item.title}»{due}"
+            return sentence if sentence.endswith(".") else sentence + "."
         heading = (
             f"Tienes {len(items)} tareas pendientes para {period}:"
             if period else f"Tienes {len(items)} tareas pendientes:"
