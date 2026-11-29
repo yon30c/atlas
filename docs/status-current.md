@@ -377,3 +377,16 @@ No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/
 - Esa prueba manual usó un prompt reducido y produjo una estructura incompleta (`action=schedule` y solo tres claves), por lo que **no valida el contrato cerrado de Atlas**. La validación local de la integración real sigue pendiente.
 - No se han ejecutado pruebas, compilaciones ni workflows desde GitHub.
 
+
+
+## Incremento PR #31 — continuidad y respuestas naturales de agenda (2026-11-29)
+
+Se corrige la experiencia de consulta semanal de eventos y tareas:
+
+- Las consultas explícitas por semana que contienen «eventos», «citas», «tareas» o «pendientes» reconocen localmente las expresiones semanales ya soportadas («esta semana», «la próxima semana», «la proxima semana», «la semana que viene»). El texto temporal se conserva literalmente y se resuelve mediante `RelativeDateTimeResolver`; estas consultas de solo lectura no dependen de que Ollama produzca un JSON completo.
+- Se conserva en memoria de la instancia el tipo de la última consulta natural (`list_events` o `list_tasks`) para admitir seguimientos breves como «¿Y para la próxima semana?». El contexto se limita a la sesión viva del asistente y se descarta al recibir una intervención no relacionada o una intención distinta; no se persiste ni se usa para autorizar escrituras.
+- Las respuestas de eventos se redactan mediante `OllamaOperationalResponseFormatter` usando únicamente título, fecha/hora local y ubicación recuperados por Atlas. El formateador no recibe manager, repositorio, SQL ni herramientas. El prompt trata la pregunta y los valores como datos, prohíbe inventar detalles y excluye IDs y marcas UTC de la respuesta.
+- Las horas se presentan en `ATLAS_TIMEZONE`; sin zona configurada, el fallback identifica explícitamente UTC. Si Ollama no responde o devuelve contenido vacío/inválido, Atlas usa una respuesta natural determinista construida a partir de los mismos registros.
+- La consulta continúa siendo read-only. No se amplían las operaciones de escritura ni el catálogo de mutaciones.
+
+**Estado:** implementación y pruebas focalizadas añadidas en PR #31. **Validación local pendiente** de ejecución por el propietario en Debian; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub. Las 127 pruebas comunicadas anteriormente validan el incremento semanal previo, no estos cambios nuevos.
