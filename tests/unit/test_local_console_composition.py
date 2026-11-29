@@ -161,6 +161,46 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertTrue(any("Recuerdo guardado" in item for item in output))
         self.assertTrue(any("Mi ciudad es Santiago." in item for item in output))
 
+    def test_main_answers_weekly_event_query_naturally(self):
+        class ResponseProvider:
+            def __init__(self):
+                self.requests = []
+
+            def generate(self, request):
+                self.requests.append(request)
+                return LLMResponse(
+                    provider="test",
+                    model="test-model",
+                    content="La próxima semana tienes una cita con el dentista el jueves 3 de diciembre a las diez de la mañana.",
+                )
+
+        provider = ResponseProvider()
+        inputs = iter([
+            "/event add 2026-12-03T10:00:00-04:00 | Cita en el dentista",
+            "¿Qué eventos tengo la próxima semana?",
+            "/exit",
+        ])
+        output = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            with patch.dict(os.environ, {
+                "ATLAS_MODE": "",
+                "ATLAS_TIMEZONE": "America/Santo_Domingo",
+            }):
+                main(
+                    input_fn=lambda _prompt: next(inputs),
+                    output_fn=output.append,
+                    user_id="test-user",
+                    provider=provider,
+                    model="test-model",
+                    conversation_db_path=database_path,
+                )
+
+        self.assertEqual(len(provider.requests), 1)
+        self.assertTrue(any("La próxima semana tienes una cita" in item for item in output))
+        self.assertFalse(any("+00:00" in item for item in output))
+        self.assertFalse(any("ID:" in item for item in output))
+
     def test_main_creates_relative_event_using_explicit_timezone(self):
         class IntentProvider:
             def __init__(self):
