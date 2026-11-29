@@ -128,7 +128,7 @@ La rama PR #31 incorpora una primera integración con Ollama sin concederle acce
 - Para crear un evento, la fecha ISO-8601 con offset debe aparecer literalmente en el mensaje original; esto impide que el modelo invente o normalice una fecha no proporcionada.
 - ConsoleOperationalAssistant consulta tareas abiertas y próximos eventos. Para crear tarea/evento presenta una propuesta y espera «sí»; «no» la descarta. No se escribe antes de la confirmación.
 - Mensajes sin indicios de agenda/tareas omiten la clasificación adicional y siguen al chat normal.
-- La interfaz natural admite consultas read-only por día relativo y semana ISO, y creación de tareas/eventos mediante propuesta y confirmación. El incremento actual añade completar tareas por título literal, coincidencia exacta y confirmación; cancelar, borrar y reprogramar siguen disponibles solo mediante comandos explícitos. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
+- La interfaz natural admite consultas read-only por día relativo y semana ISO, y creación de tareas/eventos mediante propuesta y confirmación. El flujo natural permite completar tareas por título literal, coincidencia exacta y confirmación. El incremento actual añade cancelación natural de tareas con las mismas barreras; queda pendiente de validación local. Cancelar eventos, borrar registros y reprogramar siguen disponibles solo mediante comandos explícitos. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
 
 La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Los eventos y vencimientos relativos usan una política explícita basada en ATLAS_TIMEZONE; las tareas sin hora vencen a las 23:59 locales.
 
@@ -181,7 +181,17 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 
-## Finalización natural de tareas — 2026-11-29
+## Finalización natural de tareas — 2026-11-29\n## Cancelación natural de tareas — 2026-11-29
+
+Se incorpora `cancel_task` al catálogo cerrado de intenciones. El intérprete copia un título literal del mensaje original y no genera IDs. Atlas consulta exclusivamente tareas abiertas y exige una coincidencia exacta y única; cero coincidencias, títulos duplicados o un conjunto de resultados demasiado grande no producen cambios.
+
+Con una coincidencia única, Atlas muestra título e ID y solicita confirmación explícita. «No» descarta la propuesta. «Sí» llama a `OperationalMemoryManager.cancel_open_task(entry_id)`, que vuelve a validar el tipo `task` y el estado `open` antes de actualizar a `cancelled`. Así se rechaza una tarea que haya cambiado de estado mientras esperaba confirmación.
+
+No se extiende la operación a eventos, borrado físico ni reprogramación. Ollama no accede a SQLite ni decide identificadores.
+
+**Estado:** implementación y pruebas añadidas en PR #31; pendiente de validación local en Debian. La evidencia anterior de 133 pruebas OK corresponde al incremento de finalización natural, no a esta cancelación.
+
+
 
 Se añade `complete_task` al catálogo cerrado de intenciones. El intérprete debe copiar un título que aparezca literalmente en el mensaje original. Atlas consulta tareas abiertas y acepta solo una coincidencia exacta y única; no realiza coincidencias parciales ni fuzzy matching. Si no encuentra la tarea o hay duplicados, informa y remite a `/tasks` y `/task done <id>`.
 
