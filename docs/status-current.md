@@ -403,3 +403,8 @@ Se corrige la experiencia de consulta semanal de eventos y tareas:
 **Validación:** pendiente de ejecución local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Límite restante:** el historial operativo se incorpora al formateador de consultas naturales de eventos y tareas. Los mensajes de preview/confirmación de mutaciones siguen siendo mensajes de protocolo deterministas por razones de seguridad; no se debe permitir que la libertad expresiva altere el significado de una confirmación ni la autoridad de Atlas.
+
+### Ajuste tras validación local — 2026-11-29
+
+- Las pruebas `test_list_tasks_for_relative_day_uses_bounded_local_range` y `test_list_tasks_for_week_passes_monday_to_monday_range` conservaban una expectativa de presentación anterior. El `FakeManager` de ambos casos no contiene tareas, por lo que el fallback actual debe decir que no hay tareas pendientes para el periodo. Se actualizaron únicamente esas aserciones; las comprobaciones de los límites temporales y de ausencia de escrituras permanecen intactas.
+- Pendiente volver a ejecutar las pruebas focalizadas en Debian. El cambio de expectativas no se considera validado hasta recibir el nuevo resultado local.
