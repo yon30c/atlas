@@ -978,7 +978,7 @@ python -m unittest discover -s tests -p 'test_local_console_composition.py' -v
 
 Pruebas focalizadas añadidas, pendientes de ejecución local:
 - `test_ollama_operational_response.py`: historial previo USER/ASSISTANT enviado en orden al modelo; hechos actuales separados del historial; formato de hechos de tareas; validación de datos operativos.
-- `test_local_console_composition.py`: dos consultas semanales consecutivas; la segunda recibe la primera pregunta y respuesta como historial; consultas de tareas usan el formateador natural con hechos validados.
+- `test_local_console_composition.py`: dos consultas semanales consecutivas; la segunda recibe la primera pregunta y respuesta como historial; un seguimiento elíptico recupera el tipo de consulta desde el historial persistido tras reiniciar Atlas; consultas de tareas usan el formateador natural con hechos validados.
 - Ejecutar en Debian:
   - `python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v`
   - `python -m unittest discover -s tests -p 'test_operational_assistant.py' -v`
