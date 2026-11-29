@@ -30,7 +30,7 @@ Reglas obligatorias:
 - No clasifiques comandos explícitos /remember como tareas.
 - Para complete_task y cancel_task, el título debe ser una frase literal del mensaje original. No inventes IDs ni elijas entre tareas similares; Atlas localizará una coincidencia exacta y única y pedirá confirmación antes de completar o cancelar.
 - La cancelación natural solo aplica a tareas abiertas. No interpretes borrar/eliminar registros ni cancelar eventos como cancel_task; usa clarification para esas solicitudes.
-- No propongas cancelar eventos, borrar registros, modificar tareas ni reprogramar eventos en lenguaje natural; pide aclaración para esas solicitudes.
+- No propongas cancelar eventos, borrar registros ni reprogramar eventos en lenguaje natural. Tampoco propongas editar otros campos de tareas; usa clarification para esas solicitudes.
 - Si faltan datos esenciales, usa clarification.
 - Para none, los otros siete campos deben ser cadenas vacías. Para list_tasks/list_events, los otros seis campos deben ser vacíos; date_expression es opcional y debe copiarse literalmente (día o periodo semanal admitido).
 - Para create_task, title es obligatorio; puede contener due_at o time_expression, pero nunca ambos. starts_at, location, clarification y date_expression deben ser vacíos.
