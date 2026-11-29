@@ -719,13 +719,13 @@ El propietario comunicó estos comportamientos:
 
 La inspección confirmó dos causas en el flujo:
 1. La clasificación semanal dependía del JSON completo del LLM, aunque el periodo ya pertenecía a una gramática local cerrada y determinista.
-2. `ConsoleOperationalAssistant` intercepta las consultas antes de la conversación normal; por tanto, esos turnos no quedan en el historial conversacional que consume Ollama. No existía estado local para resolver elípticamente el seguimiento.
+2. `ConsoleOperationalAssistant` intercepta las consultas antes de la conversación normal. Este incremento incorpora sus turnos al mismo historial persistido que consume Ollama, permitiendo continuidad también en consultas operativas.
 
 ### Implementación en PR #31
 
 - `ConsoleOperationalAssistant` reconoce de forma determinista consultas semanales explícitas de eventos/citas y tareas/pendientes. Solo acepta expresiones semanales ya admitidas por `RelativeDateTimeResolver`; copia la expresión literal del mensaje y conserva los límites ISO lunes 00:00 a lunes siguiente 00:00, con `ATLAS_TIMEZONE`.
-- Se conserva únicamente el tipo de la última consulta de agenda en la instancia viva. Un seguimiento breve como «¿Y para la próxima semana?» hereda `list_events` o `list_tasks` de la consulta anterior. Un mensaje general no relacionado o una intención diferente limpia ese contexto. No es memoria persistente y no autoriza mutaciones.
-- Se añade `OllamaOperationalResponseFormatter`. Atlas recupera primero los eventos mediante el manager; luego entrega al formateador una proyección acotada con título, fecha/hora ya convertida a la zona configurada y ubicación. El formateador solo redacta texto: no recibe repositorios, managers, SQL ni herramientas.
+- Se conserva el tipo de la última consulta de agenda en la instancia viva como fast-path. Además, los turnos operativos se persisten en el historial de la conversación; un seguimiento semanal breve puede recuperar el tipo de consulta anterior desde ese historial incluso después de reiniciar Atlas. El historial solo aporta continuidad y nunca autoriza mutaciones.
+- Se añade `OllamaOperationalResponseFormatter`. Atlas recupera primero eventos o tareas mediante el manager; luego entrega al formateador una proyección acotada de hechos verificados, con fechas/horas convertidas a la zona configurada cuando corresponda, separada del historial conversacional. El formateador solo redacta texto: no recibe repositorios, managers, SQL ni herramientas.
 - Las respuestas de eventos evitan IDs y timestamps UTC. Si el modelo de redacción falla o devuelve contenido vacío/inválido, se usa un fallback determinista natural basado en los mismos datos. Si no hay `ATLAS_TIMEZONE`, el fallback identifica la hora como UTC en lugar de asumir una zona local.
 - Las consultas siguen siendo read-only. No se modifica el contrato de escritura, la confirmación explícita ni la autoridad del manager.
 
