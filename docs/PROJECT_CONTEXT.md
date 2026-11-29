@@ -594,3 +594,19 @@ La validación cubre almacenamiento, comandos, recuperación contextual, límite
 La memoria personal ya está conectada al contexto de generación normal y streaming. La captura sigue siendo explícita y el modelo no puede modificar ni borrar recuerdos.
 
 **Siguiente incremento:** memoria operativa para tareas, citas y eventos. El diseño está en `docs/design/personal-operational-memory-mvp.md`. Los registros de agenda no se modelarán como `DomainEvent`: los primeros son mutables y representan estado futuro; los segundos son hechos inmutables de Atlas.
+
+## Actualización vigente — memoria operativa MVP (2026-11-29)
+
+PR #31 ya no contiene únicamente memoria personal: incorpora una primera implementación de tareas y eventos personales, todavía en comandos explícitos.
+
+- Almacenamiento: mismo archivo privado `personal-memory.sqlite3`; tabla independiente `operational_entries`. La migración V2 se aplica junto con el historial completo de migraciones de la base.
+- Modelo: `OperationalEntry`, tipos `task/event`, estados `open/completed/cancelled`, fechas con offset explícito.
+- Aplicación: `OperationalMemoryManager` crea tareas/eventos, lista y consulta, completa tareas, cancela registros y reprograma eventos.
+- Adaptador: `SQLiteOperationalEntryRepository`.
+- Consola: `/task add`, `/tasks [all]`, `/task done`, `/task cancel`, `/event add`, `/events [all]`, `/event move`, `/event cancel`.
+- Las operaciones se enrutan antes de enviar el texto a Ollama; por tanto los comandos explícitos no se interpretan como conversación.
+- No hay interpretación de tareas/agenda en lenguaje natural, notificaciones, recurrencias, scheduler ni calendarios externos.
+- El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
+- Se añadió `tests/unit/test_operational_memory.py`; validación local pendiente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+La agenda no reutiliza `DomainEvent`: los registros operativos son mutables y representan tareas/citas futuras; `DomainEvent` sigue representando hechos inmutables de Atlas. El diseño de referencia es `docs/design/personal-operational-memory-mvp.md`.
