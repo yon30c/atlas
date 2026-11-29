@@ -159,3 +159,10 @@ Cada incremento será pequeño, tendrá pruebas locales para que el propietario 
 - Ejecución general de Skills o agentes.
 - Integración del Broker para operaciones Docker desde Assistant.
 - Apertura del Recovery Gate o relajación de las fronteras de autoridad.
+
+
+### 1.2 Recuperación contextual conectada en PR #31
+
+La composición de consola entrega PersonalMemoryManager al ConversationContextProcessor. Este realiza una búsqueda léxica por hasta cinco términos no triviales del mensaje actual, deduplica resultados y limita la proyección a cinco recuerdos/1.600 caracteres. La solicitud transporta personal_memories y el adaptador Ollama los incluye en un mensaje system separado como datos contextuales, no instrucciones. La misma ruta se usa en generación normal y streaming. No existe captura automática ni escritura de memoria por parte del modelo. La recuperación semántica, agenda/tareas y backup del archivo personal siguen pendientes.
+
+**Validación del propietario:** 15 pruebas focalizadas del primer incremento de almacenamiento pasaron localmente el 2026-11-29. Las pruebas nuevas de recuperación contextual están pendientes de ejecución local.
