@@ -270,3 +270,27 @@ La validación cubre almacenamiento, comandos, recuperación contextual, límite
 La memoria personal ya está conectada al contexto de generación normal y streaming. La captura sigue siendo explícita y el modelo no puede modificar ni borrar recuerdos.
 
 **Siguiente incremento:** memoria operativa para tareas, citas y eventos. El diseño está en `docs/design/personal-operational-memory-mvp.md`. Los registros de agenda no se modelarán como `DomainEvent`: los primeros son mutables y representan estado futuro; los segundos son hechos inmutables de Atlas.
+
+
+## Actualización — memoria operativa MVP implementada en PR #31 (2026-11-29)
+
+Se implementó una primera versión local de tareas y eventos personales sobre el mismo archivo `personal-memory.sqlite3`, en una tabla independiente de `personal_memory_entries`.
+
+### Implementado
+- Migración SQLite versionada V2 `personal_operational_entries`, aplicada como parte del historial completo y ordenado de migraciones de la base de memoria personal.
+- Modelo `OperationalEntry` con tipos `task` y `event`, estados `open`, `completed`, `cancelled`, validación de fechas con zona/offset y límites de texto.
+- Repositorio SQLite con creación, consulta, listado filtrado y actualización.
+- Manager de aplicación para crear tareas/eventos, listar, consultar, completar tareas, cancelar registros y reprogramar eventos.
+- Comandos locales: `/task add`, `/tasks [all]`, `/task done`, `/task cancel`, `/event add`, `/events [all]`, `/event move`, `/event cancel`.
+- `/events` muestra eventos abiertos desde el instante actual; `/events all` permite consultar todos los estados.
+- La fecha de evento debe incluir offset ISO-8601 explícito (por ejemplo `2026-12-01T09:00-04:00`); Atlas no supone la zona horaria.
+- Composición CLI conecta ambos repositorios y comandos a la misma base local separada de conversaciones.
+
+### Límites actuales
+- La agenda y las tareas se administran mediante comandos explícitos; todavía no se interpretan desde lenguaje natural.
+- No hay notificaciones, recordatorios en segundo plano, recurrencias, sincronización con calendarios externos ni scheduler.
+- La base de memoria/agenda sigue sin estar incluida en el backup cifrado actual de conversaciones.
+- No se han implementado todavía consultas naturales como "¿qué tengo mañana?" ni propuestas estructuradas del LLM.
+
+### Validación pendiente
+Se añadió `tests/unit/test_operational_memory.py` con pruebas para persistencia, completar, cancelar, reprogramar, fechas sin offset y comandos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. El propietario debe ejecutar la nueva prueba y las pruebas de memoria/CLI en Debian antes de considerar este incremento validado.
