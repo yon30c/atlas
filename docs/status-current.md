@@ -14,20 +14,34 @@
 
 ## Prioridad de producto vigente — 2026-11-29
 
-**Prioridad:** convertir el Assistant conversacional existente en un asistente personal con memoria personal y operativa, no continuar ampliando en paralelo todos los subsistemas de Atlas.
+**Prioridad:** entregar primero un asistente personal local, básico y utilizable. No completar la arquitectura avanzada antes de tener valor funcional.
 
-Decisiones aprobadas:
-- El modelo LLM configurado genera las respuestas conversacionales finales. Recibe el mensaje, historial relevante, recuerdos autorizados, datos operativos consultados y resultados reales de operaciones. No se sustituye su respuesta por plantillas genéricas.
-- La aplicación valida propuestas, autoriza operaciones y ejecuta servicios. El modelo no escribe directamente en almacenes ni declara éxitos sin evidencia del servicio.
-- Cognee se utilizará mediante un adaptador Atlas para extracción, grafo y recuperación semántica. No será autoridad ni fuente canónica.
-- La memoria operativa tendrá almacenamiento estructurado propio y servicios de dominio para agenda, citas, tareas, pendientes y recordatorios.
-- La memoria personal se apoyará en Memory Engine y Cognee, manteniendo Atlas la propiedad, autorización, procedencia y ciclo de vida.
+### Base existente
+- Consola local `python -m atlas`, Ollama y streaming.
+- Conversaciones y mensajes persistidos en SQLite; recuperación de conversación activa y administración.
+- Contexto conversacional acotado que ya se envía al modelo.
+- La integración de memoria personal, agenda y tareas todavía no existe en el flujo conversacional.
 
-**Estado real:** decisiones y prioridad documentadas; no hay evidencia de que Cognee esté instalado ni de que memoria personal/operativa estén integradas con Assistant. La persistencia durable completa de Memory Engine y el runtime operativo siguen pendientes.
+### MVP acordado
+1. Mantener la consola y el adaptador Ollama actuales.
+2. Añadir memoria personal pequeña, explícita y persistente: guardar por solicitud/confirmación del propietario, consultar y eliminar.
+3. Añadir tareas, citas y eventos mediante tablas y servicios SQLite sencillos.
+4. Recuperar solo el contexto relevante para cada mensaje y entregarlo al LLM.
+5. Para operaciones: el modelo propone; la aplicación valida y ejecuta; el resultado verificado vuelve al modelo para redactar la respuesta.
+6. Mantener la interfaz inicial en texto y validar el uso cotidiano antes de ampliar canales.
 
-**Orden inmediato:** auditoría de composición Assistant/Memory Engine → contrato de contexto y respuesta del modelo → memoria personal durable → evaluación aislada/adaptador Cognee → dominio operativo estructurado → ensamblado de contexto y respuestas LLM → escenarios locales en Debian → canal Telegram texto/audio. La generación de voz de Atlas y calendarios externos quedan fuera de alcance.
+### Límites mínimos
+- Datos locales y almacenamiento separado lógicamente para conversaciones, recuerdos personales y datos operativos.
+- No ejecutar comandos arbitrarios, no permitir SQL generado por el modelo y no dar acceso directo del modelo a los almacenes.
+- Confirmar antes de borrar recuerdos, cancelar eventos o aplicar cambios sensibles.
+- No afirmar éxito sin respuesta satisfactoria del servicio responsable.
 
-**Rama documental:** work/personal-assistant-memory-foundation, creada desde main observado en 7614457b4a0c7437249b2d0379aff68812c789dd. Esta actualización no ejecutó pruebas ni modificó el host.
+### Aplazado
+Cognee; integración completa del Memory Engine, Memory Gateway y CAM para este flujo; audio/Telegram/voz; calendarios externos; agentes, Skills, autonomía general y expansión de herramientas. El trabajo avanzado existente se conserva, pero no bloquea el MVP.
+
+**Estado real:** el chat y el historial sí están implementados. Memoria personal MVP, agenda/tareas y su integración con el Assistant siguen pendientes. Esta rama contiene cambios documentales; no se ejecutaron pruebas, compilaciones ni workflows.
+
+**Siguiente paso:** definir el diseño mínimo sobre la infraestructura SQLite existente y presentar un plan de implementación acotado antes de tocar código.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
