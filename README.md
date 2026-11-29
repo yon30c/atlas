@@ -40,7 +40,7 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y primera interpretación natural limitada; nuevas pruebas de intención pendientes** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y creación natural con fechas relativas mediante ATLAS_TIMEZONE; nuevas pruebas pendientes** |
 | Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
@@ -450,8 +450,26 @@ La rama de trabajo de PR #31 añade una primera capa de lenguaje natural conecta
 - Atlas valida el JSON, los campos aplicables y las fechas; las fechas de eventos deben aparecer literalmente en el mensaje original y contener offset explícito.
 - Crear tarea/evento solo genera una propuesta en consola. SQLite se modifica únicamente después de que el propietario responda «sí»; «no» descarta la propuesta.
 - Consultar tareas abiertas y próximos eventos es de solo lectura.
-- La interpretación natural no permite completar, cancelar, borrar ni reprogramar; tampoco guarda vencimientos de tareas ni interpreta fechas relativas. Esas acciones siguen disponibles mediante los comandos explícitos cuando correspondan.
+- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. No permite completar, cancelar, borrar ni reprogramar; tampoco guarda vencimientos naturales de tareas ni filtra consultas por fecha.
 - El clasificador se omite para mensajes que no parecen relacionados con agenda/tareas, para no añadir una llamada LLM a cada turno conversacional.
 - El modelo no recibe repositorios, SQL, comandos ni herramientas genéricas. El intérprete solo produce una propuesta de datos.
 
 **Validación:** el propietario informó 50 pruebas OK en Debian para el incremento anterior de memoria operativa. Las pruebas nuevas de interpretación, confirmación y composición CLI de esta capa natural todavía deben ejecutarse localmente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Actualización — fechas relativas en la agenda (2026-11-29)
+
+PR #31 añade un resolvedor determinista para fechas de eventos. Configura explícitamente una zona horaria IANA antes de usar expresiones relativas:
+
+~~~bash
+export ATLAS_TIMEZONE=America/Santo_Domingo
+~~~
+
+Ejemplos reconocidos:
+- «Agenda dentista mañana a las nueve».
+- «Cita pasado mañana a las 3 de la tarde».
+- «Reunión el viernes a las 9».
+
+El modelo solo extrae una frase temporal literal del mensaje original. Atlas calcula la fecha usando su reloj y la zona configurada, presenta la fecha/hora resuelta y espera confirmación. Sin ATLAS_TIMEZONE no se crea una propuesta relativa. Las horas locales inexistentes o ambiguas por cambios DST se rechazan; se puede proporcionar una fecha ISO-8601 con offset como alternativa.
+
+Las fechas relativas todavía no se aplican a vencimientos de tareas ni a filtros de consulta. La nueva cobertura automatizada está pendiente de ejecución local en Debian.
