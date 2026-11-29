@@ -63,6 +63,19 @@ class OperationalMemoryTests(unittest.TestCase):
         self.assertEqual(tuple(item.entry_id for item in result), (inside.entry_id,))
         self.assertNotIn(boundary, result)
 
+    def test_list_filters_events_by_start_and_excludes_next_day_boundary(self):
+        start = datetime(2026, 12, 2, 0, 0, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 3, 0, 0, tzinfo=timezone.utc)
+        inside = self.manager.create_event(
+            "Dentro del día", datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc),
+        )
+        boundary = self.manager.create_event("Día siguiente", end)
+        result = self.manager.list(
+            kind="event", status="open", from_at=start, until_at=end,
+        )
+        self.assertEqual(tuple(item.entry_id for item in result), (inside.entry_id,))
+        self.assertNotIn(boundary, result)
+
     def test_list_rejects_invalid_time_range(self):
         start = datetime(2026, 12, 3, 0, 0, tzinfo=timezone.utc)
         end = datetime(2026, 12, 2, 0, 0, tzinfo=timezone.utc)
