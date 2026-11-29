@@ -3,7 +3,7 @@
 > Estado consolidado del proyecto: [Estado vigente de Atlas](../status-current.md).
 
 > Estado: **Atlas Terminal funcional; PR #31 añade el primer incremento de memoria personal por comandos**. La memoria contextual y la agenda/tareas siguen pendientes.
-> Última validación automatizada: 16 de noviembre de 2026, commit `610f027f1fe91933278e431d8a9ec29dd291b96e`.
+> Última validación automatizada de la base Terminal anterior: 16 de noviembre de 2026, commit `610f027f1fe91933278e431d8a9ec29dd291b96e`. Esa evidencia no valida la memoria añadida en PR #31; sus nuevas pruebas están pendientes de ejecución local.
 > Alcance: experiencia conversacional local, con persistencia y administración de conversaciones. No equivale todavía al runtime autónomo completo de Atlas.
 
 ## 1. Objetivo
