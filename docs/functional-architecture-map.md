@@ -1,6 +1,6 @@
 # F0 — Mapa de composición funcional de Atlas
 
-> Snapshot de composición funcional inicial: 16 de noviembre de 2026.
+> Snapshot de composición funcional inicial: 16 de noviembre de 2026. Se añade una actualización incremental de memoria personal correspondiente a PR #31 (29 de noviembre de 2026); no implica validación local nueva.
 > Rama de actualización: `design/verified-agent-delegation-i3-2b`.
 > Alcance del mapa F0: snapshot estático inicial. Las actualizaciones de autoridad e identidad se registran en la sección 53; no equivalen a una ejecución local nueva.
 > Propósito: seleccionar el primer flujo funcional sin duplicar la base conversacional.
