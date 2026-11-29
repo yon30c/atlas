@@ -128,7 +128,7 @@ La rama PR #31 incorpora una primera integración con Ollama sin concederle acce
 - Para crear un evento, la fecha ISO-8601 con offset debe aparecer literalmente en el mensaje original; esto impide que el modelo invente o normalice una fecha no proporcionada.
 - ConsoleOperationalAssistant consulta tareas abiertas y próximos eventos. Para crear tarea/evento presenta una propuesta y espera «sí»; «no» la descarta. No se escribe antes de la confirmación.
 - Mensajes sin indicios de agenda/tareas omiten la clasificación adicional y siguen al chat normal.
-- La primera interfaz natural admite consultas read-only por día relativo concreto; no admite completar, cancelar, borrar ni reprogramar. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
+- La interfaz natural admite consultas read-only por día relativo y semana ISO, y creación de tareas/eventos mediante propuesta y confirmación. El incremento actual añade completar tareas por título literal, coincidencia exacta y confirmación; cancelar, borrar y reprogramar siguen disponibles solo mediante comandos explícitos. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
 
 La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Los eventos y vencimientos relativos usan una política explícita basada en ATLAS_TIMEZONE; las tareas sin hora vencen a las 23:59 locales.
 
@@ -146,7 +146,7 @@ ATLAS_TIMEZONE debe contener una zona IANA válida, por ejemplo America/Santo_Do
 
 El intérprete solo extrae una time_expression que debe aparecer literalmente en el mensaje original. OperationalIntent valida esa literalidad. RelativeDateTimeResolver resuelve fecha/hora de forma determinista; el preview muestra fecha, offset y zona antes de solicitar confirmación. El instante resuelto queda guardado como parte de la propuesta pendiente, por lo que no cambia entre la pregunta y la respuesta afirmativa.
 
-Las horas locales inexistentes o ambiguas por cambios DST se rechazan. El usuario puede proporcionar ISO-8601 con offset explícito. Sin ATLAS_TIMEZONE, la operación relativa falla de forma cerrada. Los vencimientos relativos de tareas comparten ATLAS_TIMEZONE y RelativeDateTimeResolver. Si el mensaje solo incluye día relativo, el vencimiento se fija a las 23:59 locales; si incluye hora explícita, se conserva. Las consultas naturales admiten filtros por un día relativo concreto (hoy, mañana, pasado mañana o día de semana). Los intervalos se calculan como [medianoche local, medianoche del día siguiente) usando ATLAS_TIMEZONE. Periodos amplios como «esta semana» y filtros por hora siguen sin soportarse.
+Las horas locales inexistentes o ambiguas por cambios DST se rechazan. El usuario puede proporcionar ISO-8601 con offset explícito. Sin ATLAS_TIMEZONE, la operación relativa falla de forma cerrada. Los vencimientos relativos de tareas comparten ATLAS_TIMEZONE y RelativeDateTimeResolver. Si el mensaje solo incluye día relativo, el vencimiento se fija a las 23:59 locales; si incluye hora explícita, se conserva. Las consultas naturales admiten filtros por día relativo concreto y por semana ISO («esta semana», «la próxima semana», «la proxima semana», «la semana que viene»). Los intervalos se calculan en ATLAS_TIMEZONE como [medianoche local, siguiente medianoche) para días y [lunes 00:00, lunes siguiente 00:00) para semanas. Rangos arbitrarios y filtros por hora siguen sin soportarse.
 
 **Validación:** el propietario reportó 79 pruebas OK para el incremento anterior. Las nuevas pruebas de test_relative_datetime, intención, asistente y composición CLI quedan pendientes de ejecución local en Debian.
 
@@ -178,4 +178,13 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
-Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Finalización natural de tareas — 2026-11-29
+
+Se añade `complete_task` al catálogo cerrado de intenciones. El intérprete debe copiar un título que aparezca literalmente en el mensaje original. Atlas consulta tareas abiertas y acepta solo una coincidencia exacta y única; no realiza coincidencias parciales ni fuzzy matching. Si no encuentra la tarea o hay duplicados, informa y remite a `/tasks` y `/task done <id>`.
+
+Con una coincidencia única, Atlas muestra título e ID y solicita confirmación. Solo «sí» llama a `OperationalMemoryManager.complete_task`, que valida de nuevo que el registro sea una tarea abierta. «No» descarta la propuesta. El ID se conserva en el estado pendiente de la aplicación; Ollama nunca lo inventa ni accede al repositorio.
+
+**Estado:** implementación y pruebas añadidas en PR #31; validación local pendiente.
