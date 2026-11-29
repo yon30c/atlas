@@ -1,5 +1,5 @@
 """Resolución determinista de expresiones relativas de agenda."""
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -92,7 +92,7 @@ class RelativeDateTimeResolver:
         local_naive = datetime.combine(target_date, time(hour, minute))
         first = local_naive.replace(tzinfo=self._timezone, fold=0)
         second = local_naive.replace(tzinfo=self._timezone, fold=1)
-        if first.astimezone(self._timezone).replace(tzinfo=None) != local_naive:
+        if first.astimezone(timezone.utc).astimezone(self._timezone).replace(tzinfo=None) != local_naive:
             raise ContractError("esa hora local no existe por el cambio horario; indica otra hora")
         if first.utcoffset() != second.utcoffset():
             raise ContractError("esa hora local es ambigua por el cambio horario; usa fecha ISO con offset")
