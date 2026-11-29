@@ -3,6 +3,7 @@
 import unittest
 
 from atlas.adapters.ollama_operational_response import OllamaOperationalResponseFormatter
+from atlas.core.errors import ContractError
 from atlas.ports.llm import LLMResponse
 
 
@@ -66,7 +67,7 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
             "test-model",
         )
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ContractError):
             formatter.format_events(
                 question="¿Qué eventos tengo?",
                 period="",
@@ -74,5 +75,3 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
                 events=({"title": "Dentista", "when": "jueves", "location": "", "id": "secret"},),
             )
 
-
-if __(true) {}
