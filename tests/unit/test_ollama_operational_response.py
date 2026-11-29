@@ -3,6 +3,7 @@
 import unittest
 
 from atlas.adapters.ollama_operational_response import OllamaOperationalResponseFormatter
+from atlas.assistant.models import ConversationMessage, ConversationMessageRole
 from atlas.core.errors import ContractError
 from atlas.ports.llm import LLMResponse
 
@@ -47,6 +48,32 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
         self.assertIn("America/Santo_Domingo", request.messages[1].content)
         self.assertIn("cita en el dentista", request.messages[1].content)
         self.assertNotIn("entry_id", request.messages[1].content)
+
+    def test_includes_conversation_history_for_natural_continuity(self):
+        provider = FakeProvider(
+            LLMResponse("test", "test-model", "¡Sí, ya te lo había comentado!"),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_events(
+            question="¿Y para la próxima semana?",
+            period="la próxima semana",
+            timezone_name="America/Santo_Domingo",
+            events=(),
+            history=(
+                ConversationMessage(ConversationMessageRole.USER, "¿Qué eventos tengo la próxima semana?"),
+                ConversationMessage(ConversationMessageRole.ASSISTANT, "Tienes una cita el jueves a las diez."),
+            ),
+        )
+
+        self.assertEqual(result, "¡Sí, ya te lo había comentado!")
+        messages = provider.requests[0].messages
+        self.assertEqual(messages[1].role.value, "user")
+        self.assertIn("¿Qué eventos tengo la próxima semana?", messages[1].content)
+        self.assertEqual(messages[2].role.value, "assistant")
+        self.assertIn("Tienes una cita el jueves a las diez.", messages[2].content)
+        self.assertEqual(messages[3].role.value, "user")
+        self.assertIn("Hechos actuales verificados por Atlas", messages[3].content)
 
     def test_empty_or_invalid_provider_response_uses_caller_fallback(self):
         provider = FakeProvider(object())
