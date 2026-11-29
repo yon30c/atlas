@@ -109,3 +109,11 @@ No se habilita function calling genérico, SQL generado por el modelo ni ejecuci
 - Documentación distingue implementación, validación pendiente y capacidades aún no conectadas al LLM.
 
 **Fin del diseño MVP.**
+
+## Estado de implementación — 2026-11-29
+
+La primera versión del diseño está implementada en PR #31 mediante `OperationalEntry`, `OperationalMemoryManager`, `SQLiteOperationalEntryRepository` y `OperationalMemoryConsoleCommands`. Se agregó la migración V2 en el mismo historial SQLite de memoria personal.
+
+Comandos disponibles: `/task add`, `/tasks [all]`, `/task done`, `/task cancel`, `/event add`, `/events [all]`, `/event move`, `/event cancel`.
+
+La interfaz de consola valida fechas con offset explícito y el listado normal de eventos solo muestra eventos abiertos desde el instante actual. Los comandos son explícitos; no existe todavía interpretación natural, notificaciones ni recurrencias. La prueba nueva está pendiente de ejecución local.
