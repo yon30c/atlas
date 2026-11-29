@@ -33,6 +33,13 @@ class OperationalIntentTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             OperationalIntent.from_json(raw, user_text="Agenda dentista mañana a las nueve")
 
+    def test_model_cannot_invent_event_location(self):
+        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00-04:00","location":"Clínica Central","clarification":""}'
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="Agenda dentista 2026-12-01T09:00-04:00",
+            )
+
     def test_event_without_offset_is_rejected(self):
         raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00","location":"","clarification":""}'
         with self.assertRaises(ContractError):
