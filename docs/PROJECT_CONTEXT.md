@@ -19,7 +19,7 @@
 - **Fechas relativas:** eventos requieren día y hora explícitos; tareas aceptan fecha sola o fecha/hora. RelativeDateTimeResolver usa reloj y ATLAS_TIMEZONE (zona IANA obligatoria). En tareas, una fecha sin hora vence a las 23:59 locales. El LLM solo extrae la frase temporal literal; Atlas calcula la fecha, presenta el resultado y espera confirmación.
 - **DST:** horas locales inexistentes o ambiguas se rechazan; alternativa: fecha ISO con offset.
 - **Sin zona configurada:** la creación natural relativa no propone escritura y solicita configurar ATLAS_TIMEZONE.
-- **Límites:** consultas naturales admiten días concretos y semanas ISO; no hay filtros por hora ni rangos arbitrarios. Completar tareas está implementado en código pendiente de validación local; cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias y scheduler siguen pendientes.
+- **Límites:** consultas naturales admiten días concretos y semanas ISO; no hay filtros por hora ni rangos arbitrarios. Completar tareas está implementado y validado localmente; cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias y scheduler siguen pendientes.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
 - **Validación local:** el propietario reportó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día/semana. La finalización natural de tareas está pendiente de validación. No se ejecutaron pruebas ni workflows desde GitHub.
@@ -34,7 +34,7 @@
 6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
 7. Distinguir código implementado, validación local reportada y capacidades pendientes.
 
-**Siguiente paso:** validar localmente el incremento de finalización natural de tareas, que ya está implementado en código. La operación exige título literal, coincidencia exacta y única, preview con ID y confirmación explícita.
+**Siguiente paso:** ampliar de forma controlada las operaciones naturales de agenda, empezando por cancelar una tarea con coincidencia exacta y confirmación. Mantener el catálogo cerrado y sin acceso directo del modelo al almacenamiento.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
@@ -651,7 +651,7 @@ El contrato `OperationalIntent` incorpora `date_expression` opcional para accion
 
 `RelativeDateTimeResolver.resolve_date_range` resuelve el día en la zona IANA configurada por `ATLAS_TIMEZONE` y devuelve el intervalo semiabierto [medianoche local, medianoche del día siguiente). `OperationalMemoryManager.list` y `SQLiteOperationalEntryRepository.list` admiten `until_at` exclusivo junto con `from_at`. Se filtra por `due_at` en tareas y `starts_at` en eventos; solo estados abiertos. Sin zona horaria configurada, la consulta relativa falla de forma cerrada.
 
-Las consultas naturales siguen siendo de solo lectura. En el incremento posterior se añadieron periodos semanales ISO; el propietario ejecutó localmente 127 pruebas en Debian y reportó `OK`, cubriendo consultas naturales por día/semana, contrato, resolver, repositorio, asistente y CLI. La finalización natural de tareas se implementó después y sigue pendiente de validación local. No se ejecutaron pruebas ni workflows desde GitHub.
+Las consultas naturales siguen siendo de solo lectura. En el incremento posterior se añadieron periodos semanales ISO; el propietario ejecutó localmente 127 pruebas en Debian y reportó `OK`, cubriendo consultas naturales por día/semana, contrato, resolver, repositorio, asistente y CLI. La finalización natural de tareas se implementó después y quedó validada localmente con 133 pruebas OK. No se ejecutaron pruebas ni workflows desde GitHub.
 
 
 ## Incremento PR #31 — consultas naturales por semana (2026-11-29)
@@ -675,4 +675,4 @@ Implementación y pruebas añadidas en código; el propietario reportó **127 pr
 - Si no encuentra tarea o hay títulos duplicados, no escribe; deriva a `/tasks` y `/task done <id>`.
 - Con coincidencia única, muestra título e ID y espera confirmación «sí»/«no».
 - Al confirmar, llama al manager; este vuelve a validar tipo y estado antes de marcar completada.
-- Código y pruebas añadidas en PR #31; validación local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
+- Código y pruebas añadidas en PR #31; el propietario reportó 133 pruebas — OK en Debian el 29-11-2026. No se ejecutaron pruebas ni workflows desde GitHub.
