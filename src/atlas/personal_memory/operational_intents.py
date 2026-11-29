@@ -7,7 +7,7 @@ from atlas.core.errors import ContractError
 
 
 _ALLOWED_ACTIONS = {"none", "clarification", "create_task", "create_event", "list_tasks", "list_events"}
-_FIELDS = {"action", "title", "starts_at", "time_expression", "due_at", "location", "clarification"}
+_FIELDS = {"action", "title", "starts_at", "time_expression", "due_at", "location", "clarification", "date_expression"}
 
 
 def _unique_object(pairs):
@@ -30,18 +30,19 @@ class OperationalIntent:
     due_at: str = ""
     location: str = ""
     clarification: str = ""
+    date_expression: str = ""
 
     def __post_init__(self) -> None:
         if not isinstance(self.action, str) or self.action not in _ALLOWED_ACTIONS:
             raise ContractError("acción operativa no permitida")
-        for name in ("title", "starts_at", "time_expression", "due_at", "location", "clarification"):
+        for name in ("title", "starts_at", "time_expression", "due_at", "location", "clarification", "date_expression"):
             value = getattr(self, name)
             if not isinstance(value, str):
                 raise ContractError(f"{name} debe ser texto")
         if self.action == "create_task":
             if not self.title.strip():
                 raise ContractError("la tarea requiere título")
-            if self.starts_at or self.location or self.clarification or (self.due_at and self.time_expression):
+            if self.starts_at or self.location or self.clarification or self.date_expression or (self.due_at and self.time_expression):
                 raise ContractError("la tarea contiene campos no aplicables o dos vencimientos")
             if self.due_at:
                 try:
@@ -53,7 +54,7 @@ class OperationalIntent:
         if self.action == "create_event":
             if not self.title.strip() or bool(self.starts_at) == bool(self.time_expression):
                 raise ContractError("el evento requiere título y exactamente una fecha explícita o expresión relativa")
-            if self.clarification or self.due_at:
+            if self.clarification or self.due_at or self.date_expression:
                 raise ContractError("el evento contiene campos no aplicables")
             if self.starts_at:
                 try:
@@ -65,10 +66,14 @@ class OperationalIntent:
         if self.action == "clarification":
             if not self.clarification.strip():
                 raise ContractError("la aclaración no puede estar vacía")
-            if self.title or self.starts_at or self.time_expression or self.due_at or self.location:
+            if self.title or self.starts_at or self.time_expression or self.due_at or self.location or self.date_expression:
                 raise ContractError("la aclaración contiene campos no aplicables")
-        if self.action in {"none", "list_tasks", "list_events"} and any(
+        if self.action in {"list_tasks", "list_events"} and any(
             getattr(self, field) for field in ("title", "starts_at", "time_expression", "due_at", "location", "clarification")
+        ):
+            raise ContractError("la consulta contiene campos no aplicables")
+        if self.action == "none" and any(
+            getattr(self, field) for field in ("title", "starts_at", "time_expression", "due_at", "location", "clarification", "date_expression")
         ):
             raise ContractError("la intención contiene campos no aplicables")
 
@@ -84,6 +89,9 @@ class OperationalIntent:
         if not isinstance(payload, dict) or set(payload) != _FIELDS:
             raise ContractError("la intención debe usar exactamente los campos permitidos")
         intent = cls(**payload)
+        if intent.action in {"list_tasks", "list_events"}:
+            if intent.date_expression and intent.date_expression.casefold() not in user_text.casefold():
+                raise ContractError("la expresión de consulta debe aparecer literalmente en el mensaje del usuario")
         if intent.action == "create_task":
             if intent.due_at and intent.due_at not in user_text:
                 raise ContractError("el vencimiento ISO debe aparecer literalmente en el mensaje del usuario")
