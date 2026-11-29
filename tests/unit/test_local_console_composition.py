@@ -119,12 +119,14 @@ class LocalConsoleCompositionTests(unittest.TestCase):
             "/exit",
         ])
         output = []
+        written = []
         with tempfile.TemporaryDirectory() as temp_dir:
             database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
             with patch.dict(os.environ, {"ATLAS_MODE": ""}):
                 main(
                     input_fn=lambda _prompt: next(inputs),
                     output_fn=output.append,
+                    write_fn=written.append,
                     user_id="test-user",
                     provider=provider,
                     model="test-model",
@@ -138,7 +140,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         ]
         self.assertEqual(len(system_messages), 2)
         self.assertIn("Mi servidor principal se llama greed.", system_messages[1])
-        self.assertTrue(any("Tu servidor se llama greed." in item for item in output))
+        self.assertIn("Tu servidor se llama greed.", "".join(written))
 
     def test_main_composes_explicit_personal_memory_commands(self):
         inputs = iter([
