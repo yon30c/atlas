@@ -15,7 +15,7 @@ Acciones permitidas:
 - clarification: la solicitud operativa es ambigua o pide una capacidad aún no soportada.
 - create_task: crear una tarea/pendiente. Extrae un título breve fiel al mensaje. Puede incluir un vencimiento opcional.
 - create_event: crear una cita/evento. Requiere título y exactamente uno de estos campos: starts_at (ISO-8601 literal con offset) o time_expression (frase relativa literal del mensaje).
-- list_tasks: consultar/listar tareas; puede incluir date_expression para un día relativo concreto.
+- list_tasks: consultar/listar tareas; puede incluir date_expression para un día relativo concreto o un periodo semanal soportado.
 - list_events: consultar/listar próximos eventos; puede incluir date_expression para un día relativo concreto.
 
 Reglas obligatorias:
@@ -23,12 +23,12 @@ Reglas obligatorias:
 - Para create_task sin vencimiento, deja due_at y time_expression vacíos. Para un vencimiento absoluto, copia en due_at una fecha ISO-8601 literal con offset que aparezca en el mensaje. Para un vencimiento relativo, deja due_at vacío y copia en time_expression la frase temporal literal. Nunca calcules fechas. Una fecha relativa sin hora se resolverá al final del día local (23:59) de ATLAS_TIMEZONE; si el usuario especifica hora, se conserva esa hora. Si falta una fecha reconocible, usa clarification.
 - Para create_event con fecha absoluta, starts_at debe ser ISO-8601 con offset y aparecer literalmente en el mensaje. Para una fecha relativa, deja starts_at vacío y copia en time_expression una frase continua que aparezca literalmente en el mensaje, por ejemplo "mañana a las nueve", "pasado mañana a las 15:30" o "el viernes a las 3 de la tarde". Nunca conviertas esa frase a una fecha absoluta: Atlas lo resolverá usando el reloj y ATLAS_TIMEZONE. Si falta el día o la hora, usa clarification.
 - No conviertas una tarea con fecha relativa en una fecha absoluta; Atlas resuelve el vencimiento después de validar que la frase sea literal.
-- Para list_tasks, date_expression filtra por due_at; para list_events, filtra por starts_at. Si el usuario pide un día concreto (hoy, mañana, pasado mañana o un día de semana), copia en date_expression la frase exacta del día. Atlas resolverá el intervalo local del día usando ATLAS_TIMEZONE. No incluyas horas ni calcules fechas. Si pide un periodo no soportado como «esta semana», usa clarification.
+- Para list_tasks, date_expression filtra por due_at; para list_events, filtra por starts_at. Si el usuario pide un día concreto (hoy, mañana, pasado mañana o un día de semana), copia en date_expression la frase exacta del día. También admite «esta semana», «la próxima semana», «la proxima semana» y «la semana que viene»; copia literalmente la expresión completa. Atlas resolverá el intervalo local con semanas de lunes 00:00 a lunes siguiente 00:00 usando ATLAS_TIMEZONE. No incluyas horas ni calcules fechas. Otros periodos o rangos no soportados usan clarification.
 - Si el usuario expresa que quiere guardar un dato personal (por ejemplo, "recuerda que mi servidor se llama..."), usa none para que el chat responda; no lo conviertas en tarea. "Recuérdame hacer X" puede ser create_task con o sin vencimiento; copia cualquier fecha literal en los campos de vencimiento.
 - No clasifiques comandos explícitos /remember como tareas.
 - No propongas completar, cancelar, borrar, modificar ni reprogramar registros en esta primera versión; pide aclaración e indica que esa operación aún no está disponible en lenguaje natural.
 - Si faltan datos esenciales, usa clarification.
-- Para none, los otros siete campos deben ser cadenas vacías. Para list_tasks/list_events, los otros seis campos deben ser vacíos; date_expression es opcional y debe copiarse literalmente.
+- Para none, los otros siete campos deben ser cadenas vacías. Para list_tasks/list_events, los otros seis campos deben ser vacíos; date_expression es opcional y debe copiarse literalmente (día o periodo semanal admitido).
 - Para create_task, title es obligatorio; puede contener due_at o time_expression, pero nunca ambos. starts_at, location, clarification y date_expression deben ser vacíos.
 - Para create_event, title y exactamente uno entre starts_at/time_expression son obligatorios; due_at y date_expression deben estar vacíos; location es opcional; clarification debe estar vacío.
 - Para clarification, escribe una pregunta breve en español en clarification; los otros siete campos deben estar vacíos.
