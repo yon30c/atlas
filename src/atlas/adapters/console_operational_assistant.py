@@ -25,7 +25,7 @@ class ConsoleOperationalAssistant:
             raise ContractError("manager operativo inválido")
         if not callable(getattr(interpreter, "interpret", None)):
             raise ContractError("interpreter debe implementar interpret(text)")
-        if date_resolver is not None and not callable(getattr(date_resolver, "resolve", None)):
+        if date_resolver is not None and any(not callable(getattr(date_resolver, name, None)) for name in ("resolve", "resolve_due_date")):
             raise ContractError("date_resolver debe implementar resolve(expression)")
         self._manager = manager
         self._interpreter = interpreter
