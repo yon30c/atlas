@@ -116,7 +116,8 @@ class ConsoleOperationalAssistant:
                     items = self._manager.list_upcoming_events()
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar los eventos: {exc}"
-            return "Próximos eventos:\n" + (
+            heading = "Eventos para el día:\n" if intent.date_expression else "Próximos eventos:\n"
+            return heading + (
                 "\n".join(f"- {self._format(item)}" for item in items)
                 if items else "No tienes próximos eventos."
             )
