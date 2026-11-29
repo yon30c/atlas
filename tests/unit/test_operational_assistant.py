@@ -101,7 +101,7 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         manager = FakeManager()
         assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
         proposal = assistant.handle(f"Recuérdame pagar factura antes de {due_text}")
-        self.assertIn(due_text, proposal)
+        self.assertIn("Vencimiento: 2026-12-01T23:59:00-04:00", proposal)
         self.assertEqual(manager.created, [])
         assistant.handle("sí")
         self.assertEqual(manager.created[0].due_at, datetime.fromisoformat(due_text))
