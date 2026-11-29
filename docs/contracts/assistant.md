@@ -5,6 +5,12 @@
 **Base normativa:** `Contrato-de-diseno-Atlas-v1.md` y contratos CT-01 a CT-05.  
 **Alcance:** Responsabilidades, límites de autoridad, autonomía, contexto, memoria, modelos, herramientas y coordinación de Atlas Assistant.
 
+## 1.1 Alcance de entrega incremental — MVP
+
+La entrega inicial del asistente prioriza una experiencia local de texto que reutiliza la consola, Ollama y el historial SQLite existentes. El MVP añade memoria personal explícita y funciones básicas de agenda/tareas sin exigir la integración del Memory Engine avanzado ni Cognee.
+
+Para esta etapa, el modelo interpreta la solicitud y redacta respuestas; la aplicación valida propuestas y llama servicios concretos. No se permite ejecución arbitraria de comandos, SQL generado por el modelo ni acceso directo del modelo a los almacenes. Los borrados y cambios sensibles requieren confirmación del propietario. Esta simplificación de alcance no modifica ni deroga los contratos de autoridad, CAM o Memory Engine para futuras integraciones protegidas.
+
 ## 1. Propósito
 
 Atlas Assistant es el componente de interacción y coordinación inteligente entre el propietario y el entorno Atlas. Comprende solicitudes, interpreta intenciones, utiliza contexto autorizado, prepara planes y coordina solicitudes de trabajo con los componentes responsables.
