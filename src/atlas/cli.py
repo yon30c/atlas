@@ -118,6 +118,8 @@ def main(*, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], N
             response_formatter=OllamaOperationalResponseFormatter(
                 selected_provider, selected_model,
             ),
+            conversation_history_store=repository,
+            conversation_id=active.conversation_id,
         )
 
     service = AssistantService(response_generator=generator, clock=clock)
