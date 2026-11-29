@@ -10,6 +10,15 @@ _ALLOWED_ACTIONS = {"none", "clarification", "create_task", "create_event", "lis
 _FIELDS = {"action", "title", "starts_at", "location", "clarification"}
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("clave JSON duplicada")
+        result[key] = value
+    return result
+
+
 @dataclass(frozen=True, slots=True)
 class OperationalIntent:
     """Propuesta de intención; nunca representa autorización ni ejecución."""
@@ -27,19 +36,27 @@ class OperationalIntent:
             value = getattr(self, name)
             if not isinstance(value, str):
                 raise ContractError(f"{name} debe ser texto")
-        if self.action == "create_task" and not self.title.strip():
-            raise ContractError("la tarea requiere título")
+        if self.action == "create_task":
+            if not self.title.strip():
+                raise ContractError("la tarea requiere título")
+            if self.starts_at or self.location or self.clarification:
+                raise ContractError("la tarea contiene campos no aplicables")
         if self.action == "create_event":
             if not self.title.strip() or not self.starts_at.strip():
                 raise ContractError("el evento requiere título e inicio")
+            if self.clarification:
+                raise ContractError("el evento contiene campos no aplicables")
             try:
                 parsed = datetime.fromisoformat(self.starts_at)
             except ValueError as exc:
                 raise ContractError("inicio de evento inválido") from exc
             if parsed.tzinfo is None or parsed.utcoffset() is None:
                 raise ContractError("el inicio debe incluir zona u offset explícito")
-        if self.action == "clarification" and not self.clarification.strip():
-            raise ContractError("la aclaración no puede estar vacía")
+        if self.action == "clarification":
+            if not self.clarification.strip():
+                raise ContractError("la aclaración no puede estar vacía")
+            if self.title or self.starts_at or self.location:
+                raise ContractError("la aclaración contiene campos no aplicables")
         if self.action in {"none", "list_tasks", "list_events"} and any(
             getattr(self, field) for field in ("title", "starts_at", "location", "clarification")
         ):
@@ -51,9 +68,9 @@ class OperationalIntent:
         if not isinstance(content, str) or not isinstance(user_text, str):
             raise ContractError("la salida y el texto original deben ser cadenas")
         try:
-            payload = json.loads(content)
-        except json.JSONDecodeError as exc:
-            raise ContractError("el modelo no devolvió JSON válido") from exc
+            payload = json.loads(content, object_pairs_hook=_unique_object)
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise ContractError("el modelo no devolvió JSON válido y sin claves duplicadas") from exc
         if not isinstance(payload, dict) or set(payload) != _FIELDS:
             raise ContractError("la intención debe usar exactamente los campos permitidos")
         intent = cls(**payload)
