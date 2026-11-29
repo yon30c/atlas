@@ -14,7 +14,7 @@ class ConsoleOperationalAssistant:
         "tarea", "tareas", "pendiente", "pendientes", "recuérdame", "recuerdame",
         "recordatorio", "recordatorios", "agenda", "evento", "eventos", "cita",
         "citas", "agend", "program", "anota", "apunta", "recuerda", "recordar",
-        "tengo que", "qué tengo", "que tengo", "próximos", "proximos",
+        "tengo que", "qué tengo", "que tengo", "próximos", "proximos", "vence", "vencen", "vencimiento", "vencimientos",
         "mis tareas", "my task", "my tasks", "schedule", "remind me",
     )
 
