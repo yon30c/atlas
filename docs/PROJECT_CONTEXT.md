@@ -10,16 +10,16 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
-- **Último commit de código de fechas relativas observado:** 1fcc78b6f2d62e10bbde0f0b950099d73b11551f. Los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
+- **Último commit de código observado:** f61757e4cdc973e0a5acc24b45eee2834c3cc4b5. Los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
 - **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
 - **Lenguaje natural:** catálogo cerrado para crear tarea, crear evento, listar tareas abiertas y listar próximos eventos. Las escrituras requieren confirmación explícita; las consultas son de solo lectura.
 - **Fechas absolutas:** ISO-8601 con offset literal del usuario.
-- **Fechas relativas de eventos:** RelativeDateTimeResolver resuelve hoy/mañana/pasado mañana/días de semana y hora explícita usando el reloj y ATLAS_TIMEZONE (zona IANA obligatoria). El LLM solo extrae la frase temporal literal; Atlas calcula la fecha, presenta el resultado y espera confirmación.
+- **Fechas relativas:** eventos requieren día y hora explícitos; tareas aceptan fecha sola o fecha/hora. RelativeDateTimeResolver usa reloj y ATLAS_TIMEZONE (zona IANA obligatoria). En tareas, una fecha sin hora vence a las 23:59 locales. El LLM solo extrae la frase temporal literal; Atlas calcula la fecha, presenta el resultado y espera confirmación.
 - **DST:** horas locales inexistentes o ambiguas se rechazan; alternativa: fecha ISO con offset.
 - **Sin zona configurada:** la creación natural relativa no propone escritura y solicita configurar ATLAS_TIMEZONE.
-- **Límites:** no hay vencimientos relativos de tareas, consultas filtradas por fecha, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
+- **Límites:** no hay consultas filtradas por fecha, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
 - **Validación previa:** el propietario reportó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor relativo, la intención ampliada y la composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
@@ -34,7 +34,7 @@
 6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
 7. Distinguir código implementado, validación local reportada y capacidades pendientes.
 
-**Siguiente paso:** validar localmente el resolvedor de fechas relativas en Debian antes de ampliar su gramática.
+**Siguiente paso:** validar localmente los vencimientos naturales de tareas en Debian antes de ampliar la gramática.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
