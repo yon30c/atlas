@@ -7,6 +7,13 @@ from atlas.personal_memory.operational_intents import OperationalIntent
 class ConsoleOperationalAssistant:
     """Interpreta, consulta y solicita confirmación antes de mutar SQLite."""
 
+    _OPERATIONAL_HINTS = (
+        "tarea", "tareas", "pendiente", "pendientes", "recuérdame", "recuerdame",
+        "recordatorio", "recordatorios", "agenda", "evento", "eventos", "cita",
+        "citas", "agend", "program", "anota", "apunta", "qué tengo", "que tengo",
+        "próximos", "proximos", "mis tareas", "my tasks", "schedule", "remind me",
+    )
+
     def __init__(self, manager: OperationalMemoryManager, interpreter) -> None:
         if not callable(getattr(manager, "create_task", None)) or not callable(
             getattr(manager, "create_event", None)
@@ -57,6 +64,9 @@ class ConsoleOperationalAssistant:
         if self._pending is not None:
             return self._confirm_pending(content)
         if content.lstrip().startswith("/"):
+            return None
+        normalized = content.casefold()
+        if not any(hint in normalized for hint in self._OPERATIONAL_HINTS):
             return None
         try:
             intent = self._interpreter.interpret(content)
