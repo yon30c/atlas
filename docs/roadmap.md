@@ -8,34 +8,33 @@ Este documento registra el orden acordado para completar Atlas. Se actualiza al 
 
 ## Prioridad vigente — MVP del asistente personal (29-11-2026)
 
-La prioridad inmediata es disponer de un asistente de texto local que resulte útil en tareas cotidianas. Se reutilizarán la consola, el adaptador Ollama y el almacenamiento SQLite de conversaciones ya implementados. No se exige terminar la arquitectura avanzada de memoria antes de entregar el MVP.
+La prioridad inmediata es disponer de un asistente de texto local útil para tareas cotidianas. Se reutilizan la consola, Ollama, el historial SQLite y el archivo separado de memoria/agenda.
 
-### Alcance del MVP
+### Alcance implementado en PR #31
 - Chat natural con historial persistente y contexto conversacional.
-- Memoria personal simple: guardar por solicitud/confirmación del propietario, consultar y eliminar.
-- Agenda básica: crear, listar, consultar y cancelar citas/eventos con confirmación cuando corresponda.
-- Tareas y pendientes: crear, listar, completar y eliminar/cancelar con confirmación.
-- Respuestas naturales redactadas por el LLM con contexto recuperado y resultados reales de servicios.
-- SQLite local como almacenamiento estructurado; conversaciones, recuerdos y operaciones permanecen separados lógicamente.
+- Memoria personal explícita por comandos y recuperación léxica acotada para Ollama.
+- Tareas/eventos en SQLite V2, con comandos explícitos de creación, consulta, finalización, cancelación y reprogramación según tipo.
+- Primera integración natural acotada: crear tareas/eventos mediante propuesta y confirmación; consultar tareas abiertas y próximos eventos.
+- El intérprete produce JSON cerrado; Atlas valida y ejecuta casos de uso concretos. El modelo no accede a repositorios ni SQL.
 
-### Orden de implementación
-1. **Completado en PR #31:** revisar composición y migraciones; mantener intacta la base/backup de conversaciones y añadir segundo SQLite.
-2. **Implementado en PR #31:** memoria personal explícita con `/remember`, `/memories`, `/forget <id> CONFIRM` y recuperación contextual por palabras clave para Ollama. El propietario validó localmente 15 pruebas focalizadas del primer incremento de almacenamiento; las nuevas pruebas de recuperación quedan pendientes.
-3. **Siguiente:** integrar recuperación limitada de recuerdos al contexto conversacional de Ollama, sin captura automática.
-4. Implementar tareas, citas y eventos con tablas y servicios sencillos en el segundo SQLite.
-5. Conectar propuestas estructuradas del modelo a validación y ejecución de operaciones permitidas.
-6. Devolver resultados verificados al LLM para redactar confirmaciones y respuestas.
-7. Validar escenarios cotidianos en Debian y actualizar evidencia/documentación.
+### Orden inmediato
+1. Implementado: almacenamiento personal separado de conversaciones, migración V1/V2, repositorios y managers.
+2. Implementado: recuperación contextual de recuerdos en generación normal y streaming.
+3. Implementado: comandos explícitos para memoria personal, tareas y eventos.
+4. Implementado, pendiente de validación local: propuestas naturales de creación de tarea/evento y consultas de tareas/eventos, con confirmación humana antes de escritura.
+5. Siguiente: validar esta capa natural en Debian y corregir cualquier fallo.
+6. Posterior: mejorar fechas relativas con zona horaria explícita, consultas temporales y resultado conversacional del manager; ampliar operaciones solo después de validar el catálogo actual.
 
-### Estado real del trabajo
-El primer incremento de memoria está en PR #31: almacenamiento SQLite separado, migración propia, repositorio/manager y comandos de consola. La recuperación local por palabras clave ya conecta los recuerdos pertinentes con el contexto de Ollama, sin captura automática ni acceso de escritura del modelo. El propietario validó 15 pruebas focalizadas del almacenamiento; las pruebas nuevas de recuperación están pendientes de ejecución local. El backup de conversaciones no incluye el archivo de memoria.
+### Límites vigentes
+- La capa natural no completa, cancela, borra ni reprograma; esas operaciones siguen en comandos explícitos.
+- No interpreta fechas relativas ni vencimientos naturales de tareas. El evento requiere ISO-8601 con offset literal en el mensaje.
+- No hay notificaciones, scheduler, recurrencias ni calendarios externos.
+- El clasificador se omite para mensajes que no parecen relacionados con tareas/agenda.
+- El backup cifrado actual de conversaciones no incluye el archivo separado de memoria/agenda.
+- Cognee, Memory Engine/Gateway/CAM, audio, Telegram, agentes, Skills y autonomía general siguen aplazados.
 
-### Decisiones de alcance
-- Cognee queda aplazado; no es dependencia ni bloqueo del MVP.
-- El Memory Engine avanzado y sus fronteras Gateway/CAM se conservan como trabajo futuro. El MVP no debe fingir que cumple el contrato avanzado ni acceder de forma directa a sus componentes protegidos.
-- Audio, Telegram, voz de salida, calendarios externos, agentes, Skills y autonomía general quedan aplazados.
-- Se mantienen precauciones básicas: no comandos arbitrarios, no SQL directo del modelo y confirmación para borrados/cambios sensibles.
-- El modelo genera lenguaje natural; la aplicación mantiene validación, ejecución y evidencia de resultados.
+### Validación local comunicada
+El propietario informó Ran 50 tests in 0.070s — OK para el incremento anterior de memoria operativa. Las pruebas de la nueva capa natural todavía están pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ## Reglas de seguimiento
 
