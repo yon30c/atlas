@@ -307,6 +307,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 self.responses = [
                     '{"action":"create_task","title":"Pagar factura","starts_at":"","time_expression":"mañana","due_at":"","location":"","clarification":"","date_expression":""}',
                     '{"action":"list_tasks","title":"","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":"mañana"}',
+                    "Tienes pendiente «Pagar factura», con vencimiento mañana a las 11:59 p. m.",
                 ]
 
             def generate(self, request):
@@ -338,10 +339,11 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                     model="test-model",
                     conversation_db_path=database_path,
                 )
-        self.assertEqual(len(provider.requests), 2)
+        self.assertEqual(len(provider.requests), 3)
         self.assertTrue(any("Tarea creada" in item for item in output))
-        self.assertTrue(any("Tareas con vencimiento en el periodo consultado" in item for item in output))
+        self.assertTrue(any("Tienes pendiente" in item for item in output))
         self.assertTrue(any("Pagar factura" in item for item in output))
+        self.assertIn('"tasks"', provider.requests[2].messages[-1].content)
 
     def test_main_completes_task_in_natural_language_only_after_confirmation(self):
         class IntentProvider:
