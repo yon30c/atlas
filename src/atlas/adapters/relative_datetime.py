@@ -16,7 +16,7 @@ _NUMBERS = {
     "diez": 10, "once": 11, "doce": 12,
 }
 _DATE_PATTERN = re.compile(
-    r"\bpasado\s+mañana\b|\bmañana\b|\bhoy\b|"
+    r"\bpasado\s+mañana\b|(?<!de la )\bmañana\b|\bhoy\b|"
     r"\b(?:el|este|próximo|proximo)\s+"
     r"(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo)\b",
     re.IGNORECASE,
