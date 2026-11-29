@@ -644,3 +644,11 @@ PR #31, rama `work/personal-assistant-memory-foundation`, amplía la integració
 Se añadieron pruebas de contrato, resolución relativa, propuesta/confirmación y composición CLI. **Pendientes de ejecución local por el propietario en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. Las 93 pruebas comunicadas previamente validan el incremento anterior de fechas relativas para eventos, no este incremento de vencimientos de tareas.
 
 **Siguiente paso:** el propietario actualiza la rama en Debian y ejecuta las pruebas focalizadas; no ampliar filtros temporales ni scheduler hasta revisar ese resultado.
+
+## Actualización — consultas naturales por día (2026-11-29)
+
+El contrato `OperationalIntent` incorpora `date_expression` opcional para acciones read-only `list_tasks` y `list_events`. La expresión debe aparecer literalmente en el mensaje original. Se admiten hoy, mañana, pasado mañana y días de semana; periodos amplios como «esta semana» generan aclaración. El modelo no calcula intervalos ni tiene acceso a SQLite.
+
+`RelativeDateTimeResolver.resolve_date_range` resuelve el día en la zona IANA configurada por `ATLAS_TIMEZONE` y devuelve el intervalo semiabierto [medianoche local, medianoche del día siguiente). `OperationalMemoryManager.list` y `SQLiteOperationalEntryRepository.list` admiten `until_at` exclusivo junto con `from_at`. Se filtra por `due_at` en tareas y `starts_at` en eventos; solo estados abiertos. Sin zona horaria configurada, la consulta relativa falla de forma cerrada.
+
+Las consultas naturales siguen siendo de solo lectura. No hay filtros por hora, periodos semanales, consultas combinadas ni operaciones naturales de modificación. Pruebas nuevas de contrato, resolver, repositorio, asistente y CLI pendientes de ejecución local en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
