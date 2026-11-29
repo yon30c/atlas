@@ -31,19 +31,19 @@
 - La fecha/hora resuelta se muestra antes de pedir confirmación. Solo «sí» guarda el evento.
 - Sin ATLAS_TIMEZONE, la operación falla de forma cerrada y pide configurar la zona.
 - Horas locales inexistentes o ambiguas por DST se rechazan; el usuario puede usar ISO-8601 con offset explícito.
-- No se resuelven fechas relativas para vencimientos de tareas ni filtros temporales de consultas.
+- Los vencimientos relativos de tareas ya están implementados; los filtros temporales naturales de consultas siguen pendientes.
 
 ### Límites de la interpretación natural
 - No completa, cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
-- No hay vencimientos naturales de tareas, filtros por día/periodo, notificaciones, recurrencias, scheduler ni calendarios externos.
+- No hay filtros por día/periodo, notificaciones, recurrencias, scheduler ni calendarios externos.
 - El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
 - El modelo no accede a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
 
 ### Validación local comunicada
-El propietario reportó Ran 79 tests in 0.096s — OK para el incremento anterior, incluida la primera integración natural. El resolvedor de fechas relativas y sus nuevas pruebas se añadieron después; quedan pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+El propietario reportó 93 tests — OK para la integración de fechas relativas de eventos. Las pruebas del nuevo incremento de vencimientos de tareas están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** ejecutar en Debian las pruebas focalizadas de fechas relativas, intención, asistente natural y composición CLI. Corregir cualquier fallo antes de ampliar la gramática.
+**Siguiente paso:** ejecutar en Debian las pruebas focalizadas de vencimientos relativos/absolutos de tareas, intención, asistente natural y composición CLI. Corregir cualquier fallo antes de ampliar la gramática.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
