@@ -25,7 +25,7 @@
 ### MVP acordado
 1. Mantener la consola y el adaptador Ollama actuales.
 2. Añadir memoria personal pequeña, explícita y persistente: guardar por solicitud/confirmación del propietario, consultar y eliminar.
-3. Añadir tareas, citas y eventos mediante tablas y servicios SQLite sencillos.
+3. Añadir tareas, citas y eventos en un segundo archivo SQLite local; mantener intactos el archivo y el backup actuales de conversaciones.
 4. Recuperar solo el contexto relevante para cada mensaje y entregarlo al LLM.
 5. Para operaciones: el modelo propone; la aplicación valida y ejecuta; el resultado verificado vuelve al modelo para redactar la respuesta.
 6. Mantener la interfaz inicial en texto y validar el uso cotidiano antes de ampliar canales.
