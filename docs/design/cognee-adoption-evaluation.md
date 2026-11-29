@@ -1,6 +1,6 @@
 # Evaluación y adaptación de Cognee para Atlas Memory Engine
 
-> Estado: adopción mediante adaptador Atlas aprobada como dirección arquitectónica el 29-11-2026. La versión concreta y la integración requieren inspección estática y PoC aislada; no autoriza instalación en el host ni cambios en el servidor.
+> Estado: **aplazado**. Cognee no forma parte del MVP del asistente personal y no debe bloquear su entrega. La evaluación podrá retomarse cuando el chat, la memoria personal básica y la agenda/tareas estén funcionando.
 > Rama documental actualizada: `work/personal-assistant-memory-foundation`.
 > Repositorio de Atlas: `yon30c/atlas`.
 > Fecha de registro: 17 de noviembre de 2026.
@@ -113,7 +113,7 @@ Responsabilidades:
 
 Los nombres y límites de los componentes son una arquitectura candidata. Se deberán contrastar con los módulos existentes de Memory Engine y evitar duplicar infraestructura ya implementada.
 
-## 7. Estrategia de reutilización aprobada
+## 7. Opciones de reutilización para una evaluación futura
 
 ### A. Dependencia externa + adaptador Atlas (seleccionada)
 
@@ -122,7 +122,7 @@ Consumir Cognee sin modificarlo y encapsularlo detrás de un adaptador Atlas.
 - Mantiene Cognee intercambiable.
 - Evita acoplar los contratos de Atlas a tipos internos del proveedor.
 - Permite limitar las capacidades y dependencias que se incorporan.
-- Es la estrategia aprobada para la primera integración.
+- Podría ser la estrategia preferible si una evaluación futura demuestra que aporta valor.
 
 ### B. Fork personalizado
 
