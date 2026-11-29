@@ -23,7 +23,7 @@
 - La creación natural presenta una propuesta y requiere «sí» antes de escribir; «no» descarta.
 - El intérprete devuelve JSON de esquema cerrado. Atlas valida y ejecuta casos de uso concretos.
 
-- PR #31 permanece abierto como Draft; último commit de código del incremento de vencimientos naturales: 96aead0c20ca1c0386a2756aa6f859e789128a5e.
+- PR #31 permanece abierto como Draft; último commit de código de consultas naturales por día: 3708672042a363a453f2c7954a32e649e07e12a4.
 ### Fechas relativas de eventos — nuevo incremento
 - ATLAS_TIMEZONE configura explícitamente la zona horaria IANA para interpretar expresiones relativas; ejemplo: America/Santo_Domingo.
 - Expresiones iniciales: hoy, mañana, pasado mañana y días de la semana, combinados con una hora explícita como «a las nueve», «a las 15:30» o «a las 3 de la tarde».
@@ -35,13 +35,13 @@
 
 ### Límites de la interpretación natural
 - No completa, cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
-- No hay filtros por día/periodo, notificaciones, recurrencias, scheduler ni calendarios externos.
+- No hay filtros por hora o periodos amplios, notificaciones, recurrencias, scheduler ni calendarios externos.
 - El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
 - El modelo no accede a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
 
 ### Validación local comunicada
-El propietario reportó 93 tests — OK para la integración de fechas relativas de eventos. Las pruebas del nuevo incremento de vencimientos de tareas están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+El propietario reportó 105 tests — OK para fechas relativas de eventos y vencimientos naturales de tareas. Las pruebas del nuevo incremento de consultas naturales por día están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** ejecutar en Debian las pruebas focalizadas de consultas naturales por día, contrato de intención, resolver, repositorio y composición CLI. Corregir cualquier fallo antes de ampliar la gramática.
 
