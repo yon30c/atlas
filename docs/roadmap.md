@@ -190,3 +190,9 @@ PR #31 añade una capa natural limitada sobre las operaciones locales ya existen
 La fecha y ubicación de un evento deben estar presentes literalmente en el mensaje original; el inicio requiere offset ISO-8601. No se infieren fechas relativas ni vencimientos de tareas. Las consultas filtradas por fecha y las operaciones naturales de completar/cancelar/reprogramar permanecen pendientes. Los mensajes sin indicios de agenda omiten la clasificación y siguen por el chat normal.
 
 El propietario informó 50 pruebas OK para el incremento anterior de memoria operativa. Las nuevas pruebas de intención y composición CLI están pendientes de ejecución local. El siguiente paso es validar este incremento en Debian, no ampliar todavía el catálogo ni construir un scheduler.
+
+## Seguimiento MVP local — vencimientos naturales de tareas (2026-11-29)
+
+PR #31 añade vencimientos naturales a la creación de tareas. El almacenamiento ya tenía `due_at`, por lo que no se requiere migración. La integración acepta fecha relativa literal (con o sin hora) o fecha ISO-8601 literal con offset. Una fecha sin hora usa 23:59 en `ATLAS_TIMEZONE`; una hora explícita se conserva. La propuesta requiere confirmación antes de guardar.
+
+Pendiente: validación local en Debian de las pruebas nuevas. No se añaden todavía filtros naturales por fecha, notificaciones, scheduler ni recurrencias.
