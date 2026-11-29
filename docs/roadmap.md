@@ -2,9 +2,23 @@
 
 > Fuente central del orden de implementación y del estado de las fases.
 > Rama de seguimiento: `design/verified-agent-delegation-i3-2b`.
-> Actualizado: 18 de noviembre de 2026.
+> Actualizado: 29 de noviembre de 2026.
 
 Este documento registra el orden acordado para completar Atlas. Se actualiza al cerrar cada fase con evidencia verificable. El 16 de noviembre de 2026 el propietario cambió la prioridad: pausar el endurecimiento avanzado de seguridad y concentrar el trabajo inmediato en un Atlas funcional de prueba. Los estados describen el trabajo real implementado, no solamente diseños, contratos o planes.
+
+## Prioridad vigente — asistente personal y memoria (29-11-2026)
+
+El siguiente incremento de producto es hacer funcionar el Assistant como asistente personal, priorizando memoria personal y operativa. El LLM configurado debe generar las respuestas naturales finales con contexto autorizado y resultados reales; la aplicación mantiene validación, autorización y ejecución.
+
+Decisiones aprobadas:
+- Cognee mediante adaptador Atlas para procesamiento semántico, grafo y recuperación; no es autoridad ni fuente canónica.
+- Memoria operativa estructurada y separada de Cognee para agenda, citas, tareas, pendientes y recordatorios.
+- Memory Engine de Atlas conserva la autoridad y ciclo de vida de memoria personal.
+- Telegram queda como canal posterior de texto/entrada de audio; la voz de salida se aplaza.
+
+Orden inmediato: auditoría Assistant/Memory → contrato de contexto/respuesta LLM → memoria personal durable → evaluación aislada y adaptador Cognee → memoria operativa estructurada → integración contextual LLM → validación local en Debian.
+
+La línea de autoridad administrativa/IPC y otros subsistemas no se elimina, pero deja de ser la prioridad inmediata de producto.
 
 ## Reglas de seguimiento
 
