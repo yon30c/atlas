@@ -104,10 +104,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
 
             def generate(self, request):
                 self.requests.append(request)
-                if len(self.requests) == 1:
-                    content = '{"action":"none","title":"","starts_at":"","location":"","clarification":""}'
-                else:
-                    content = "Tu servidor se llama greed."
+                content = "Tu servidor se llama greed."
                 return LLMResponse(
                     provider="test", model="test-model", content=content,
                 )
@@ -133,9 +130,9 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                     conversation_db_path=database_path,
                 )
 
-        self.assertEqual(len(provider.requests), 2)
+        self.assertEqual(len(provider.requests), 1)
         system_messages = [
-            message.content for message in provider.requests[1].messages
+            message.content for message in provider.requests[0].messages
             if message.role.value == "system"
         ]
         self.assertEqual(len(system_messages), 2)
