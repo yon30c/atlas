@@ -7,32 +7,36 @@
 > Objetivo: convertir la base conversacional existente en un asistente local capaz de completar flujos útiles de principio a fin en un entorno de prueba.
 > Este plan no declara Atlas listo para producción.
 
-## Prioridad vigente — 29 de noviembre de 2026
+## Prioridad vigente — MVP del asistente personal (29 de noviembre de 2026)
 
-El siguiente producto vertical será un asistente personal conversacional que use el modelo LLM para responder de forma natural con contexto real. El usuario no debe recibir respuestas genéricas prefabricadas cuando el modelo esté disponible.
+El objetivo inmediato es que el Assistant existente sea útil en texto para tareas personales básicas. Se prioriza terminar algo pequeño y funcional antes de ampliar dominios o reforzar la arquitectura avanzada.
 
-### Decisiones aprobadas
+### Base existente
+- Consola local, Ollama, streaming y modo offline informativo.
+- AtlasCore y AssistantService conectados en la composición local.
+- Historial de conversaciones persistido en SQLite y enviado al modelo con límites.
+- La memoria personal y operativa aún no están conectadas al flujo.
 
-- El LLM genera la respuesta final; la aplicación prepara contexto autorizado y valida/ejecuta operaciones.
-- Para consultas, el modelo recibe historial relevante, recuerdos personales recuperados mediante Memory Gateway y datos operativos obtenidos desde servicios estructurados.
-- Para mutaciones, el modelo interpreta y propone; los servicios validan y ejecutan; el resultado real vuelve al modelo para que redacte la confirmación.
-- Cognee se utilizará detrás de un adaptador para conocimiento, grafo y recuperación semántica. No concede permisos ni define estados canónicos.
-- La memoria operativa tendrá almacenamiento estructurado propio como fuente de verdad de agenda, citas, tareas, pendientes y recordatorios.
-- El trabajo inmediato se limita a memoria personal y operativa. Memoria de proyectos, agentes y Skills no se amplían en este ciclo.
-- Telegram será un adaptador posterior para texto y entrada de audio. Las respuestas serán texto; generación de voz queda aplazada.
+### Alcance MVP
+1. Memoria personal simple: guardar únicamente a petición o confirmación del propietario; listar/consultar y eliminar con confirmación.
+2. Agenda y eventos: crear, listar, consultar y cancelar registros estructurados.
+3. Tareas y pendientes: crear, listar, completar y cancelar/eliminar registros.
+4. Contexto: recuperar solo recuerdos y registros operativos relevantes para la solicitud actual.
+5. Operaciones: el modelo propone datos estructurados; la aplicación valida, solicita aclaración/confirmación si hace falta y ejecuta; el resultado real vuelve al LLM.
+6. Respuestas: el LLM genera la respuesta final en lenguaje natural; no se afirma éxito sin resultado del servicio.
 
-### Prioridad de implementación
+### Orden de implementación
+1. Inspección de composición y migraciones SQLite existentes.
+2. Diseño mínimo de tablas, repositorios y servicios separados para memoria personal y memoria operativa.
+3. Implementar y conectar memoria personal explícita.
+4. Implementar y conectar agenda/tareas.
+5. Integrar contexto recuperado y flujo de propuestas/resultados con Ollama.
+6. Validar escenarios locales cotidianos en Debian.
 
-1. Auditar la composición actual Assistant/Memory Engine y localizar el flujo real petición → contexto → LLM → respuesta.
-2. Definir contrato de contexto, respuesta del modelo y resultados de operación.
-3. Completar el mínimo durable de memoria personal sobre el Memory Engine existente.
-4. Evaluar Cognee con versión fijada y PoC aislada; después implementar su adaptador.
-5. Definir el dominio operativo estructurado y sus servicios de consulta/mutación.
-6. Conectar el ensamblador de contexto con el LLM para consultas y confirmaciones posteriores a operaciones.
-7. Validar escenarios de agenda, tareas, cambios, cancelaciones, conflictos, continuidad y recordatorios en Debian.
-8. Incorporar Telegram y transcripción de audio como canal de entrada cuando el núcleo esté integrado.
+### Aplazado deliberadamente
+Cognee y su adaptador; completar Memory Engine/Gateway/CAM; audio y Telegram; voz de salida; calendarios externos; agentes, Skills, ejecución general y autonomía avanzada. Los contratos y componentes avanzados se conservan sin debilitarlos. El MVP no los invoca ni se declara conforme a ellos.
 
-Las operaciones no se ejecutan por texto generado. El modelo no escribe directamente en bases de datos, no autoriza y no afirma éxito sin resultado verificable. La política de captura automática/aprobación de recuerdos personales aún requiere decisión específica.
+La implementación debe reutilizar la base SQLite existente cuando sea razonable, sin duplicar motores de base de datos ni introducir nuevas dependencias externas. No se ejecutarán comandos del sistema ni SQL arbitrario generado por el modelo. Borrados y cambios sensibles requieren confirmación.
 
 ## 1. Dirección del producto
 
