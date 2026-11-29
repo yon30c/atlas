@@ -18,6 +18,7 @@ from atlas.adapters.sqlite.conversation_backup import ConversationBackup
 from atlas.adapters.sqlite.conversation_export import ConversationExport
 from atlas.adapters.sqlite.conversation_storage import prepare_conversation_database_path
 from atlas.adapters.system_clock import SystemClock
+from atlas.core.errors import ContractError
 from atlas.application import AtlasCore, ConversationContextProcessor
 from atlas.application.conversation_manager import ConversationManager
 from atlas.application.personal_memory_manager import PersonalMemoryManager
@@ -78,7 +79,7 @@ def main(
         selected_memory_path = database_path.with_name("personal-memory.sqlite3")
     memory_path = prepare_personal_memory_database_path(selected_memory_path)
     if memory_path.resolve() == database_path.resolve():
-        raise ValueError("la base de memoria personal debe ser distinta de la base de conversaciones")
+        raise ContractError("la base de memoria personal debe ser distinta de la base de conversaciones")
     memory_database = SQLiteDatabase(memory_path)
     memory_repository = SQLitePersonalMemoryRepository(memory_database)
     memory_repository.initialize()
