@@ -36,8 +36,10 @@ class FakeManager:
 class FakeInterpreter:
     def __init__(self, *intents):
         self.intents = list(intents)
+        self.calls = []
 
-    def interpret(self, _text):
+    def interpret(self, text):
+        self.calls.append(text)
         return self.intents.pop(0)
 
 
@@ -66,16 +68,16 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
 
     def test_pending_proposal_cannot_be_replaced_by_new_message(self):
         manager = FakeManager()
-        assistant = ConsoleOperationalAssistant(
-            manager, FakeInterpreter(
-                OperationalIntent("create_task", title="Comprar leche"),
-                OperationalIntent("create_task", title="Comprar pan"),
-            ),
+        interpreter = FakeInterpreter(
+            OperationalIntent("create_task", title="Comprar leche"),
+            OperationalIntent("create_task", title="Comprar pan"),
         )
+        assistant = ConsoleOperationalAssistant(manager, interpreter)
         assistant.handle("Recuérdame comprar leche")
         result = assistant.handle("mejor comprar pan")
         self.assertIn("propuesta pendiente", result)
         self.assertEqual(manager.created, [])
+        self.assertEqual(len(interpreter.calls), 1)
 
     def test_list_tasks_is_read_only(self):
         manager = FakeManager()
@@ -85,6 +87,13 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         result = assistant.handle("¿Qué tareas tengo?")
         self.assertIn("No tienes tareas pendientes", result)
         self.assertEqual(manager.created, [])
+
+    def test_general_conversation_skips_intent_model_call(self):
+        manager = FakeManager()
+        interpreter = FakeInterpreter()
+        assistant = ConsoleOperationalAssistant(manager, interpreter)
+        self.assertIsNone(assistant.handle("Hola, ¿cómo estás?"))
+        self.assertEqual(interpreter.calls, [])
 
 
 if __name__ == "__main__":
