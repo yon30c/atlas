@@ -896,3 +896,6 @@ No ejecutar pruebas ni workflows desde GitHub. El propietario realiza la validac
 7. Quitar `ATLAS_TIMEZONE`; las consultas relativas deben fallar de forma cerrada sin acceso a datos.
 
 No ejecutar pruebas ni workflows desde GitHub; validar en Debian.
+
+
+**Resultado local comunicado por el propietario:** `Ran 121 tests in 0.129s — OK`. La validación se realizó en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
