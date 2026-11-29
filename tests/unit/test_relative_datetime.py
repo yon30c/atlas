@@ -33,6 +33,18 @@ class RelativeDateTimeResolverTests(unittest.TestCase):
         self.assertEqual(midnight.isoformat(), "2026-11-30T00:00:00-04:00")
         self.assertEqual(noon.isoformat(), "2026-11-30T12:00:00-04:00")
 
+    def test_task_due_date_without_time_defaults_to_end_of_local_day(self):
+        result = self.resolver.resolve_due_date("mañana")
+        self.assertEqual(result.isoformat(), "2026-11-30T23:59:00-04:00")
+
+    def test_task_due_date_preserves_explicit_time(self):
+        result = self.resolver.resolve_due_date("pasado mañana a las 3 de la tarde")
+        self.assertEqual(result.isoformat(), "2026-12-01T15:00:00-04:00")
+
+    def test_task_due_date_rejects_unrecognized_date(self):
+        with self.assertRaises(ContractError):
+            self.resolver.resolve_due_date("la próxima quincena")
+
     def test_weekday_resolves_to_next_occurrence(self):
         result = self.resolver.resolve("el viernes a las 9")
         self.assertEqual(result.isoformat(), "2026-12-04T09:00:00-04:00")
