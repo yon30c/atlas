@@ -56,6 +56,22 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertIn("Tarea creada", result)
         self.assertEqual(manager.created[0].title, "Comprar leche")
 
+    def test_create_event_waits_for_explicit_confirmation(self):
+        from datetime import datetime
+        intent = OperationalIntent(
+            "create_event", title="Dentista",
+            starts_at="2026-12-01T09:00-04:00", location="Clínica",
+        )
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
+        proposal = assistant.handle("Agenda dentista 2026-12-01T09:00-04:00")
+        self.assertIn("¿Confirmas?", proposal)
+        self.assertEqual(manager.created, [])
+        result = assistant.handle("confirmo")
+        self.assertIn("Evento creado", result)
+        self.assertEqual(manager.created[0].starts_at, datetime.fromisoformat(intent.starts_at))
+        self.assertEqual(manager.created[0].location, "Clínica")
+
     def test_declining_proposal_does_not_write(self):
         manager = FakeManager()
         assistant = ConsoleOperationalAssistant(
