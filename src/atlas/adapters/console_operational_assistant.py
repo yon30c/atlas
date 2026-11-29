@@ -101,9 +101,11 @@ class ConsoleOperationalAssistant:
                     items = self._manager.list(kind="task", status="open")
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar las tareas: {exc}"
-            return "Tareas pendientes:\n" + (
+            heading = "Tareas con vencimiento ese día:\n" if intent.date_expression else "Tareas pendientes:\n"
+            empty = "No tienes tareas con vencimiento ese día." if intent.date_expression else "No tienes tareas pendientes."
+            return heading + (
                 "\n".join(f"- {self._format(item)}" for item in items)
-                if items else "No tienes tareas pendientes."
+                if items else empty
             )
         if intent.action == "list_events":
             try:
