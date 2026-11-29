@@ -1,6 +1,6 @@
 # Estado vigente de Atlas
 
-> **Corte documental:** 21 de noviembre de 2026.
+> **Corte documental:** 29 de noviembre de 2026.
 > **Main actual:** PR #29 integrado mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b` (21-11-2026). La suite comunicada fue ejecutada sobre el HEAD de PR `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`, antes de los commits documentales y del merge; no se ha reportado una nueva ejecución sobre el merge commit.
 > **PR #29:** cerrado e integrado en `main`; HEAD probado `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`.
 > **PR integrado:** [#29](https://github.com/yon30c/atlas/pull/29), merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`.
@@ -10,7 +10,24 @@
 > **Estado de transporte:** ninguno aprobado para producción. Listener propio en filesystem privado: candidato para probe aislado; socket activation systemd sobre filesystem: suspendida por colisión destructiva observada; AF_UNIX abstracto: alternativa experimental con riesgos de preclaim/DoS y sin DAC.
 > **Este documento diferencia** implementación publicada, cambios en PR, validación local reportada y capacidades conectadas al runtime.
 
-## Autoridad administrativa local e IPC — estado al 2026-11-21
+## Prioridad de producto vigente — 2026-11-29
+
+**Prioridad:** convertir el Assistant conversacional existente en un asistente personal con memoria personal y operativa, no continuar ampliando en paralelo todos los subsistemas de Atlas.
+
+Decisiones aprobadas:
+- El modelo LLM configurado genera las respuestas conversacionales finales. Recibe el mensaje, historial relevante, recuerdos autorizados, datos operativos consultados y resultados reales de operaciones. No se sustituye su respuesta por plantillas genéricas.
+- La aplicación valida propuestas, autoriza operaciones y ejecuta servicios. El modelo no escribe directamente en almacenes ni declara éxitos sin evidencia del servicio.
+- Cognee se utilizará mediante un adaptador Atlas para extracción, grafo y recuperación semántica. No será autoridad ni fuente canónica.
+- La memoria operativa tendrá almacenamiento estructurado propio y servicios de dominio para agenda, citas, tareas, pendientes y recordatorios.
+- La memoria personal se apoyará en Memory Engine y Cognee, manteniendo Atlas la propiedad, autorización, procedencia y ciclo de vida.
+
+**Estado real:** decisiones y prioridad documentadas; no hay evidencia de que Cognee esté instalado ni de que memoria personal/operativa estén integradas con Assistant. La persistencia durable completa de Memory Engine y el runtime operativo siguen pendientes.
+
+**Orden inmediato:** auditoría de composición Assistant/Memory Engine → contrato de contexto y respuesta del modelo → memoria personal durable → evaluación aislada/adaptador Cognee → dominio operativo estructurado → ensamblado de contexto y respuestas LLM → escenarios locales en Debian → canal Telegram texto/audio. La generación de voz de Atlas y calendarios externos quedan fuera de alcance.
+
+**Rama documental:** work/personal-assistant-memory-foundation, creada desde main observado en 7614457b4a0c7437249b2d0379aff68812c789dd. Esta actualización no ejecutó pruebas ni modificó el host.
+
+## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
 - PR #28 integró el alineamiento del contrato administrativo y `authority.ping` en `main`.
 - PR #29 corrigió el probe opt-in para intercambiar `atlas-admin/1` y comprobar `completed/OK`; también registra las puertas de diseño del listener. Fue integrado en `main` mediante `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`. El propietario validó localmente en Debian el HEAD de código del PR `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6` (detalles arriba).
