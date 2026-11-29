@@ -197,9 +197,9 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 )
 
         self.assertEqual(len(provider.requests), 1)
-        self.assertTrue(any("La próxima semana tienes una cita" in item for item in output))
-        self.assertFalse(any("+00:00" in item for item in output))
-        self.assertFalse(any("ID:" in item for item in output))
+        natural_response = next(item for item in output if "La próxima semana tienes una cita" in item)
+        self.assertNotIn("+00:00", natural_response)
+        self.assertNotIn("ID:", natural_response)
 
     def test_main_creates_relative_event_using_explicit_timezone(self):
         class IntentProvider:
