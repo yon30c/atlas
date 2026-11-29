@@ -47,6 +47,12 @@ class RelativeDateTimeResolverTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             self.resolver.resolve_date_range("mañana a las nueve")
 
+    def test_date_range_rejects_part_of_day_phrases(self):
+        for expression in ("mañana por la mañana", "el viernes a las nueve", "para mañana"):
+            with self.subTest(expression=expression):
+                with self.assertRaises(ContractError):
+                    self.resolver.resolve_date_range(expression)
+
     def test_date_range_rejects_multiple_days(self):
         with self.assertRaises(ContractError):
             self.resolver.resolve_date_range("hoy y mañana")
