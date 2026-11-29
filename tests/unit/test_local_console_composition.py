@@ -97,5 +97,28 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertEqual(output[-1], "Atlas: hasta luego.")
 
 
+    def test_main_composes_explicit_personal_memory_commands(self):
+        inputs = iter([
+            "/remember Mi ciudad es Santiago.",
+            "/memories Santiago",
+            "/exit",
+        ])
+        output = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            memory_path = database_path.with_name("personal-memory.sqlite3")
+            with patch.dict(os.environ, {"ATLAS_MODE": "offline"}):
+                main(
+                    input_fn=lambda _prompt: next(inputs),
+                    output_fn=output.append,
+                    user_id="test-user",
+                    conversation_db_path=database_path,
+                )
+            self.assertTrue(memory_path.is_file())
+            self.assertEqual(memory_path.stat().st_mode & 0o777, 0o600)
+        self.assertTrue(any("Recuerdo guardado" in item for item in output))
+        self.assertTrue(any("Mi ciudad es Santiago." in item for item in output))
+
+
 if __name__ == "__main__":
     unittest.main()
