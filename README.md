@@ -40,7 +40,7 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y creación natural con fechas relativas mediante ATLAS_TIMEZONE; nuevas pruebas pendientes** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y creación/consulta natural con fechas relativas; 121 pruebas focalizadas OK localmente** |
 | Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
@@ -472,7 +472,7 @@ Ejemplos reconocidos:
 
 El modelo solo extrae una frase temporal literal del mensaje original. Atlas calcula la fecha usando su reloj y la zona configurada, presenta la fecha/hora resuelta y espera confirmación. Sin ATLAS_TIMEZONE no se crea una propuesta relativa. Las horas locales inexistentes o ambiguas por cambios DST se rechazan; se puede proporcionar una fecha ISO-8601 con offset como alternativa.
 
-Los vencimientos relativos de tareas ya están implementados: una fecha sin hora vence a las 23:59 de la zona ATLAS_TIMEZONE; si el usuario indica hora, se conserva. Las consultas naturales ya permiten filtrar tareas y eventos abiertos por un día relativo concreto (hoy, mañana, pasado mañana o día de semana), con límites de día local calculados usando ATLAS_TIMEZONE. Los periodos como «esta semana» y los filtros por hora siguen pendientes. El propietario informó 105 pruebas OK, que validan fechas relativas de eventos y vencimientos de tareas. Las pruebas del nuevo incremento de consultas naturales por día están pendientes de ejecución local en Debian.
+Los vencimientos relativos de tareas ya están implementados: una fecha sin hora vence a las 23:59 de la zona ATLAS_TIMEZONE; si el usuario indica hora, se conserva. Las consultas naturales ya permiten filtrar tareas y eventos abiertos por un día relativo concreto (hoy, mañana, pasado mañana o día de semana), con límites de día local calculados usando ATLAS_TIMEZONE. Los periodos como «esta semana» y los filtros por hora siguen pendientes. El propietario informó 121 pruebas OK en Debian, que validan fechas relativas de eventos, vencimientos de tareas y consultas naturales por día.
 
 
 ## Actualización — vencimientos naturales de tareas (2026-11-29)
