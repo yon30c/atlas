@@ -49,7 +49,7 @@ class SQLiteOperationalEntryRepository:
         return None if row is None else self._from_row(row)
 
     def list(self, *, kind: str | None = None, status: str | None = None,
-             from_at: datetime | None = None, limit: int = 50) -> tuple[OperationalEntry,...]:
+             from_at: datetime | None = None, until_at: datetime | None = None, limit: int = 50) -> tuple[OperationalEntry,...]:
         if kind is not None and kind not in {"task","event"}: raise ContractError("kind no válido")
         if status is not None and status not in {"open","completed","cancelled"}: raise ContractError("status no válido")
         if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=200: raise ContractError("limit debe estar entre 1 y 200")
@@ -59,6 +59,9 @@ class SQLiteOperationalEntryRepository:
         if from_at is not None:
             clauses.append("((kind='event' AND starts_at>=?) OR (kind='task' AND due_at>=?))")
             values.extend((_stamp(from_at),_stamp(from_at)))
+        if until_at is not None:
+            clauses.append("((kind='event' AND starts_at<?) OR (kind='task' AND due_at<?))")
+            values.extend((_stamp(until_at),_stamp(until_at)))
         where="" if not clauses else " WHERE "+" AND ".join(clauses)
         sql="SELECT * FROM operational_entries"+where+" ORDER BY COALESCE(starts_at,due_at,created_at) ASC,created_at ASC LIMIT ?"
         values.append(limit)
