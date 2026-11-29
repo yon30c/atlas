@@ -153,6 +153,7 @@ class OperationalIntentTests(unittest.TestCase):
         self.assertIsInstance(request, LLMRequest)
         self.assertEqual(request.temperature, 0.0)
         self.assertIn("Devuelve exclusivamente", request.messages[0].content)
+        self.assertIn("complete_task", request.messages[0].content)
 
     def test_malformed_model_output_fails_closed(self):
         provider = FakeProvider("No puedo ayudar con eso")
