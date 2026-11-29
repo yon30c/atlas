@@ -6,7 +6,8 @@ from atlas.core.errors import ContractError, NotFoundError
 
 class PersonalMemoryConsoleCommands:
     def __init__(self, manager: PersonalMemoryManager) -> None:
-        if not callable(getattr(manager, "remember", None)):
+        required = ("remember", "list", "forget")
+        if any(not callable(getattr(manager, name, None)) for name in required):
             raise ContractError("manager debe implementar PersonalMemoryManager")
         self._manager = manager
 
