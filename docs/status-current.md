@@ -297,3 +297,18 @@ Se añadió `tests/unit/test_operational_memory.py` con pruebas para persistenci
 PR #31 añade OllamaOperationalIntentInterpreter, OperationalIntent y ConsoleOperationalAssistant. El intérprete produce un JSON cerrado; Atlas solo acepta crear tarea, crear evento, listar tareas o listar próximos eventos (además de none/aclaración). Las escrituras requieren confirmación explícita en consola. El evento solo se acepta si su ISO-8601 con offset aparece literalmente en el texto original. No se infieren fechas relativas ni se guardan vencimientos naturales de tareas. Los mensajes no relacionados con agenda omiten la llamada clasificadora.
 
 El propietario informó 50 pruebas OK para el incremento previo. Las nuevas pruebas de esta capa aún están pendientes en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Actualización vigente — vencimientos naturales de tareas (2026-11-29)
+
+PR #31 amplía la integración natural para que las tareas puedan incluir un vencimiento opcional.
+
+- El contrato JSON cerrado incorpora `due_at` para fechas absolutas ISO-8601 con offset y reutiliza `time_expression` para fechas relativas literales.
+- `OperationalIntent` comprueba que el vencimiento absoluto o la expresión relativa aparezcan en el mensaje original; no permite que el modelo invente fechas.
+- `RelativeDateTimeResolver.resolve_due_date` comparte `ATLAS_TIMEZONE` con los eventos. Una fecha sin hora se resuelve a las 23:59 locales; una hora explícita se conserva.
+- `ConsoleOperationalAssistant` presenta el vencimiento resuelto y solicita confirmación. Solo «sí» ejecuta `create_task(due_at=...)`; «no» descarta sin escritura.
+- Las fechas absolutas requieren offset explícito. Sin `ATLAS_TIMEZONE`, los vencimientos relativos fallan de forma cerrada.
+- No se requiere migración: `OperationalEntry.due_at`, la columna SQLite y `OperationalMemoryManager.create_task(..., due_at=...)` ya existían.
+- No se añaden notificaciones, scheduler, recurrencias ni filtros naturales por fecha.
+
+Se añadieron pruebas para literalidad del vencimiento, fechas ISO, resolución al final del día, preservación de hora explícita, confirmación/declinación y composición CLI. **Estas nuevas pruebas están pendientes de ejecución local en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
