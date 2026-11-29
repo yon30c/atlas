@@ -6,7 +6,7 @@ import json
 from atlas.core.errors import ContractError
 
 
-_ALLOWED_ACTIONS = {"none", "clarification", "create_task", "create_event", "list_tasks", "list_events"}
+_ALLOWED_ACTIONS = {"none", "clarification", "create_task", "create_event", "list_tasks", "list_events", "complete_task"}
 _FIELDS = {"action", "title", "starts_at", "time_expression", "due_at", "location", "clarification", "date_expression"}
 
 
@@ -39,6 +39,11 @@ class OperationalIntent:
             value = getattr(self, name)
             if not isinstance(value, str):
                 raise ContractError(f"{name} debe ser texto")
+        if self.action == "complete_task":
+            if not self.title.strip():
+                raise ContractError("complete_task requiere el título literal de la tarea")
+            if self.starts_at or self.time_expression or self.due_at or self.location or self.clarification or self.date_expression:
+                raise ContractError("complete_task contiene campos no aplicables")
         if self.action == "create_task":
             if not self.title.strip():
                 raise ContractError("la tarea requiere título")
@@ -92,6 +97,9 @@ class OperationalIntent:
         if intent.action in {"list_tasks", "list_events"}:
             if intent.date_expression and intent.date_expression.casefold() not in user_text.casefold():
                 raise ContractError("la expresión de consulta debe aparecer literalmente en el mensaje del usuario")
+        if intent.action == "complete_task":
+            if intent.title.casefold() not in user_text.casefold():
+                raise ContractError("el título de la tarea debe aparecer literalmente en el mensaje del usuario")
         if intent.action == "create_task":
             if intent.due_at and intent.due_at not in user_text:
                 raise ContractError("el vencimiento ISO debe aparecer literalmente en el mensaje del usuario")
