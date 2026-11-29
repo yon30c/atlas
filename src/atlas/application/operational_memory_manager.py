@@ -65,6 +65,16 @@ class OperationalMemoryManager:
         if entry.status == "cancelled": raise ContractError("el registro ya está cancelado")
         return self._repository.update(replace(entry, status="cancelled", updated_at=_utc(self._clock.now())))
 
+    def cancel_task(self, entry_id: str) -> OperationalEntry:
+        entry = self.get(entry_id)
+        if entry.kind != "task": raise ContractError("solo se pueden cancelar tareas con esta operación")
+        return self.cancel(entry_id)
+
+    def cancel_event(self, entry_id: str) -> OperationalEntry:
+        entry = self.get(entry_id)
+        if entry.kind != "event": raise ContractError("solo se pueden cancelar eventos con esta operación")
+        return self.cancel(entry_id)
+
     def reschedule_event(self, entry_id: str, starts_at: datetime, *, ends_at: datetime | None = None) -> OperationalEntry:
         entry = self.get(entry_id)
         if entry.kind != "event": raise ContractError("solo se pueden reprogramar eventos")
