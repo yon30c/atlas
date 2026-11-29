@@ -16,6 +16,8 @@
 
 La Fase 4 se reorienta a un MVP pequeño: reutilizar consola, Ollama e historial existentes; añadir memoria personal explícita y agenda/tareas SQLite; integrar el contexto y devolver resultados verificados al LLM. Cognee y la integración avanzada de memoria quedan aplazados hasta que este flujo básico sea utilizable.
 
+**Progreso en PR #31:** memoria personal básica implementada por comandos explícitos y segundo SQLite (`/remember`, `/memories`, `/forget ID CONFIRM`). Su validación local está pendiente; no está conectada todavía al contexto de Ollama. Siguiente incremento: recuperar recuerdos relevantes en el prompt, sin captura automática.
+
 Las fases 1 y 2 entregan una experiencia Terminal utilizable: Atlas inicia, conversa con Ollama cuando está disponible, conserva conversaciones en SQLite, administra su ciclo de vida y ofrece backup/restore/exportación. La aprobación de estas fases no significa que Atlas ya disponga de ejecución autónoma general.
 
 ## Fase 1 — Experiencia Terminal
