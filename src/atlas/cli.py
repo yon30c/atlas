@@ -12,6 +12,7 @@ from atlas.adapters.console_operational_memory import OperationalMemoryConsoleCo
 from atlas.adapters.ollama import OllamaProvider
 from atlas.adapters.ollama_assistant import OllamaResponseGenerator
 from atlas.adapters.ollama_operational_intent import OllamaOperationalIntentInterpreter
+from atlas.adapters.relative_datetime import RelativeDateTimeResolver
 from atlas.adapters.sqlite import (
     SQLiteConversationRepository, SQLiteDatabase, SQLitePersonalMemoryRepository,
     SQLiteOperationalEntryRepository, prepare_personal_memory_database_path,
@@ -105,7 +106,13 @@ def main(*, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], N
         )
         generator = OllamaResponseGenerator(provider=selected_provider, model=selected_model)
         intent_interpreter = OllamaOperationalIntentInterpreter(intent_provider, selected_model)
-        operational_assistant = ConsoleOperationalAssistant(operational_manager, intent_interpreter)
+        timezone_name = os.environ.get("ATLAS_TIMEZONE", "").strip()
+        date_resolver = (
+            RelativeDateTimeResolver(clock, timezone_name) if timezone_name else None
+        )
+        operational_assistant = ConsoleOperationalAssistant(
+            operational_manager, intent_interpreter, date_resolver=date_resolver,
+        )
 
     service = AssistantService(response_generator=generator, clock=clock)
     processor = ConversationContextProcessor(assistant=service, history_store=repository,
