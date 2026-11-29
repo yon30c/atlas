@@ -48,9 +48,12 @@ class RelativeDateTimeResolver:
         """Devuelve [medianoche local, medianoche del día siguiente) para un día relativo."""
         if not isinstance(expression, str) or not expression.strip():
             raise ContractError("falta la expresión del día que se desea consultar")
-        match = _DATE_PATTERN.search(expression)
-        if match is None:
-            raise ContractError("indica hoy, mañana, pasado mañana o un día de la semana")
+        matches = list(_DATE_PATTERN.finditer(expression))
+        if len(matches) != 1:
+            raise ContractError("indica un solo día: hoy, mañana, pasado mañana o un día de la semana")
+        if _TIME_PATTERN.search(expression):
+            raise ContractError("las consultas por día no admiten un filtro de hora")
+        match = matches[0]
         now = self._clock.now()
         if now.tzinfo is None or now.utcoffset() is None:
             raise ContractError("el reloj debe devolver un instante con zona horaria")
