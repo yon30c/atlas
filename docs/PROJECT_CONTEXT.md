@@ -22,7 +22,7 @@
 - **Límites:** consultas naturales limitadas a días concretos (hoy, mañana, pasado mañana, días de semana); no hay filtros por hora o periodos amplios, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
-- **Validación previa:** el propietario reportó 105 pruebas OK para fechas relativas de eventos y vencimientos naturales de tareas. Las nuevas pruebas de consultas naturales por día, contrato ampliado y composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
+- **Validación local:** el propietario reportó 121 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día. No se ejecutaron pruebas ni workflows desde GitHub.
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Metodología de trabajo
@@ -34,7 +34,7 @@
 6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
 7. Distinguir código implementado, validación local reportada y capacidades pendientes.
 
-**Siguiente paso:** validar localmente las consultas naturales por día en Debian antes de ampliar la gramática.
+**Siguiente paso:** definir el contrato de consultas naturales por periodos (por ejemplo, «esta semana») antes de implementarlas; mantener explícitos los límites temporales, la zona horaria y la diferencia entre vencimientos de tareas y fechas de eventos.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
@@ -651,4 +651,4 @@ El contrato `OperationalIntent` incorpora `date_expression` opcional para accion
 
 `RelativeDateTimeResolver.resolve_date_range` resuelve el día en la zona IANA configurada por `ATLAS_TIMEZONE` y devuelve el intervalo semiabierto [medianoche local, medianoche del día siguiente). `OperationalMemoryManager.list` y `SQLiteOperationalEntryRepository.list` admiten `until_at` exclusivo junto con `from_at`. Se filtra por `due_at` en tareas y `starts_at` en eventos; solo estados abiertos. Sin zona horaria configurada, la consulta relativa falla de forma cerrada.
 
-Las consultas naturales siguen siendo de solo lectura. No hay filtros por hora, periodos semanales, consultas combinadas ni operaciones naturales de modificación. Pruebas nuevas de contrato, resolver, repositorio, asistente y CLI pendientes de ejecución local en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
+Las consultas naturales siguen siendo de solo lectura. No hay filtros por hora, periodos semanales, consultas combinadas ni operaciones naturales de modificación. El propietario ejecutó localmente 121 pruebas en Debian y reportó `OK`, cubriendo contrato, resolver, repositorio, asistente y CLI. No se ejecutaron pruebas ni workflows desde GitHub.
