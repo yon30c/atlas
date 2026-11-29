@@ -75,6 +75,27 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
         self.assertEqual(messages[3].role.value, "user")
         self.assertIn("Hechos actuales verificados por Atlas", messages[3].content)
 
+    def test_formats_verified_task_facts(self):
+        provider = FakeProvider(
+            LLMResponse("test", "test-model", "Tienes pendiente pagar la factura mañana."),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_tasks(
+            question="¿Qué tareas vencen mañana?",
+            period="mañana",
+            timezone_name="America/Santo_Domingo",
+            tasks=({
+                "title": "Pagar factura",
+                "when": "vence el lunes 30 de noviembre de 2026 a las 11:59 p. m.",
+                "location": "",
+            },),
+        )
+
+        self.assertEqual(result, "Tienes pendiente pagar la factura mañana.")
+        self.assertIn('"tasks"', provider.requests[0].messages[-1].content)
+        self.assertIn("Pagar factura", provider.requests[0].messages[-1].content)
+
     def test_empty_or_invalid_provider_response_uses_caller_fallback(self):
         provider = FakeProvider(object())
         formatter = OllamaOperationalResponseFormatter(provider, "test-model")
