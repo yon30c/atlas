@@ -12,7 +12,7 @@ No autoriza cambios en Atlas Broker, Registry v2, infraestructura protegida ni e
 
 Los términos OBLIGATORIO/DEBE y PROHIBIDO/NO DEBE expresan requisitos normativos; APROBADO identifica decisiones acordadas; PENDIENTE identifica parámetros técnicos que requieren decisión explícita y no deben resolverse por inferencia.
 
-Este contrato no selecciona base de datos, motor de búsqueda, proveedor de embeddings, Cognee, scheduler, transporte ni plataforma de despliegue.
+Este contrato define las garantías del dominio y no especifica la versión, configuración ni APIs de un backend. La dirección arquitectónica aprobada el 29-11-2026 es utilizar Cognee mediante un adaptador Atlas para capacidades cognitivas/semánticas; la decisión y sus límites se documentan en docs/design/cognee-adoption-evaluation.md. Cognee no reemplaza MemoryGateway, CAM, propiedad, scopes, procedencia, ciclo de vida ni olvido. La memoria operativa de agenda/tareas pertenece a un dominio estructurado separado y no se define en este contrato.
 
 ## 3. Modelo conceptual
 
