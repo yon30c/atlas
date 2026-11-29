@@ -10,7 +10,7 @@ class OperationalEntryRepository(Protocol):
     def create(self, entry: OperationalEntry) -> OperationalEntry: ...
     def get(self, entry_id: str) -> OperationalEntry | None: ...
     def list(self, *, kind: str | None = None, status: str | None = None,
-             from_at: datetime | None = None, limit: int = 50) -> tuple[OperationalEntry, ...]: ...
+             from_at: datetime | None = None, until_at: datetime | None = None, limit: int = 50) -> tuple[OperationalEntry, ...]: ...
     def update(self, entry: OperationalEntry) -> OperationalEntry: ...
 
 def _utc(value: datetime) -> datetime:
@@ -42,9 +42,14 @@ class OperationalMemoryManager:
         return self._repository.create(entry)
 
     def list(self, *, kind: str | None = None, status: str | None = None,
-             from_at: datetime | None = None, limit: int = 50) -> tuple[OperationalEntry, ...]:
+             from_at: datetime | None = None, until_at: datetime | None = None,
+             limit: int = 50) -> tuple[OperationalEntry, ...]:
+        normalized_from = None if from_at is None else _utc(from_at)
+        normalized_until = None if until_at is None else _utc(until_at)
+        if normalized_from is not None and normalized_until is not None and normalized_until <= normalized_from:
+            raise ContractError("until_at debe ser posterior a from_at")
         return self._repository.list(kind=kind, status=status,
-            from_at=None if from_at is None else _utc(from_at), limit=limit)
+            from_at=normalized_from, until_at=normalized_until, limit=limit)
 
     def list_upcoming_events(self, *, limit: int = 50) -> tuple[OperationalEntry, ...]:
         return self.list(kind="event", status="open", from_at=_utc(self._clock.now()), limit=limit)
