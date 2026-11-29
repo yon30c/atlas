@@ -284,6 +284,48 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertTrue(any("Tareas con vencimiento en el periodo consultado" in item for item in output))
         self.assertTrue(any("Pagar factura" in item for item in output))
 
+    def test_main_completes_task_in_natural_language_only_after_confirmation(self):
+        class IntentProvider:
+            def __init__(self):
+                self.requests = []
+                self.responses = [
+                    '{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}',
+                    '{"action":"complete_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}',
+                ]
+
+            def generate(self, request):
+                self.requests.append(request)
+                return LLMResponse(
+                    provider="test", model="test-model",
+                    content=self.responses.pop(0),
+                )
+
+        provider = IntentProvider()
+        inputs = iter([
+            "Recuérdame comprar leche",
+            "sí",
+            "Marca la tarea Comprar leche como completada",
+            "sí",
+            "/tasks all",
+            "/exit",
+        ])
+        output = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            with patch.dict(os.environ, {"ATLAS_MODE": ""}):
+                main(
+                    input_fn=lambda _prompt: next(inputs),
+                    output_fn=output.append,
+                    user_id="test-user",
+                    provider=provider,
+                    model="test-model",
+                    conversation_db_path=database_path,
+                )
+        self.assertEqual(len(provider.requests), 2)
+        self.assertTrue(any("Completar tarea: Comprar leche" in item for item in output))
+        self.assertTrue(any("Tarea completada" in item for item in output))
+        self.assertTrue(any("completed" in item and "Comprar leche" in item for item in output))
+
     def test_main_creates_task_from_natural_language_only_after_confirmation(self):
         class IntentProvider:
             def __init__(self):
