@@ -10,7 +10,7 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 sigue abierto como Draft. No se modifica main.
-- **Último commit conocido de este incremento:** bc44c6fd6fab2d7354e15e118472e46dc736b742. Consultar GitHub antes de continuar para confirmar HEAD.
+- **Último commit de código conocido de este incremento:** 44b1611ad256fef5792c803f4daeef8ba1812f99. Consultar GitHub antes de continuar para confirmar HEAD.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** segundo archivo SQLite, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming de Ollama.
 - **Memoria operativa:** migración V2 y tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas y eventos.
