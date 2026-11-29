@@ -46,6 +46,9 @@ class OperationalMemoryManager:
         return self._repository.list(kind=kind, status=status,
             from_at=None if from_at is None else _utc(from_at), limit=limit)
 
+    def list_upcoming_events(self, *, limit: int = 50) -> tuple[OperationalEntry, ...]:
+        return self.list(kind="event", status="open", from_at=_utc(self._clock.now()), limit=limit)
+
     def get(self, entry_id: str) -> OperationalEntry:
         entry = self._repository.get(entry_id)
         if entry is None: raise NotFoundError("registro operativo no encontrado")
