@@ -23,7 +23,7 @@ _DATE_PATTERN = re.compile(
 )
 _DATE_ONLY_PATTERN = re.compile(
     r"^(?P<relative>hoy|mañana|pasado\s+mañana|"
-    r"(?:(?:el\s+)?(?:este|próximo|proximo)\s+|el\s+)"
+    r"(?:(?:el\s+)?(?:este|próximo|proximo)\s+|el\s+)?"
     r"(?P<weekday>lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo))$",
     re.IGNORECASE,
 )
