@@ -793,3 +793,9 @@ El propietario reportó en Debian la suite completa: **1,513 tests — OK** (30.
 No habilitar runtime ni cambiar las fronteras de autoridad como parte de esta auditoría.
 
 Documentos de diseño: [auditoría 7B.6A](design/i3-2b-7b6a-lifecycle-write-boundary-audit.md), [separación 7B.6B](design/i3-2b-7b6b-lifecycle-write-capability-separation.md) y [auditoría CAM de renovación AGENT](design/i3-2b-cam-renewal-integration-audit.md).
+
+## Incremento MVP — memoria operativa local (2026-11-29)
+
+Se añadió `tests/unit/test_operational_memory.py` para validar el almacenamiento y los casos de uso de tareas/eventos: persistencia, completar tareas, reprogramar y cancelar eventos, validación de fechas con offset, comandos y errores de tipo/no encontrado.
+
+**Pendiente de ejecución en Debian:** ejecutar esta prueba junto con las pruebas de memoria personal y composición de consola. No se han ejecutado pruebas desde GitHub. La nueva capacidad está en PR #31 y aún no debe etiquetarse como validada hasta recibir el resultado local.
