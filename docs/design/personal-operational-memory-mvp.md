@@ -128,7 +128,7 @@ La rama PR #31 incorpora una primera integración con Ollama sin concederle acce
 - Para crear un evento, la fecha ISO-8601 con offset debe aparecer literalmente en el mensaje original; esto impide que el modelo invente o normalice una fecha no proporcionada.
 - ConsoleOperationalAssistant consulta tareas abiertas y próximos eventos. Para crear tarea/evento presenta una propuesta y espera «sí»; «no» la descarta. No se escribe antes de la confirmación.
 - Mensajes sin indicios de agenda/tareas omiten la clasificación adicional y siguen al chat normal.
-- La primera interfaz natural no admite completar, cancelar, borrar, reprogramar, vencimientos de tareas ni consultas filtradas por fecha. Los comandos explícitos existentes siguen disponibles.
+- La primera interfaz natural no admite completar, cancelar, borrar, reprogramar ni consultas filtradas por fecha. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
 
 La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Las fechas relativas quedan pendientes hasta definir una política explícita de zona horaria.
 
@@ -146,6 +146,22 @@ ATLAS_TIMEZONE debe contener una zona IANA válida, por ejemplo America/Santo_Do
 
 El intérprete solo extrae una time_expression que debe aparecer literalmente en el mensaje original. OperationalIntent valida esa literalidad. RelativeDateTimeResolver resuelve fecha/hora de forma determinista; el preview muestra fecha, offset y zona antes de solicitar confirmación. El instante resuelto queda guardado como parte de la propuesta pendiente, por lo que no cambia entre la pregunta y la respuesta afirmativa.
 
-Las horas locales inexistentes o ambiguas por cambios DST se rechazan. El usuario puede proporcionar ISO-8601 con offset explícito. Sin ATLAS_TIMEZONE, la operación relativa falla de forma cerrada. No se soportan todavía fechas relativas para vencimientos de tareas ni filtros naturales de consultas.
+Las horas locales inexistentes o ambiguas por cambios DST se rechazan. El usuario puede proporcionar ISO-8601 con offset explícito. Sin ATLAS_TIMEZONE, la operación relativa falla de forma cerrada. Los vencimientos relativos de tareas comparten ATLAS_TIMEZONE y RelativeDateTimeResolver. Si el mensaje solo incluye día relativo, el vencimiento se fija a las 23:59 locales; si incluye hora explícita, se conserva. Los filtros naturales de consultas siguen sin soportarse.
 
 **Validación:** el propietario reportó 79 pruebas OK para el incremento anterior. Las nuevas pruebas de test_relative_datetime, intención, asistente y composición CLI quedan pendientes de ejecución local en Debian.
+
+
+## Vencimientos naturales de tareas — 2026-11-29
+
+El contrato `OperationalIntent` añade `due_at` para vencimientos ISO-8601 con offset y reutiliza `time_expression` para expresiones relativas literales de tareas. El intérprete nunca calcula el vencimiento: solo copia el texto original. `RelativeDateTimeResolver.resolve_due_date` resuelve la fecha usando `ATLAS_TIMEZONE`.
+
+Política de fecha:
+- «mañana», «el viernes» y otras expresiones de día sin hora vencen a las 23:59 de ese día en la zona configurada.
+- Si el usuario incluye una hora explícita, esa hora se conserva.
+- Una fecha absoluta debe incluir offset explícito y aparecer literalmente en el mensaje.
+- La zona horaria no se infiere. Sin configuración, no se presenta propuesta con vencimiento relativo.
+- La propuesta muestra el vencimiento resuelto y espera confirmación explícita; el instante queda fijado mientras la propuesta está pendiente.
+
+El almacenamiento ya disponía de `due_at` en `OperationalEntry` y SQLite, por lo que este incremento no requiere migración. No incorpora scheduler, notificaciones, recurrencias ni filtros naturales por fecha.
+
+Las pruebas unitarias y de composición añadidas para este incremento quedan pendientes de ejecución local en Debian.
