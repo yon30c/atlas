@@ -46,7 +46,7 @@ No se marcará una fase como completada por tener sus contratos escritos, por pa
 | 1 | Experiencia Terminal | Disponer de una superficie local utilizable para conversar con Atlas | **Completada** |
 | 2 | Conversaciones persistentes | Conservar, administrar, exportar y respaldar conversaciones | **Completada** |
 | 3 | Inteligencia y comportamiento seguro | Validar comportamiento, inyección, salidas estructuradas y honestidad | **Pausada** |
-| 4 | Atlas funcional de prueba / capacidades del Assistant | Evolucionar de conversación a tareas completas en entorno local de prueba | **Prioridad actual** |
+| 4 | Assistant personal y memoria | Respuestas LLM contextuales, memoria personal con Cognee vía adaptador y memoria operativa estructurada | **Prioridad actual** |
 | 5 | Integración y consolidación | Integración entre dominios, seguridad, recuperación, auditoría y preparación operativa | **Pendiente** |
 
 ## Fase 1 — Experiencia Terminal
