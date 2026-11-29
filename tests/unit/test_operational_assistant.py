@@ -92,6 +92,20 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertIn("Tarea creada", result)
         self.assertEqual(manager.created[0].due_at, due)
 
+    def test_absolute_task_due_date_is_kept_without_relative_resolver(self):
+        from datetime import datetime
+        due_text = "2026-12-01T23:59-04:00"
+        intent = OperationalIntent(
+            "create_task", title="Pagar factura", due_at=due_text,
+        )
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
+        proposal = assistant.handle(f"Recuérdame pagar factura antes de {due_text}")
+        self.assertIn(due_text, proposal)
+        self.assertEqual(manager.created, [])
+        assistant.handle("sí")
+        self.assertEqual(manager.created[0].due_at, datetime.fromisoformat(due_text))
+
     def test_relative_task_due_date_without_timezone_fails_closed(self):
         intent = OperationalIntent(
             "create_task", title="Pagar factura", time_expression="mañana",
