@@ -10,19 +10,19 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
-- **Último commit de código observado:** 994e3c3b8dbaa596450958ac9f8b421e474828c9. Los commits posteriores sincronizan documentación. PR #31 sigue abierto, Draft y sin merge.
+- **Último HEAD observado de PR #31:** 893c3ed9177aaf2022b51fec10c33b961b17b3f7 al introducir las pruebas de finalización natural; posteriormente se añadieron commits de documentación. PR #31 sigue abierto, Draft y sin merge.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
 - **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
-- **Lenguaje natural:** catálogo cerrado para crear tarea, crear evento, listar tareas abiertas y listar próximos eventos. Las escrituras requieren confirmación explícita; las consultas son de solo lectura.
+- **Lenguaje natural:** catálogo cerrado para crear tarea, crear evento, listar tareas abiertas, listar próximos eventos y completar una tarea. Las altas y la finalización requieren confirmación explícita; las consultas son de solo lectura.
 - **Fechas absolutas:** ISO-8601 con offset literal del usuario.
 - **Fechas relativas:** eventos requieren día y hora explícitos; tareas aceptan fecha sola o fecha/hora. RelativeDateTimeResolver usa reloj y ATLAS_TIMEZONE (zona IANA obligatoria). En tareas, una fecha sin hora vence a las 23:59 locales. El LLM solo extrae la frase temporal literal; Atlas calcula la fecha, presenta el resultado y espera confirmación.
 - **DST:** horas locales inexistentes o ambiguas se rechazan; alternativa: fecha ISO con offset.
 - **Sin zona configurada:** la creación natural relativa no propone escritura y solicita configurar ATLAS_TIMEZONE.
-- **Límites:** consultas naturales limitadas a días concretos (hoy, mañana, pasado mañana, días de semana); no hay filtros por hora o periodos amplios, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
+- **Límites:** consultas naturales admiten días concretos y semanas ISO; no hay filtros por hora ni rangos arbitrarios. Completar tareas está implementado en código pendiente de validación local; cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias y scheduler siguen pendientes.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
-- **Validación local:** el propietario reportó 121 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día. No se ejecutaron pruebas ni workflows desde GitHub.
+- **Validación local:** el propietario reportó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día/semana. La finalización natural de tareas está pendiente de validación. No se ejecutaron pruebas ni workflows desde GitHub.
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Metodología de trabajo
@@ -34,7 +34,7 @@
 6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
 7. Distinguir código implementado, validación local reportada y capacidades pendientes.
 
-**Siguiente paso:** definir el contrato de consultas naturales por periodos (por ejemplo, «esta semana») antes de implementarlas; mantener explícitos los límites temporales, la zona horaria y la diferencia entre vencimientos de tareas y fechas de eventos.
+**Siguiente paso:** validar localmente el incremento de finalización natural de tareas, que ya está implementado en código. La operación exige título literal, coincidencia exacta y única, preview con ID y confirmación explícita.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
@@ -651,7 +651,7 @@ El contrato `OperationalIntent` incorpora `date_expression` opcional para accion
 
 `RelativeDateTimeResolver.resolve_date_range` resuelve el día en la zona IANA configurada por `ATLAS_TIMEZONE` y devuelve el intervalo semiabierto [medianoche local, medianoche del día siguiente). `OperationalMemoryManager.list` y `SQLiteOperationalEntryRepository.list` admiten `until_at` exclusivo junto con `from_at`. Se filtra por `due_at` en tareas y `starts_at` en eventos; solo estados abiertos. Sin zona horaria configurada, la consulta relativa falla de forma cerrada.
 
-Las consultas naturales siguen siendo de solo lectura. No hay filtros por hora, periodos semanales, consultas combinadas ni operaciones naturales de modificación. El propietario ejecutó localmente 121 pruebas en Debian y reportó `OK`, cubriendo contrato, resolver, repositorio, asistente y CLI. No se ejecutaron pruebas ni workflows desde GitHub.
+Las consultas naturales siguen siendo de solo lectura. No hay filtros por hora, periodos semanales, consultas combinadas ni operaciones naturales de modificación. El propietario ejecutó localmente 127 pruebas en Debian y reportó `OK`, cubriendo consultas naturales por día/semana, contrato, resolver, repositorio, asistente y CLI. No se ejecutaron pruebas ni workflows desde GitHub.
 
 
 ## Incremento PR #31 — consultas naturales por semana (2026-11-29)
@@ -665,4 +665,14 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
-Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+### Incremento actual — completar tareas en lenguaje natural (2026-11-29)
+
+- Acción nueva: `complete_task`, con título literal copiado del mensaje original.
+- Atlas consulta únicamente tareas abiertas y exige una coincidencia exacta y única. No usa coincidencia parcial ni fuzzy matching.
+- Si no encuentra tarea o hay títulos duplicados, no escribe; deriva a `/tasks` y `/task done <id>`.
+- Con coincidencia única, muestra título e ID y espera confirmación «sí»/«no».
+- Al confirmar, llama al manager; este vuelve a validar tipo y estado antes de marcar completada.
+- Código y pruebas añadidas en PR #31; validación local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
