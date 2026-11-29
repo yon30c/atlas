@@ -12,7 +12,7 @@ def _parse_datetime(value: str) -> datetime:
 
 class OperationalMemoryConsoleCommands:
     def __init__(self, manager: OperationalMemoryManager) -> None:
-        if any(not callable(getattr(manager,n,None)) for n in ("create_task","create_event","list","list_upcoming_events","complete_task","cancel","reschedule_event")):
+        if any(not callable(getattr(manager,n,None)) for n in ("create_task","create_event","list","list_upcoming_events","complete_task","cancel_task","cancel_event","reschedule_event")):
             raise ContractError("manager operativo inválido")
         self._manager=manager
 
@@ -33,7 +33,7 @@ class OperationalMemoryConsoleCommands:
                     if not rest: return "Uso: /task add <título>"
                     item=self._manager.create_task(rest); return f"Tarea creada: {self._format(item)}"
                 if action=="done": return f"Tarea completada: {self._manager.complete_task(rest).title}"
-                if action=="cancel": return f"Tarea cancelada: {self._manager.cancel(rest).title}"
+                if action=="cancel": return f"Tarea cancelada: {self._manager.cancel_task(rest).title}"
                 return "Uso: /task add <título> | /task done <id> | /task cancel <id>"
             if command=="/tasks":
                 items=self._manager.list(kind="task",status=None if argument=="all" else "open")
@@ -50,7 +50,7 @@ class OperationalMemoryConsoleCommands:
                     entry_id,sep,date_text=rest.partition(" ")
                     if not sep or not entry_id or not date_text: return "Uso: /event move <id> <inicio-ISO-8601-con-offset>"
                     return f"Evento reprogramado: {self._format(self._manager.reschedule_event(entry_id,_parse_datetime(date_text)))}"
-                if action=="cancel": return f"Evento cancelado: {self._manager.cancel(rest).title}"
+                if action=="cancel": return f"Evento cancelado: {self._manager.cancel_event(rest).title}"
                 return "Uso: /event add <inicio-ISO-8601> | <título> | [ubicación] | /event move <id> <inicio-ISO-8601> | /event cancel <id>"
             if command=="/events":
                 items=self._manager.list(kind="event",status=None) if argument=="all" else self._manager.list_upcoming_events()
