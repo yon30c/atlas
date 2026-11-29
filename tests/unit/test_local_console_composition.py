@@ -161,6 +161,46 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertTrue(any("Recuerdo guardado" in item for item in output))
         self.assertTrue(any("Mi ciudad es Santiago." in item for item in output))
 
+    def test_main_creates_relative_event_using_explicit_timezone(self):
+        class IntentProvider:
+            def __init__(self):
+                self.requests = []
+
+            def generate(self, request):
+                self.requests.append(request)
+                return LLMResponse(
+                    provider="test",
+                    model="test-model",
+                    content='{"action":"create_event","title":"Dentista","starts_at":"","time_expression":"mañana a las nueve","location":"","clarification":""}',
+                )
+
+        provider = IntentProvider()
+        inputs = iter([
+            "Agenda dentista mañana a las nueve",
+            "sí",
+            "/events",
+            "/exit",
+        ])
+        output = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            with patch.dict(os.environ, {
+                "ATLAS_MODE": "",
+                "ATLAS_TIMEZONE": "America/Santo_Domingo",
+            }):
+                main(
+                    input_fn=lambda _prompt: next(inputs),
+                    output_fn=output.append,
+                    user_id="test-user",
+                    provider=provider,
+                    model="test-model",
+                    conversation_db_path=database_path,
+                )
+        self.assertEqual(len(provider.requests), 1)
+        self.assertTrue(any("America/Santo_Domingo" in item for item in output))
+        self.assertTrue(any("Evento creado" in item for item in output))
+        self.assertTrue(any("Dentista" in item for item in output))
+
     def test_main_creates_task_from_natural_language_only_after_confirmation(self):
         class IntentProvider:
             def __init__(self):
