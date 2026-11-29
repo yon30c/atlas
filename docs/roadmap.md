@@ -15,27 +15,27 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 - Memoria personal explícita y recuperación léxica acotada para Ollama.
 - Tareas/eventos en SQLite V2, con comandos explícitos de creación, consulta, finalización, cancelación y reprogramación según tipo.
 - Interpretación natural acotada para crear tareas/eventos con confirmación y consultar tareas abiertas/próximos eventos.
-- Fechas relativas iniciales para eventos mediante ATLAS_TIMEZONE explícita y RelativeDateTimeResolver. El modelo extrae la frase literal; Atlas resuelve el instante.
+- Fechas relativas para eventos y vencimientos de tareas mediante ATLAS_TIMEZONE explícita y RelativeDateTimeResolver. El modelo extrae la frase literal; Atlas resuelve el instante.
 
 ### Orden inmediato
 1. Implementado: almacenamiento personal separado, migraciones, repositorios y managers.
 2. Implementado: recuperación contextual de recuerdos en generación normal y streaming.
 3. Implementado: comandos explícitos para memoria, tareas y eventos.
 4. Implementado: primera integración natural de creación/listado con confirmación.
-5. Implementado en código, pendiente de validación local: fechas relativas para eventos (hoy, mañana, pasado mañana y días de semana con hora explícita).
-6. Siguiente: validar en Debian; corregir errores antes de ampliar la gramática.
-7. Posterior: vencimientos relativos de tareas y consultas por fecha, después de definir sus reglas y validarlas.
+5. Implementado y validado localmente: fechas relativas para eventos; el propietario reportó 93 pruebas OK.
+6. Implementado en código, pendiente de validación local: vencimientos relativos/absolutos de tareas con confirmación.
+7. Posterior: filtros naturales de consulta por fecha, después de definir sus reglas y validarlas.
 
 ### Límites vigentes
 - ATLAS_TIMEZONE debe ser una zona IANA explícita. Sin ella, las fechas relativas no se resuelven.
 - Horas DST inexistentes/ambiguas se rechazan.
-- No se admiten fechas relativas para tareas ni filtros temporales naturales.
+- Se admiten vencimientos relativos para tareas; los filtros temporales naturales siguen pendientes.
 - No hay notificaciones, scheduler, recurrencias ni calendarios externos.
 - El backup cifrado de conversaciones no incluye el archivo separado de memoria/agenda.
 - Cognee, Memory Engine/Gateway/CAM, audio, Telegram, agentes, Skills y autonomía general siguen aplazados.
 
 ### Validación local comunicada
-El propietario informó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor, intención y composición CLI quedan pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
+El propietario informó 93 pruebas OK para fechas relativas de eventos. Las nuevas pruebas de vencimientos de tareas, contrato y composición CLI quedan pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ## Reglas de seguimiento
 
