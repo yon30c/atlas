@@ -6,21 +6,21 @@
 
 ## Estado operativo vigente — 2026-11-29
 
-> Esta sección prevalece sobre snapshots históricos. La prioridad acordada ahora es entregar un asistente personal básico y utilizable, evitando que subsistemas avanzados bloqueen el primer producto funcional. No se afirma que las capacidades nuevas estén implementadas.
+> Esta sección prevalece sobre snapshots históricos. La prioridad es entregar un asistente personal básico y utilizable. PR #31 contiene ahora el primer incremento de memoria personal por comandos; todavía no está conectado al contexto conversacional.
 
 - **Repositorio:** yon30c/atlas; base observada al crear esta rama: `7614457b4a0c7437249b2d0379aff68812c789dd`.
 - **Rama de trabajo:** `work/personal-assistant-memory-foundation`; PR #31 sigue abierto como Draft. No se modifica `main`.
 - **Prioridad inmediata:** aprovechar el chat local existente con Ollama y el historial SQLite persistente para convertirlo en un asistente personal básico.
-- **Ya implementado en la rama revisada:** consola local, integración Ollama, generación conversacional/streaming, historial SQLite, conversación activa y administración de conversaciones. El historial se proyecta al modelo con límites de contexto.
-- **Pendiente para el MVP:** memoria personal sencilla y explícita; agenda/eventos y tareas en un segundo archivo SQLite local; integración de consultas y operaciones básicas con el Assistant; confirmación clara de resultados.
-- **Memoria personal MVP:** guardar solo cuando el propietario lo solicite o confirme; permitir consultar y eliminar recuerdos. Será una implementación pequeña y separada, no se presentará como Memory Engine completo ni accederá directamente al Gateway protegido.
+- **Ya implementado en la rama revisada:** consola local, integración Ollama, generación conversacional/streaming, historial SQLite, conversación activa y administración de conversaciones. El historial se proyecta al modelo con límites de contexto. PR #31 añade un segundo SQLite y comandos explícitos para guardar, listar/filtrar y eliminar recuerdos.
+- **Pendiente para el MVP:** inyectar recuerdos relevantes al contexto que recibe Ollama; permitir gestionar recuerdos mediante lenguaje natural; agenda/eventos y tareas en el mismo archivo SQLite separado; integración de operaciones con el Assistant y confirmación de resultados.
+- **Memoria personal MVP:** primera implementación en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`; captura explícita, búsqueda textual simple y borrado confirmado. Todavía no hay recuperación automática en conversaciones. No es Memory Engine completo ni accede al Gateway protegido.
 - **Almacenamiento MVP:** conservar intacta la base de conversaciones y su backup; crear un segundo archivo SQLite local para recuerdos y datos operativos, con tablas/repositorios separados. La base de conversaciones tiene validación de esquema/migraciones exactas en su backup actual.
 - **Flujo del modelo:** el LLM interpreta y redacta; la aplicación valida los datos y ejecuta operaciones mediante servicios; el resultado real vuelve al LLM para redactar la confirmación. El modelo no escribe directamente en almacenes ni puede declarar una operación exitosa sin resultado.
 - **Límites básicos:** datos locales; no ejecutar comandos arbitrarios del sistema; pedir confirmación antes de borrar o realizar cambios sensibles; no permitir que el modelo ejecute SQL ni acceda directamente a archivos o bases de datos.
 - **Fuera del MVP:** Cognee, integración completa del Memory Engine/CAM/Gateway, audio, Telegram, voz de salida, calendarios externos, agentes, Skills, autonomía general y expansión de Workstation/Broker.
 - **Memory Engine existente:** conservarlo como trabajo/fundación avanzada para una etapa posterior. No modificar ni debilitar sus contratos para acelerar el MVP.
-- **Validación:** no se ejecutaron pruebas, compilaciones ni workflows durante esta actualización documental. Las pruebas locales siguen correspondiendo al propietario en Debian.
-- **Siguiente paso técnico:** definir el diseño mínimo compatible con el código actual; revisar la composición SQLite y añadir primero memoria personal simple, después tareas/agenda y su conexión al contexto del modelo.
+- **Validación:** se añadieron pruebas unitarias para persistencia, filtrado, borrado, permisos del archivo y comandos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub; la validación corresponde al propietario en Debian. El backup cifrado actual cubre solo conversaciones, no el nuevo archivo de recuerdos.
+- **Siguiente paso técnico:** integrar la recuperación de recuerdos al prompt de Ollama con un límite pequeño y sin captura automática; después implementar agenda/tareas estructuradas y conectar sus operaciones.
 - **Canales:** mantener la consola local como interfaz inicial. Telegram/audio se reconsideran cuando el asistente de texto esté estable.
 - **Autoridad/IPC:** conservar contratos y evidencia histórica; no son prioridad inmediata de producto.
 
