@@ -128,7 +128,7 @@ La rama PR #31 incorpora una primera integración con Ollama sin concederle acce
 - Para crear un evento, la fecha ISO-8601 con offset debe aparecer literalmente en el mensaje original; esto impide que el modelo invente o normalice una fecha no proporcionada.
 - ConsoleOperationalAssistant consulta tareas abiertas y próximos eventos. Para crear tarea/evento presenta una propuesta y espera «sí»; «no» la descarta. No se escribe antes de la confirmación.
 - Mensajes sin indicios de agenda/tareas omiten la clasificación adicional y siguen al chat normal.
-- La primera interfaz natural no admite completar, cancelar, borrar, reprogramar ni consultas filtradas por fecha. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
+- La primera interfaz natural admite consultas read-only por día relativo concreto; no admite completar, cancelar, borrar ni reprogramar. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
 
 La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Los eventos y vencimientos relativos usan una política explícita basada en ATLAS_TIMEZONE; las tareas sin hora vencen a las 23:59 locales.
 
@@ -162,6 +162,6 @@ Política de fecha:
 - La zona horaria no se infiere. Sin configuración, no se presenta propuesta con vencimiento relativo.
 - La propuesta muestra el vencimiento resuelto y espera confirmación explícita; el instante queda fijado mientras la propuesta está pendiente.
 
-El almacenamiento ya disponía de `due_at` en `OperationalEntry` y SQLite, por lo que este incremento no requiere migración. No incorpora scheduler, notificaciones, recurrencias ni filtros naturales por fecha.
+El almacenamiento ya disponía de `due_at` en `OperationalEntry` y SQLite, por lo que este incremento no requiere migración. No incorpora scheduler, notificaciones, recurrencias ni filtros por hora o periodos amplios.
 
 Las pruebas unitarias y de composición añadidas para este incremento quedan pendientes de ejecución local en Debian.
