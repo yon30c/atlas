@@ -919,4 +919,4 @@ Implementación y pruebas añadidas en código; **pendiente de validación local
 
 Se incorpora `cancel_task` al contrato cerrado de intenciones. Atlas extrae y valida un título literal, busca exclusivamente tareas abiertas y requiere coincidencia exacta y única. Con una coincidencia única muestra título e ID y espera confirmación «sí»/«no». El manager revalida tipo y estado abierto al confirmar. Sin coincidencia o con duplicados no se modifica nada.
 
-La cancelación natural no incluye eventos, borrado físico ni reprogramación. Las pruebas de contrato, manager y asistente están añadidas, pero **pendientes de ejecución local en Debian**. No se ejecutaron pruebas ni workflows desde GitHub.
+La cancelación natural no incluye eventos, borrado físico ni reprogramación. **Validación local comunicada por el propietario (2026-11-29):** 59 pruebas de `test_operational_*.py` y 14 de `test_local_console_composition.py`, ambas con `OK` en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
