@@ -76,4 +76,6 @@ class OperationalIntent:
         intent = cls(**payload)
         if intent.action == "create_event" and intent.starts_at not in user_text:
             raise ContractError("la fecha debe aparecer literalmente en el mensaje del usuario")
+        if intent.location and intent.location not in user_text:
+            raise ContractError("la ubicación debe aparecer literalmente en el mensaje del usuario")
         return intent
