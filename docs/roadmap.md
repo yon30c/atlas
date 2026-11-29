@@ -251,3 +251,9 @@ Se corrigen los fallos observados al consultar «¿Qué eventos tengo la próxim
 - Las escrituras conservan intactos el preview, la confirmación explícita y la revalidación del manager.
 
 **Estado:** implementación y pruebas focalizadas añadidas en PR #31; pendiente de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Continuidad conversacional de agenda y tareas — 2026-11-29
+
+Implementado en PR #31: las consultas naturales de eventos y tareas comparten el historial persistido de la conversación. Gemma recibe el historial para continuidad y los hechos actuales recuperados por Atlas como una fuente separada y autoritativa. El modelo puede decidir libremente la redacción, incluido humor contextual, sin respuestas prefabricadas. Las operaciones de escritura conservan preview, confirmación explícita y validación determinista. Pruebas añadidas; validación local pendiente.
+
+Siguiente paso: validar en Debian; después evaluar el flujo completo de mutaciones conversacionales y la integración de otros contextos operativos sin ampliar permisos del modelo.
