@@ -166,3 +166,18 @@ Cada incremento será pequeño, tendrá pruebas locales para que el propietario 
 - Integración del Broker para operaciones Docker desde Assistant.
 - Apertura del Recovery Gate o relajación de las fronteras de autoridad.
 
+## Actualización de validación — 29 de noviembre de 2026
+
+El propietario ejecutó localmente en Debian las pruebas focalizadas de memoria personal y su integración con Ollama:
+
+```text
+Ran 39 tests in 0.036s
+
+OK
+```
+
+La validación cubre almacenamiento, comandos, recuperación contextual, límites de contexto e integración de consola/Ollama en los módulos incluidos en la ejecución. No equivale a una ejecución de la suite completa. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+La memoria personal ya está conectada al contexto de generación normal y streaming. La captura sigue siendo explícita y el modelo no puede modificar ni borrar recuerdos.
+
+**Siguiente incremento:** memoria operativa para tareas, citas y eventos. El diseño está en `docs/design/personal-operational-memory-mvp.md`. Los registros de agenda no se modelarán como `DomainEvent`: los primeros son mutables y representan estado futuro; los segundos son hechos inmutables de Atlas.
