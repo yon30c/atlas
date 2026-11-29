@@ -5,6 +5,7 @@ import sqlite3
 from zoneinfo import ZoneInfo
 
 from atlas.application.operational_memory_manager import OperationalMemoryManager
+from atlas.assistant.models import ConversationMessageRole
 from atlas.core.errors import AtlasError, ContractError
 from atlas.personal_memory.operational_intents import OperationalIntent
 
@@ -113,12 +114,21 @@ class ConsoleOperationalAssistant:
         return None
 
     def _follow_up_week_query(self, content: str) -> OperationalIntent | None:
-        if self._last_query_kind not in {"list_events", "list_tasks"}:
-            return None
         match = self._WEEK_FOLLOW_UP.fullmatch(content)
         if match is None:
             return None
-        return OperationalIntent(self._last_query_kind, date_expression=match.group("period"))
+        query_kind = self._last_query_kind
+        if query_kind not in {"list_events", "list_tasks"}:
+            for message in reversed(self._history_for_current_turn):
+                if message.role is not ConversationMessageRole.USER:
+                    continue
+                previous_intent = self._explicit_week_query(message.content)
+                if previous_intent is not None:
+                    query_kind = previous_intent.action
+                break
+        if query_kind not in {"list_events", "list_tasks"}:
+            return None
+        return OperationalIntent(query_kind, date_expression=match.group("period"))
 
     def _event_when(self, item) -> str:
         value = item.starts_at
