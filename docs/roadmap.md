@@ -8,33 +8,34 @@ Este documento registra el orden acordado para completar Atlas. Se actualiza al 
 
 ## Prioridad vigente — MVP del asistente personal (29-11-2026)
 
-La prioridad inmediata es disponer de un asistente de texto local útil para tareas cotidianas. Se reutilizan la consola, Ollama, el historial SQLite y el archivo separado de memoria/agenda.
+La prioridad inmediata es disponer de un asistente de texto local útil para tareas cotidianas.
 
 ### Alcance implementado en PR #31
 - Chat natural con historial persistente y contexto conversacional.
-- Memoria personal explícita por comandos y recuperación léxica acotada para Ollama.
+- Memoria personal explícita y recuperación léxica acotada para Ollama.
 - Tareas/eventos en SQLite V2, con comandos explícitos de creación, consulta, finalización, cancelación y reprogramación según tipo.
-- Primera integración natural acotada: crear tareas/eventos mediante propuesta y confirmación; consultar tareas abiertas y próximos eventos.
-- El intérprete produce JSON cerrado; Atlas valida y ejecuta casos de uso concretos. El modelo no accede a repositorios ni SQL.
+- Interpretación natural acotada para crear tareas/eventos con confirmación y consultar tareas abiertas/próximos eventos.
+- Fechas relativas iniciales para eventos mediante ATLAS_TIMEZONE explícita y RelativeDateTimeResolver. El modelo extrae la frase literal; Atlas resuelve el instante.
 
 ### Orden inmediato
-1. Implementado: almacenamiento personal separado de conversaciones, migración V1/V2, repositorios y managers.
+1. Implementado: almacenamiento personal separado, migraciones, repositorios y managers.
 2. Implementado: recuperación contextual de recuerdos en generación normal y streaming.
-3. Implementado: comandos explícitos para memoria personal, tareas y eventos.
-4. Implementado, pendiente de validación local: propuestas naturales de creación de tarea/evento y consultas de tareas/eventos, con confirmación humana antes de escritura.
-5. Siguiente: validar esta capa natural en Debian y corregir cualquier fallo.
-6. Posterior: mejorar fechas relativas con zona horaria explícita, consultas temporales y resultado conversacional del manager; ampliar operaciones solo después de validar el catálogo actual.
+3. Implementado: comandos explícitos para memoria, tareas y eventos.
+4. Implementado: primera integración natural de creación/listado con confirmación.
+5. Implementado en código, pendiente de validación local: fechas relativas para eventos (hoy, mañana, pasado mañana y días de semana con hora explícita).
+6. Siguiente: validar en Debian; corregir errores antes de ampliar la gramática.
+7. Posterior: vencimientos relativos de tareas y consultas por fecha, después de definir sus reglas y validarlas.
 
 ### Límites vigentes
-- La capa natural no completa, cancela, borra ni reprograma; esas operaciones siguen en comandos explícitos.
-- No interpreta fechas relativas ni vencimientos naturales de tareas. El evento requiere ISO-8601 con offset literal en el mensaje.
+- ATLAS_TIMEZONE debe ser una zona IANA explícita. Sin ella, las fechas relativas no se resuelven.
+- Horas DST inexistentes/ambiguas se rechazan.
+- No se admiten fechas relativas para tareas ni filtros temporales naturales.
 - No hay notificaciones, scheduler, recurrencias ni calendarios externos.
-- El clasificador se omite para mensajes que no parecen relacionados con tareas/agenda.
-- El backup cifrado actual de conversaciones no incluye el archivo separado de memoria/agenda.
+- El backup cifrado de conversaciones no incluye el archivo separado de memoria/agenda.
 - Cognee, Memory Engine/Gateway/CAM, audio, Telegram, agentes, Skills y autonomía general siguen aplazados.
 
 ### Validación local comunicada
-El propietario informó Ran 50 tests in 0.070s — OK para el incremento anterior de memoria operativa. Las pruebas de la nueva capa natural todavía están pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
+El propietario informó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor, intención y composición CLI quedan pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ## Reglas de seguimiento
 
