@@ -26,7 +26,7 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 6. Implementado en código, pendiente de validación local: vencimientos relativos/absolutos de tareas con confirmación.
 7. Implementado y validado localmente: consultas naturales de tareas/eventos por día relativo concreto.
 8. Implementado y validado localmente: consultas naturales de tareas/eventos por semana ISO; el propietario reportó 127 pruebas OK.
-9. Implementado en código, pendiente de validación local: completar una tarea por lenguaje natural con coincidencia exacta y confirmación.
+9. Implementado y validado localmente: completar una tarea por lenguaje natural con coincidencia exacta y confirmación; el propietario reportó 133 pruebas OK.
 
 ### Límites vigentes
 - ATLAS_TIMEZONE debe ser una zona IANA explícita. Sin ella, las fechas relativas no se resuelven.
@@ -220,4 +220,4 @@ Se amplía el catálogo natural con `complete_task`, manteniendo un único caso 
 - Atlas presenta título e ID y espera confirmación explícita.
 - Al confirmar, el manager vuelve a validar que la tarea continúe abierta antes de completarla.
 
-**Estado:** código y pruebas añadidas; validación local pendiente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+**Estado:** el propietario reportó 133 pruebas — OK en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
