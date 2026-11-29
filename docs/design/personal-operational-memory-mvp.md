@@ -117,3 +117,19 @@ La primera versión del diseño está implementada en PR #31 mediante `Operation
 Comandos disponibles: `/task add`, `/tasks [all]`, `/task done`, `/task cancel`, `/event add`, `/events [all]`, `/event move`, `/event cancel`.
 
 La interfaz de consola valida fechas con offset explícito y el listado normal de eventos solo muestra eventos abiertos desde el instante actual. Los comandos son explícitos; no existe todavía interpretación natural, notificaciones ni recurrencias. La prueba nueva está pendiente de ejecución local.
+
+
+## Integración natural limitada — 2026-11-29
+
+La rama PR #31 incorpora una primera integración con Ollama sin concederle acceso al almacenamiento:
+
+- OllamaOperationalIntentInterpreter solicita un JSON con esquema cerrado y catálogo fijo: none, clarification, create_task, create_event, list_tasks, list_events.
+- OperationalIntent rechaza acciones desconocidas, claves adicionales/duplicadas, campos no aplicables y eventos sin zona/offset.
+- Para crear un evento, la fecha ISO-8601 con offset debe aparecer literalmente en el mensaje original; esto impide que el modelo invente o normalice una fecha no proporcionada.
+- ConsoleOperationalAssistant consulta tareas abiertas y próximos eventos. Para crear tarea/evento presenta una propuesta y espera «sí»; «no» la descarta. No se escribe antes de la confirmación.
+- Mensajes sin indicios de agenda/tareas omiten la clasificación adicional y siguen al chat normal.
+- La primera interfaz natural no admite completar, cancelar, borrar, reprogramar, vencimientos de tareas ni consultas filtradas por fecha. Los comandos explícitos existentes siguen disponibles.
+
+La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Las fechas relativas quedan pendientes hasta definir una política explícita de zona horaria.
+
+**Validación:** el propietario informó 50 pruebas OK para el incremento previo de memoria operativa. Las pruebas nuevas de esta integración quedan pendientes de ejecución local en Debian.
