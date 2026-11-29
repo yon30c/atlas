@@ -6,23 +6,24 @@
 
 ## Estado operativo vigente — 2026-11-29
 
-> Esta sección prevalece sobre snapshots históricos. La prioridad es entregar un asistente personal local y utilizable. PR #31 contiene memoria personal contextual, agenda SQLite y una primera integración natural limitada.
+> Esta sección prevalece sobre snapshots históricos. La prioridad es un asistente personal local utilizable. PR #31 contiene memoria personal contextual, agenda SQLite e interpretación natural limitada.
 
 - **Repositorio:** yon30c/atlas.
-- **Rama:** work/personal-assistant-memory-foundation; PR #31 sigue abierto como Draft. No se modifica main.
-- **Último commit de código conocido de este incremento:** 44b1611ad256fef5792c803f4daeef8ba1812f99. Consultar GitHub antes de continuar para confirmar HEAD.
+- **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
+- **Último HEAD observado:** pendiente de refrescar al terminar este incremento; consultar GitHub antes de continuar.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
-- **Memoria personal:** segundo archivo SQLite, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming de Ollama.
-- **Memoria operativa:** migración V2 y tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas y eventos.
-- **Lenguaje natural implementado en esta rama:** OllamaOperationalIntentInterpreter produce JSON con acciones permitidas none, clarification, create_task, create_event, list_tasks y list_events. ConsoleOperationalAssistant valida y ejecuta los casos de uso concretos.
-- **Confirmación:** crear tareas/eventos naturales genera una propuesta; solo un «sí» explícito escribe en SQLite. «No» descarta. Consultas de tareas abiertas y próximos eventos son de solo lectura.
-- **Fechas:** un evento natural requiere fecha ISO-8601 con offset literal en el mensaje original. No se infieren fechas relativas ni vencimientos naturales de tareas.
-- **Límites de operaciones naturales:** completar, cancelar, borrar y reprogramar no se aceptan en lenguaje natural; siguen disponibles mediante comandos explícitos. No hay consultas por fecha, notificaciones, recurrencias ni scheduler.
-- **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas. El intérprete devuelve datos; Atlas valida y ejecuta.
-- **Rendimiento:** la clasificación se omite si el texto no contiene indicios de agenda/tareas; los mensajes generales pasan directamente al chat.
+- **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
+- **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
+- **Lenguaje natural:** catálogo cerrado para crear tarea, crear evento, listar tareas abiertas y listar próximos eventos. Las escrituras requieren confirmación explícita; las consultas son de solo lectura.
+- **Fechas absolutas:** ISO-8601 con offset literal del usuario.
+- **Fechas relativas de eventos:** RelativeDateTimeResolver resuelve hoy/mañana/pasado mañana/días de semana y hora explícita usando el reloj y ATLAS_TIMEZONE (zona IANA obligatoria). El LLM solo extrae la frase temporal literal; Atlas calcula la fecha, presenta el resultado y espera confirmación.
+- **DST:** horas locales inexistentes o ambiguas se rechazan; alternativa: fecha ISO con offset.
+- **Sin zona configurada:** la creación natural relativa no propone escritura y solicita configurar ATLAS_TIMEZONE.
+- **Límites:** no hay vencimientos relativos de tareas, consultas filtradas por fecha, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
+- **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
-- **Validación:** el propietario informó Ran 50 tests in 0.070s — OK para el incremento anterior de memoria operativa. Las pruebas nuevas de intención natural, confirmación y composición CLI están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
-- **Fuera del MVP:** Cognee, integración completa Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills, autonomía general y expansión de Workstation/Broker.
+- **Validación previa:** el propietario reportó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor relativo, la intención ampliada y la composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
+- **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Metodología de trabajo
 1. Trabajar directamente en GitHub; no usar ChatGPT Work.
@@ -33,7 +34,7 @@
 6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
 7. Distinguir código implementado, validación local reportada y capacidades pendientes.
 
-**Siguiente paso:** ejecutar localmente las nuevas pruebas de intención natural y composición; corregir fallos antes de ampliar el catálogo o añadir fechas relativas.
+**Siguiente paso:** validar localmente el resolvedor de fechas relativas en Debian antes de ampliar su gramática.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
