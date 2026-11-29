@@ -20,11 +20,11 @@
 - Consola local `python -m atlas`, Ollama y streaming.
 - Conversaciones y mensajes persistidos en SQLite; recuperación de conversación activa y administración.
 - Contexto conversacional acotado que ya se envía al modelo.
-- PR #31 añade un archivo SQLite separado y comandos explícitos de memoria personal; los recuerdos todavía no se inyectan al prompt ni se gestionan mediante lenguaje natural.
+- PR #31 añade un archivo SQLite separado, comandos explícitos y recuperación contextual por palabras clave conectada al prompt de Ollama; la gestión por lenguaje natural sigue pendiente.
 
 ### MVP acordado
 1. Mantener la consola y el adaptador Ollama actuales.
-2. Memoria personal básica: primer incremento en PR #31 con `/remember`, `/memories` y `/forget <id> CONFIRM`; almacenamiento separado, captura explícita y borrado confirmado. Recuperación contextual pendiente.
+2. Memoria personal básica: PR #31 incorpora `/remember`, `/memories`, `/forget <id> CONFIRM` y recuperación contextual léxica acotada para Ollama; captura explícita y borrado confirmado.
 3. Añadir tareas, citas y eventos en un segundo archivo SQLite local; mantener intactos el archivo y el backup actuales de conversaciones.
 4. Recuperar solo el contexto relevante para cada mensaje y entregarlo al LLM.
 5. Para operaciones: el modelo propone; la aplicación valida y ejecuta; el resultado verificado vuelve al modelo para redactar la respuesta.
@@ -45,7 +45,7 @@
 ### Aplazado
 Cognee; integración completa del Memory Engine, Memory Gateway y CAM para este flujo; audio/Telegram/voz; calendarios externos; agentes, Skills, autonomía general y expansión de herramientas. El trabajo avanzado existente se conserva, pero no bloquea el MVP.
 
-**Estado real en PR #31:** chat e historial existentes; primer incremento de memoria personal implementado por comandos y almacenamiento SQLite separado. La recuperación contextual, agenda/tareas y operaciones en lenguaje natural siguen pendientes. Se añadieron pruebas unitarias pero no se ejecutaron desde GitHub; validación local pendiente del propietario.
+**Estado real en PR #31:** chat e historial existentes; memoria personal SQLite administrable por comandos y recuperación contextual por palabras clave conectada a Ollama. Agenda/tareas y operaciones en lenguaje natural siguen pendientes. El propietario validó localmente 15 pruebas del almacenamiento; las nuevas pruebas de recuperación están pendientes de ejecución local. No se ejecutaron pruebas desde GitHub.
 
 **Siguiente paso:** integrar recuerdos relevantes en el contexto de Ollama sin guardado automático; después avanzar a agenda y tareas.
 
