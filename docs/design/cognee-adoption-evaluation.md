@@ -1,7 +1,7 @@
 # Evaluación y adaptación de Cognee para Atlas Memory Engine
 
 > Estado: adopción mediante adaptador Atlas aprobada como dirección arquitectónica el 29-11-2026. La versión concreta y la integración requieren inspección estática y PoC aislada; no autoriza instalación en el host ni cambios en el servidor.
-> Rama documental: `feature/terminal-commands`.
+> Rama documental actualizada: `work/personal-assistant-memory-foundation`.
 > Repositorio de Atlas: `yon30c/atlas`.
 > Fecha de registro: 17 de noviembre de 2026.
 
@@ -266,7 +266,7 @@ La evaluación no se considerará terminada hasta poder responder con evidencia:
 
 Esta evaluación es una dependencia prioritaria del asistente personal, coordinada con la memoria personal del Memory Engine y con el dominio estructurado de memoria operativa. La integración se realizará por etapas y respetará las fronteras de identidad, autorización, persistencia y recuperación de Atlas.
 
-Puede avanzar en paralelo como análisis documental no privilegiado. La integración real con Assistant queda subordinada a los criterios de salida de Memory Engine y a las fronteras de identidad, autorización, persistencia y recuperación de Atlas.
+El análisis estático y la PoC aislada son el siguiente trabajo técnico de esta línea prioritaria. La integración con Assistant comenzará cuando el flujo canónico de memoria personal cumpla los criterios de persistencia, autorización, aislamiento y auditoría de Atlas.
 
 ---
 
