@@ -1,0 +1,111 @@
+# Diseño MVP — memoria operativa personal
+
+> **Estado:** diseño de implementación para el MVP local.
+> **Fecha:** 29 de noviembre de 2026.
+> **Alcance:** tareas, citas y eventos personales gestionados por Atlas en SQLite local.
+> **Fuera de alcance:** Scheduler, notificaciones automáticas, calendarios externos, recurrencias, asistentes/agentes y ejecución arbitraria.
+
+## 1. Distinción de dominio
+
+Los registros de este documento no son `DomainEvent` de `docs/contracts/events.md`.
+
+- Un **registro operativo** representa algo que el propietario quiere hacer o que está programado para ocurrir. Puede cambiar, completarse o cancelarse.
+- Un **DomainEvent** representa un hecho ocurrido dentro de Atlas o una fuente observada. Es inmutable y append-only.
+
+Una cita futura no se registra como evento de auditoría. Su creación, cambio de horario y cancelación podrán producir eventos de dominio en el futuro, pero el registro operativo conserva el estado vigente.
+
+## 2. Alcance de la primera versión
+
+Se utilizarán dos tipos de registro:
+
+- `task`: pendiente que puede completarse o cancelarse y puede tener vencimiento opcional.
+- `event`: cita o evento con inicio obligatorio, fin opcional y ubicación opcional.
+
+No se implementará todavía una entidad de recordatorio ni un proceso en segundo plano. Atlas podrá consultar y mostrar próximos eventos, pero no prometerá notificaciones.
+
+## 3. Modelo persistido
+
+Una tabla SQLite `operational_entries` con estos campos:
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `entry_id` | TEXT | UUID canónico, clave primaria. |
+| `kind` | TEXT | `task` o `event`. |
+| `title` | TEXT | Obligatorio, 1–200 caracteres. |
+| `description` | TEXT | Opcional, máximo 2.000 caracteres. |
+| `status` | TEXT | `open`, `completed` o `cancelled`. |
+| `starts_at` | TEXT | ISO-8601 con offset; obligatorio para `event`, nulo para `task`. |
+| `ends_at` | TEXT | ISO-8601 con offset; opcional para `event`, nunca anterior a `starts_at`. |
+| `due_at` | TEXT | ISO-8601 con offset; opcional para `task`, nulo para `event`. |
+| `location` | TEXT | Opcional, máximo 300 caracteres; aplicable a `event`. |
+| `created_at` | TEXT | Instante UTC generado por Atlas. |
+| `updated_at` | TEXT | Instante UTC generado por Atlas. |
+
+Las fechas de entrada deben incluir zona u offset explícito. Atlas no asumirá una zona horaria cuando el usuario proporcione una hora ambigua. El valor se conserva como instante y se normaliza a UTC para ordenar/consultar; la presentación podrá mostrar la zona local en una fase posterior.
+
+Las reglas de tipo se validan tanto en el modelo de dominio como en la frontera de persistencia. No se aceptan combinaciones incompatibles (por ejemplo, un evento sin inicio o una tarea con `starts_at`).
+
+## 4. Operaciones del MVP
+
+- Crear tarea.
+- Listar tareas abiertas o todas.
+- Completar tarea.
+- Cancelar tarea.
+- Crear cita/evento con inicio, fin opcional y ubicación opcional.
+- Listar próximos eventos y todos los eventos.
+- Reprogramar un evento.
+- Cancelar un evento.
+
+La eliminación física no será una operación normal: se conserva el registro con estado `cancelled`. Los cambios actualizan `updated_at`; el historial completo de cambios queda fuera de esta primera versión.
+
+## 5. Interfaz inicial
+
+La primera entrega tendrá comandos explícitos para poder validar el almacenamiento antes de delegar interpretación al LLM:
+
+- `/task add <título>`
+- `/tasks [all]`
+- `/task done <id>`
+- `/task cancel <id>`
+- `/event add <inicio-ISO-8601> | <título> | [ubicación]`
+- `/events [all]`
+- `/event cancel <id>`
+
+Las operaciones de reprogramación se añadirán cuando la validación de fechas y el formato de entrada estén probados. Los comandos no aceptarán SQL ni nombres de operación arbitrarios.
+
+## 6. Composición y almacenamiento
+
+- Reutilizar la instancia local de `SQLiteDatabase` ya creada para el archivo `personal-memory.sqlite3`, con una migración propia y tabla separada.
+- Mantener la base de conversaciones y su esquema/backup sin cambios.
+- Mantener repositorio y manager operativos separados de `PersonalMemoryManager`.
+- El modelo LLM no recibe acceso directo al repositorio ni a SQL.
+- La consulta estructurada es la fuente de verdad para estado y horarios; la recuperación léxica de recuerdos personales no determina el estado de una tarea o cita.
+
+El backup cifrado actual no incluye este archivo. Hasta implementar backup de memoria personal/operativa, no debe ser la única copia de información crítica.
+
+## 7. Integración futura con Ollama
+
+Después de validar las operaciones explícitas:
+
+1. El LLM podrá proponer una intención estructurada y campos.
+2. Atlas validará tipo, campos, fechas y ambigüedades.
+3. Atlas pedirá aclaración cuando falte información esencial.
+4. La aplicación ejecutará únicamente un caso de uso concreto.
+5. El resultado devuelto por el manager se incorporará al contexto del LLM.
+6. El LLM redactará la confirmación; no podrá afirmar éxito si el servicio no lo confirmó.
+
+No se habilita function calling genérico, SQL generado por el modelo ni ejecución de comandos.
+
+## 8. Criterios de aceptación
+
+- Persistencia tras reiniciar/reabrir el repositorio.
+- Separación de tareas y eventos.
+- Validación de títulos, estados, fechas y combinaciones de campos.
+- Rechazo de fechas sin zona u offset.
+- Orden temporal correcto en consultas.
+- Completar/cancelar solo modifica el registro solicitado.
+- Una cita cancelada no aparece en la lista de próximos eventos.
+- Ninguna operación se reporta como exitosa si SQLite falla.
+- Pruebas locales ejecutadas por el propietario en Debian.
+- Documentación distingue implementación, validación pendiente y capacidades aún no conectadas al LLM.
+
+**Fin del diseño MVP.**
