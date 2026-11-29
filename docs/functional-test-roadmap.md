@@ -854,3 +854,25 @@ El propietario informó 50 pruebas OK para el incremento operativo anterior. Las
 
 ### Estado
 El propietario informó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor, contrato ampliado y composición CLI aún no se han ejecutado localmente. No se ejecutan pruebas ni workflows desde GitHub.
+
+## Incremento PR #31 — vencimientos naturales de tareas (2026-11-29)
+
+### Cobertura automatizada añadida (pendiente de ejecutar en Debian)
+- Contrato de intención: `due_at` ISO-8601 con offset y `time_expression` relativa deben aparecer literalmente en el mensaje original.
+- Rechazo de vencimiento sin offset, fecha inventada y combinación simultánea de ambos campos.
+- Resolver: fecha sin hora se convierte a 23:59 local; hora explícita se conserva; expresiones no reconocidas se rechazan.
+- Asistente: preview con vencimiento y zona, confirmación «sí», declinación «no» y fallo cerrado sin `ATLAS_TIMEZONE`.
+- Composición CLI: persistencia de una tarea con vencimiento relativo y consulta posterior con `/tasks`.
+
+### Validación manual sugerida
+1. Configurar `ATLAS_TIMEZONE=America/Santo_Domingo`.
+2. Escribir «Recuérdame pagar la factura mañana». Verificar preview con vencimiento mañana a las 23:59 y zona configurada.
+3. Responder «no» y comprobar con `/tasks` que no se guardó.
+4. Repetir y responder «sí»; comprobar que `/tasks` muestra el vencimiento.
+5. Probar «Tengo que entregar el informe el viernes».
+6. Probar «Recuérdame llamar al banco mañana a las diez» y verificar que se conserva la hora explícita.
+7. Probar una fecha ISO-8601 con offset literal.
+8. Quitar `ATLAS_TIMEZONE` y verificar que una fecha relativa no produce propuesta ni escritura.
+9. Confirmar que las tareas sin vencimiento siguen creándose normalmente.
+
+No ejecutar pruebas ni workflows desde GitHub. El propietario realiza la validación en Debian y comunica los resultados.
