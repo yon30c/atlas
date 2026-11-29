@@ -41,9 +41,9 @@
 - El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
 
 ### Validación local comunicada
-El propietario reportó 105 tests — OK para fechas relativas de eventos y vencimientos naturales de tareas. Las pruebas del nuevo incremento de consultas naturales por día están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+El propietario reportó 121 pruebas — OK en Debian para el incremento de consultas naturales por día, además de las validaciones previas de fechas relativas de eventos y vencimientos de tareas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** ejecutar en Debian las pruebas focalizadas de consultas naturales por día, contrato de intención, resolver, repositorio y composición CLI. Corregir cualquier fallo antes de ampliar la gramática.
+**Siguiente paso:** estudiar y definir el contrato para consultas naturales por periodos (por ejemplo, «esta semana»), antes de implementar. Mantener separados los filtros de vencimientos de tareas y fechas de eventos, y preservar la zona horaria explícita.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
@@ -315,6 +315,8 @@ Se añadieron pruebas para literalidad del vencimiento, fechas ISO, resolución 
 
 
 ## Incremento PR #31 — consultas naturales por día (2026-11-29)
+
+**Validación local comunicada por el propietario:** 121 pruebas ejecutadas en Debian; resultado `OK`. Esta validación cubre el incremento de consultas naturales por día. No se ejecutaron pruebas ni workflows desde GitHub.
 
 Se amplía el clasificador cerrado con `date_expression` opcional para `list_tasks` y `list_events`. El modelo solo copia literalmente la expresión del mensaje; no calcula fechas ni consulta la base de datos. `RelativeDateTimeResolver.resolve_date_range` transforma hoy, mañana, pasado mañana o el siguiente día de semana en un intervalo local semiabierto [00:00, 00:00 del día siguiente), usando `ATLAS_TIMEZONE`.
 
