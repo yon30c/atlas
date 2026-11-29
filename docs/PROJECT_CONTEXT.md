@@ -22,7 +22,7 @@
 - **Límites:** no hay consultas filtradas por fecha, completar/cancelar/reprogramar en lenguaje natural, notificaciones, recurrencias ni scheduler.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
-- **Validación previa:** el propietario reportó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor relativo, la intención ampliada y la composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
+- **Validación previa:** el propietario reportó 93 pruebas OK para la integración de fechas relativas de eventos. Las nuevas pruebas de vencimientos naturales de tareas, la intención ampliada y la composición CLI están pendientes de ejecutar localmente. No se ejecutaron pruebas ni workflows desde GitHub.
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Metodología de trabajo
