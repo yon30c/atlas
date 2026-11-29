@@ -57,7 +57,7 @@ class PersonalMemoryTests(unittest.TestCase):
             {"El servidor se llama greed.", "Uso Debian en el servidor."},
         )
         self.assertEqual(len(results), 2)
-        self.assertNotIn(first.memory_id, {item.memory_id for item in results} if first.content != "El servidor se llama greed." else set())
+        self.assertIn(first.memory_id, {item.memory_id for item in results})
 
     def test_forget_removes_only_the_requested_entry(self):
         removed = self.manager.remember("Recuerdo que debe eliminarse.")
