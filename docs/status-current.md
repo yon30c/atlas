@@ -312,3 +312,12 @@ PR #31 amplía la integración natural para que las tareas puedan incluir un ven
 - No se añaden notificaciones, scheduler, recurrencias ni filtros naturales por fecha.
 
 Se añadieron pruebas para literalidad del vencimiento, fechas ISO, resolución al final del día, preservación de hora explícita, confirmación/declinación y composición CLI. **Estas nuevas pruebas están pendientes de ejecución local en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Incremento PR #31 — consultas naturales por día (2026-11-29)
+
+Se amplía el clasificador cerrado con `date_expression` opcional para `list_tasks` y `list_events`. El modelo solo copia literalmente la expresión del mensaje; no calcula fechas ni consulta la base de datos. `RelativeDateTimeResolver.resolve_date_range` transforma hoy, mañana, pasado mañana o el siguiente día de semana en un intervalo local semiabierto [00:00, 00:00 del día siguiente), usando `ATLAS_TIMEZONE`.
+
+El manager y el repositorio SQLite aceptan `until_at` exclusivo además de `from_at`, de modo que se excluyen registros del día siguiente. Las tareas se filtran por `due_at`; los eventos, por `starts_at`. Las consultas son de solo lectura y devuelven únicamente registros abiertos. Sin `ATLAS_TIMEZONE`, las consultas relativas fallan de forma cerrada.
+
+No se admiten todavía periodos como «esta semana», filtros por hora ni consultas combinadas de tareas y eventos. Se añadieron pruebas de contrato, límites de SQLite, resolución de intervalos, flujo de asistente y composición CLI. **Pendientes de ejecución local en Debian.** No se ejecutaron pruebas ni workflows desde GitHub.
