@@ -238,3 +238,16 @@ Atlas consulta únicamente eventos abiertos, exige una coincidencia exacta y ún
 No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/ubicación/duración, ni reprogramación ambigua o por coincidencia parcial. No se añade migración ni dependencia.
 
 **Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Incremento PR #31 — continuidad semanal y respuestas naturales de eventos (2026-11-29)
+
+Se corrigen los fallos observados al consultar «¿Qué eventos tengo la próxima semana?» y continuar con «¿Y para la próxima semana?»:
+
+- El reconocimiento de consultas semanales explícitas de eventos/citas y tareas/pendientes se realiza localmente con la gramática semanal ya soportada. La expresión temporal se conserva literalmente; la consulta sigue siendo read-only.
+- El asistente conserva en memoria de la instancia el tipo de la última consulta de agenda para resolver seguimientos breves. Se limpia ante mensajes no relacionados o intenciones distintas; no es memoria persistente ni concede autoridad.
+- Las respuestas de eventos pasan por un formateador Ollama que recibe solo los hechos recuperados por Atlas (título, fecha/hora local y ubicación). No tiene acceso a almacenamiento ni herramientas. La respuesta se redacta en español natural y no expone IDs ni timestamps UTC.
+- Si el formateador falla, se usa un fallback determinista natural. Las horas se convierten usando `ATLAS_TIMEZONE`; sin configuración se identifican explícitamente como UTC.
+- Las escrituras conservan intactos el preview, la confirmación explícita y la revalidación del manager.
+
+**Estado:** implementación y pruebas focalizadas añadidas en PR #31; pendiente de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
