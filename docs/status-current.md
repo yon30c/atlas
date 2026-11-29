@@ -345,7 +345,7 @@ Se añade `cancel_task` al contrato cerrado. Ollama extrae un título literal, s
 
 Al confirmar se invoca `OperationalMemoryManager.cancel_open_task(entry_id)`, que revalida tipo y estado abierto antes de marcar la tarea como `cancelled`. Una tarea completada o cancelada mientras esperaba confirmación no se modifica. No se habilita cancelación natural de eventos, borrado físico ni reprogramación.
 
-**Estado:** implementación y pruebas añadidas en PR #31; pendiente de validación local en Debian. La evidencia de 133 pruebas OK corresponde al incremento anterior de finalización natural. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+**Validación local comunicada por el propietario (2026-11-29):** `test_operational_*.py` ejecutó 59 pruebas — OK; `test_local_console_composition.py` ejecutó 14 pruebas — OK. Ambos grupos pasaron en Debian y cubren la cancelación natural de tareas y su composición local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. Las 133 pruebas OK anteriores corresponden al incremento de finalización natural.
 
 ## Incremento PR #31 — completar tareas en lenguaje natural (2026-11-29)
 
