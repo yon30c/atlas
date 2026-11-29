@@ -48,9 +48,14 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 
 La consola local y las conversaciones persistentes siguen siendo funcionales. El desarrollo de autoridad incluye autenticación nativa, identidad verificada USER/AGENT, delegaciones del propietario, renovación delegada bajo CAM, lifecycle de asociaciones Project–Environment y el protocolo IPC administrativo local `atlas-admin/1`. En el IPC, el contrato normativo ya define siete operaciones y el prototipo implementa únicamente `authority.ping`; las otras seis siguen sin implementar y denegadas. El contrato IPC revisión 1.1 cierra documentalmente `operator_evidence`, la normalización de `reason`, las gramáticas, la serialización canónica de `plan_digest` y del digest de intención (§§9.11.1–9.11.6), los resultados exactos de las siete operaciones (§9.12) y el mapeo de códigos/estados (§10.4). Esto no habilita las seis operaciones aún no implementadas. La suite completa más reciente comunicada fue de 1,590 pruebas OK con una omitida, ejecutada por el propietario en Debian sobre el HEAD de código `aae8beda568dee6996ce603fe936085e61fd1165`. No se habilitan login de producción, endpoints protegidos, runtime AGENT, herramientas de consola ni ejecución privilegiada. Consulta el [estado vigente](docs/status-current.md), el [contrato IPC normativo](docs/contracts/local-authority-admin-ipc-atlas-admin-1.md), el [contexto de proyecto](docs/PROJECT_CONTEXT.md), el [plan funcional](docs/functional-test-roadmap.md), el [mapa de arquitectura](docs/functional-architecture-map.md) y la [hoja de ruta general](docs/roadmap.md).
 
+## Prioridad de producto — asistente personal
+
+La prioridad vigente es conectar el Assistant con memoria personal y operativa. El modelo LLM genera las respuestas naturales finales con contexto autorizado y resultados verificados; Cognee se utiliza mediante adaptador para recuperación semántica y la agenda/tareas conservan almacenamiento estructurado propio. La dirección, los límites y la secuencia están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
+
 ## Documentación del proyecto
 
 - [Estado vigente de Atlas](docs/status-current.md)
+- [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md)
 - [Plan de Atlas funcional de prueba](docs/functional-test-roadmap.md)
 - [Mapa de composición funcional F0](docs/functional-architecture-map.md)
 - [Atlas Workstation — entorno operativo aislado](docs/design/atlas-workstation.md)
