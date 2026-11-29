@@ -287,7 +287,6 @@ class ConsoleOperationalAssistant:
                     items = self._manager.list(kind="task", status="open")
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar las tareas: {exc}"
-            heading = "Tareas con vencimiento en el periodo consultado:\n" if intent.date_expression else "Tareas pendientes:\n"
             self._last_query_kind = "list_tasks"
             heading = "Tareas con vencimiento en el periodo consultado:\n" if intent.date_expression else "Tareas pendientes:\n"
             empty = "No tienes tareas con vencimiento en el periodo consultado." if intent.date_expression else "No tienes tareas pendientes."
