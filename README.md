@@ -15,7 +15,7 @@ La visión de Atlas se apoya en estos principios:
 
 La autonomía de Atlas no equivale a autoridad. Comprender una solicitud, generar una respuesta o proponer un plan no autoriza ni ejecuta una operación.
 
-> **Corte documental:** 21 de noviembre de 2026. PR #28 fue integrado en `main` mediante el merge commit `74fcc6461c3ad8b802ef765b9d1e8aa478dcc552`. El propietario validó esa base con **1,590 pruebas — OK (1 skipped)** en 34.895 s. Posteriormente, PR #29 fue validado localmente en Debian 13 sobre el HEAD exacto `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`: probe systemd user-manager `PASS` y suite completa **1,590 pruebas — OK (1 skipped)** en 34.753 s. La evidencia del PR no demuestra system-manager, separación de privilegios ni despliegue. El listener persistente continúa sin implementar; la activación systemd sobre filesystem permanece suspendida por la colisión de ruta observada. PR #29 fue integrado en `main` mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`. Este README distingue implementación, validación local comunicada y capacidades no habilitadas. Un contrato, puerto, modelo o reducer no demuestra por sí solo que una capacidad esté habilitada en un runtime completo.
+> **Corte documental:** 29 de noviembre de 2026. PR #28 fue integrado en `main` mediante el merge commit `74fcc6461c3ad8b802ef765b9d1e8aa478dcc552`. El propietario validó esa base con **1,590 pruebas — OK (1 skipped)** en 34.895 s. Posteriormente, PR #29 fue validado localmente en Debian 13 sobre el HEAD exacto `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`: probe systemd user-manager `PASS` y suite completa **1,590 pruebas — OK (1 skipped)** en 34.753 s. La evidencia del PR no demuestra system-manager, separación de privilegios ni despliegue. El listener persistente continúa sin implementar; la activación systemd sobre filesystem permanece suspendida por la colisión de ruta observada. PR #29 fue integrado en `main` mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`. Este README distingue implementación, validación local comunicada y capacidades no habilitadas. Un contrato, puerto, modelo o reducer no demuestra por sí solo que una capacidad esté habilitada en un runtime completo.
 
 ## Estado general del desarrollo
 
@@ -43,6 +43,12 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
 | Memory Engine como producto/paquete independiente | **Diseño parcialmente desacoplado; independencia ejecutable no demostrada** |
+
+## Prioridad inmediata: asistente personal básico
+
+La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El MVP añadirá memoria personal explícita (guardar a petición/confirmación, consultar y eliminar) y funciones básicas de agenda/tareas con almacenamiento SQLite estructurado. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
+
+Cognee, la integración completa de Memory Engine/Gateway/CAM, audio, Telegram, calendarios externos, agentes, Skills y autonomía general quedan aplazados. El MVP no ejecutará comandos arbitrarios ni SQL generado por el modelo; los borrados y cambios sensibles requerirán confirmación. El estado real y la secuencia están en [docs/status-current.md](docs/status-current.md) y [el diseño de integración](docs/design/personal-assistant-memory-integration.md).
 
 ## Desarrollo actual: autoridad, identidad y delegación
 
