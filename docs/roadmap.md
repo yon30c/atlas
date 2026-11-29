@@ -25,18 +25,19 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 5. Implementado y validado localmente: fechas relativas para eventos; el propietario reportó 93 pruebas OK.
 6. Implementado en código, pendiente de validación local: vencimientos relativos/absolutos de tareas con confirmación.
 7. Implementado y validado localmente: consultas naturales de tareas/eventos por día relativo concreto.
-8. Posterior: ampliar filtros a periodos semanales o rangos explícitos solo después de validar el alcance actual.
+8. Implementado y validado localmente: consultas naturales de tareas/eventos por semana ISO; el propietario reportó 127 pruebas OK.
+9. Implementado en código, pendiente de validación local: completar una tarea por lenguaje natural con coincidencia exacta y confirmación.
 
 ### Límites vigentes
 - ATLAS_TIMEZONE debe ser una zona IANA explícita. Sin ella, las fechas relativas no se resuelven.
 - Horas DST inexistentes/ambiguas se rechazan.
-- Se admiten vencimientos relativos de tareas y consultas por día relativo concreto; periodos amplios y filtros por hora siguen pendientes.
+- Se admiten vencimientos relativos de tareas y consultas por día/semana ISO; rangos arbitrarios y filtros por hora siguen pendientes.
 - No hay notificaciones, scheduler, recurrencias ni calendarios externos.
 - El backup cifrado de conversaciones no incluye el archivo separado de memoria/agenda.
 - Cognee, Memory Engine/Gateway/CAM, audio, Telegram, agentes, Skills y autonomía general siguen aplazados.
 
 ### Validación local comunicada
-El propietario informó 121 pruebas OK en Debian para fechas relativas de eventos, vencimientos de tareas y consultas naturales por día. No se ejecutaron pruebas ni workflows desde GitHub.
+El propietario informó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos de tareas y consultas naturales por día y semana. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ## Reglas de seguimiento
 
@@ -209,4 +210,14 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
-Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Incremento PR #31 — completar tareas en lenguaje natural (2026-11-29)
+
+Se amplía el catálogo natural con `complete_task`, manteniendo un único caso de uso y confirmación humana:
+- El modelo extrae el título literal de la tarea, sin generar IDs.
+- Atlas requiere una coincidencia exacta y única entre tareas abiertas; cero o varias coincidencias no producen cambios.
+- Atlas presenta título e ID y espera confirmación explícita.
+- Al confirmar, el manager vuelve a validar que la tarea continúe abierta antes de completarla.
+
+**Estado:** código y pruebas añadidas; validación local pendiente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
