@@ -220,6 +220,69 @@ class LocalConsoleCompositionTests(unittest.TestCase):
             for message in repeated_messages
         ))
 
+    def test_main_resolves_weekly_follow_up_from_persisted_history_after_restart(self):
+        class ResponseProvider:
+            def __init__(self, content):
+                self.content = content
+                self.requests = []
+
+            def generate(self, request):
+                self.requests.append(request)
+                return LLMResponse(
+                    provider="test", model="test-model", content=self.content,
+                )
+
+        first_provider = ResponseProvider(
+            "Tienes una cita en el dentista el jueves 3 de diciembre a las diez.",
+        )
+        second_provider = ResponseProvider(
+            "¡Sí! Ya te había contado lo de la cita del dentista: jueves a las diez.",
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            with patch.dict(os.environ, {
+                "ATLAS_MODE": "",
+                "ATLAS_TIMEZONE": "America/Santo_Domingo",
+            }):
+                first_inputs = iter([
+                    "/event add 2026-12-03T10:00:00-04:00 | Cita en el dentista",
+                    "¿Qué eventos tengo la próxima semana?",
+                    "/exit",
+                ])
+                main(
+                    input_fn=lambda _prompt: next(first_inputs),
+                    output_fn=lambda _value: None,
+                    user_id="test-user",
+                    provider=first_provider,
+                    model="test-model",
+                    conversation_db_path=database_path,
+                )
+                second_inputs = iter(["¿Y para la próxima semana?", "/exit"])
+                second_output = []
+                main(
+                    input_fn=lambda _prompt: next(second_inputs),
+                    output_fn=second_output.append,
+                    user_id="test-user",
+                    provider=second_provider,
+                    model="test-model",
+                    conversation_db_path=database_path,
+                )
+
+        self.assertEqual(len(first_provider.requests), 1)
+        self.assertEqual(len(second_provider.requests), 1)
+        self.assertTrue(any("¡Sí! Ya te había contado" in item for item in second_output))
+        previous_turns = second_provider.requests[0].messages
+        self.assertTrue(any(
+            message.role.value == "user"
+            and "¿Qué eventos tengo la próxima semana?" in message.content
+            for message in previous_turns
+        ))
+        self.assertTrue(any(
+            message.role.value == "assistant"
+            and "Tienes una cita en el dentista" in message.content
+            for message in previous_turns
+        ))
+
     def test_main_creates_relative_event_using_explicit_timezone(self):
         class IntentProvider:
             def __init__(self):
