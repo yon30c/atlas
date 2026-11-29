@@ -472,7 +472,7 @@ Ejemplos reconocidos:
 
 El modelo solo extrae una frase temporal literal del mensaje original. Atlas calcula la fecha usando su reloj y la zona configurada, presenta la fecha/hora resuelta y espera confirmación. Sin ATLAS_TIMEZONE no se crea una propuesta relativa. Las horas locales inexistentes o ambiguas por cambios DST se rechazan; se puede proporcionar una fecha ISO-8601 con offset como alternativa.
 
-Los vencimientos relativos de tareas ya están implementados: una fecha sin hora vence a las 23:59 de la zona ATLAS_TIMEZONE; si el usuario indica hora, se conserva. Las consultas naturales ya permiten filtrar tareas y eventos abiertos por un día relativo concreto (hoy, mañana, pasado mañana o día de semana), con límites de día local calculados usando ATLAS_TIMEZONE. Los periodos como «esta semana» y los filtros por hora siguen pendientes. La cobertura automatizada del incremento de vencimientos de tareas está pendiente de ejecución local en Debian.
+Los vencimientos relativos de tareas ya están implementados: una fecha sin hora vence a las 23:59 de la zona ATLAS_TIMEZONE; si el usuario indica hora, se conserva. Las consultas naturales ya permiten filtrar tareas y eventos abiertos por un día relativo concreto (hoy, mañana, pasado mañana o día de semana), con límites de día local calculados usando ATLAS_TIMEZONE. Los periodos como «esta semana» y los filtros por hora siguen pendientes. El propietario informó 105 pruebas OK, que validan fechas relativas de eventos y vencimientos de tareas. Las pruebas del nuevo incremento de consultas naturales por día están pendientes de ejecución local en Debian.
 
 
 ## Actualización — vencimientos naturales de tareas (2026-11-29)
