@@ -26,6 +26,14 @@ class FakeManager:
         self.completed.append(entry_id)
         return item
 
+    def cancel_open_task(self, entry_id):
+        item = next(item for item in self.items if item.entry_id == entry_id)
+        if item.kind != "task" or item.status != "open":
+            raise ValueError("solo se pueden cancelar tareas abiertas")
+        item.status = "cancelled"
+        self.cancelled.append(entry_id)
+        return item
+
     def create_event(self, title, starts_at, *, location=""):
         item = SimpleNamespace(
             title=title, entry_id="event-1", due_at=None,
@@ -274,6 +282,78 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         result = assistant.handle("Completa Pagar factura")
         self.assertIn("No encontré", result)
         self.assertEqual(manager.completed, [])
+
+    def test_cancel_task_requires_confirmation_and_exact_unique_title(self):
+        task = SimpleNamespace(
+            kind="task", status="open", title="Pagar factura",
+            entry_id="task-52", due_at=None, starts_at=None, location="",
+        )
+        manager = FakeManager()
+        manager.items.append(task)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "cancel_task", title="Pagar factura",
+            )),
+        )
+        proposal = assistant.handle("Cancela la tarea Pagar factura")
+        self.assertIn("Cancelar tarea", proposal)
+        self.assertIn("task-52", proposal)
+        self.assertIn("¿Confirmas?", proposal)
+        self.assertEqual(manager.cancelled, [])
+        result = assistant.handle("sí")
+        self.assertIn("Tarea cancelada", result)
+        self.assertEqual(manager.cancelled, ["task-52"])
+        self.assertEqual(task.status, "cancelled")
+
+    def test_declining_task_cancellation_does_not_mutate(self):
+        task = SimpleNamespace(
+            kind="task", status="open", title="Comprar leche",
+            entry_id="task-8", due_at=None, starts_at=None, location="",
+        )
+        manager = FakeManager()
+        manager.items.append(task)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "cancel_task", title="Comprar leche",
+            )),
+        )
+        assistant.handle("Cancela Comprar leche")
+        result = assistant.handle("no")
+        self.assertIn("No se realizó ningún cambio", result)
+        self.assertEqual(manager.cancelled, [])
+        self.assertEqual(task.status, "open")
+
+    def test_cancel_task_requires_unique_exact_open_title(self):
+        manager = FakeManager()
+        manager.items.extend([
+            SimpleNamespace(kind="task", status="open", title="Pagar factura",
+                            entry_id="task-1", due_at=None, starts_at=None, location=""),
+            SimpleNamespace(kind="task", status="open", title="Pagar factura",
+                            entry_id="task-2", due_at=None, starts_at=None, location=""),
+        ])
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "cancel_task", title="Pagar factura",
+            )),
+        )
+        result = assistant.handle("Cancela Pagar factura")
+        self.assertIn("varias tareas", result)
+        self.assertEqual(manager.cancelled, [])
+
+    def test_cancel_task_does_not_use_partial_title_match(self):
+        manager = FakeManager()
+        manager.items.append(SimpleNamespace(
+            kind="task", status="open", title="Pagar factura de luz",
+            entry_id="task-1", due_at=None, starts_at=None, location="",
+        ))
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "cancel_task", title="Pagar factura",
+            )),
+        )
+        result = assistant.handle("Cancela Pagar factura")
+        self.assertIn("No encontré", result)
+        self.assertEqual(manager.cancelled, [])
 
     def test_list_tasks_is_read_only(self):
         manager = FakeManager()
