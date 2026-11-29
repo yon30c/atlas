@@ -216,9 +216,10 @@ class ConversationContextTests(unittest.TestCase):
             ["¿Cómo se llama mi servidor principal?", "respuesta a ¿Cómo se llama mi servidor principal?"],
         )
 
-    def test_personal_memory_context_is_bounded_and_deduplicated(self):
+    def test_personal_memory_context_respects_result_and_character_limits(self):
+        long_memory = "Servidor greed " + ("x" * 120)
         memories = FakePersonalMemoryStore((
-            PersonalMemoryEntry("memory-1", "Servidor greed Debian 13.", NOW),
+            PersonalMemoryEntry("memory-1", long_memory, NOW),
             PersonalMemoryEntry("memory-2", "Servidor secundario bender.", NOW),
         ))
         processor = ConversationContextProcessor(
@@ -233,7 +234,25 @@ class ConversationContextTests(unittest.TestCase):
 
         self.assertEqual(
             self.assistant.requests[0].personal_memories,
-            ("Servidor greed Debian 13.",),
+            (long_memory[:100],),
+        )
+
+    def test_personal_memory_search_deduplicates_the_same_entry(self):
+        memories = FakePersonalMemoryStore((
+            PersonalMemoryEntry("memory-1", "Servidor greed Debian 13.", NOW),
+            PersonalMemoryEntry("memory-2", "Servidor secundario bender.", NOW),
+        ))
+        processor = ConversationContextProcessor(
+            self.assistant,
+            self.history,
+            personal_memory_store=memories,
+        )
+
+        processor.respond(make_request("servidor greed Debian"))
+
+        self.assertEqual(
+            self.assistant.requests[0].personal_memories,
+            ("Servidor greed Debian 13.", "Servidor secundario bender."),
         )
 
     def test_response_with_wrong_correlation_is_not_saved(self):
