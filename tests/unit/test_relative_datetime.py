@@ -1,0 +1,66 @@
+"""Pruebas del resolvedor determinista de fechas relativas."""
+from datetime import datetime, timezone
+import unittest
+
+from atlas.adapters.relative_datetime import RelativeDateTimeResolver
+from atlas.core.errors import ContractError
+
+
+class FixedClock:
+    def __init__(self, value):
+        self.value = value
+
+    def now(self):
+        return self.value
+
+
+class RelativeDateTimeResolverTests(unittest.TestCase):
+    def setUp(self):
+        self.clock = FixedClock(datetime(2026, 11, 29, 14, 0, tzinfo=timezone.utc))
+        self.resolver = RelativeDateTimeResolver(self.clock, "America/Santo_Domingo")
+
+    def test_tomorrow_with_spanish_number_word_uses_configured_timezone(self):
+        result = self.resolver.resolve("mañana a las nueve")
+        self.assertEqual(result.isoformat(), "2026-11-30T09:00:00-04:00")
+
+    def test_day_after_tomorrow_with_afternoon_time(self):
+        result = self.resolver.resolve("pasado mañana a las 3 de la tarde")
+        self.assertEqual(result.isoformat(), "2026-12-01T15:00:00-04:00")
+
+    def test_weekday_resolves_to_next_occurrence(self):
+        result = self.resolver.resolve("el viernes a las 9")
+        self.assertEqual(result.isoformat(), "2026-12-04T09:00:00-04:00")
+
+    def test_same_weekday_after_its_time_moves_to_following_week(self):
+        result = self.resolver.resolve("el domingo a las 8")
+        self.assertEqual(result.isoformat(), "2026-12-06T08:00:00-04:00")
+
+    def test_today_in_the_past_is_rejected(self):
+        with self.assertRaises(ContractError):
+            self.resolver.resolve("hoy a las 8")
+
+    def test_missing_day_or_time_is_rejected(self):
+        for expression in ("mañana", "a las nueve", "el viernes por la tarde"):
+            with self.subTest(expression=expression):
+                with self.assertRaises(ContractError):
+                    self.resolver.resolve(expression)
+
+    def test_invalid_timezone_is_rejected(self):
+        with self.assertRaises(ContractError):
+            RelativeDateTimeResolver(self.clock, "Mars/Olympus")
+
+    def test_nonexistent_dst_local_time_is_rejected(self):
+        clock = FixedClock(datetime(2026, 3, 7, 12, 0, tzinfo=timezone.utc))
+        resolver = RelativeDateTimeResolver(clock, "America/New_York")
+        with self.assertRaises(ContractError):
+            resolver.resolve("mañana a las 2:30")
+
+    def test_ambiguous_dst_local_time_is_rejected(self):
+        clock = FixedClock(datetime(2026, 10, 31, 12, 0, tzinfo=timezone.utc))
+        resolver = RelativeDateTimeResolver(clock, "America/New_York")
+        with self.assertRaises(ContractError):
+            resolver.resolve("mañana a las 1:30")
+
+
+if __name__ == "__main__":
+    unittest.main()
