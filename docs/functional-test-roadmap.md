@@ -941,3 +941,35 @@ Escenarios manuales:
 8. Confirmar que un mensaje no relacionado con agenda sigue por el chat normal y que `/event move` continúa funcionando.
 
 No ejecutar pruebas ni workflows desde GitHub. La validación corresponde al propietario en Debian.
+
+
+## Incremento PR #31 — seguimiento semanal y respuesta natural de eventos (2026-11-29)
+
+### Pruebas focalizadas añadidas
+
+- `tests/unit/test_operational_assistant.py`: reconocimiento local de consulta semanal explícita sin llamar al clasificador, continuidad de «¿Y para la próxima semana?» desde la última consulta de eventos, no confundir una petición de creación con una consulta read-only y presentar la fecha en hora local sin ID ni timestamp UTC.
+- `tests/unit/test_ollama_operational_response.py`: el formateador recibe solo título, hora local y ubicación; el prompt restringe la respuesta a hechos verificados; salida inválida permite fallback y campos inesperados se rechazan.
+- `tests/unit/test_local_console_composition.py`: integración de extremo a extremo de la composición CLI para crear un evento de prueba y consultarlo naturalmente por la próxima semana.
+
+### Validación local pendiente en Debian
+
+Después de actualizar la rama:
+
+~~~bash
+python -m unittest discover -s tests -p 'test_operational_assistant.py' -v
+python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
+python -m unittest discover -s tests -p 'test_local_console_composition.py' -v
+~~~
+
+### Escenarios manuales
+
+1. Con `ATLAS_TIMEZONE=America/Santo_Domingo`, consultar «¿Qué eventos tengo la próxima semana?»; la consulta debe ejecutarse aunque el clasificador JSON no intervenga.
+2. Consultar «¿Qué eventos tengo esta semana?» y luego «¿Y para la próxima semana?»; la segunda pregunta debe conservar el referente eventos.
+3. Repetir la pregunta de seguimiento sin tilde («¿Y para la proxima semana?»).
+4. Verificar que la respuesta use una fecha y hora local legibles, sin IDs ni marcas UTC.
+5. Verificar que un mensaje general no relacionado limpie el contexto de seguimiento.
+6. Pedir «Crea un evento para la próxima semana»; no debe convertirse en consulta de lectura ni escribir sin fecha/hora y confirmación.
+7. Forzar indisponibilidad/salida vacía del formateador; el fallback debe seguir describiendo solo los registros recuperados.
+8. Confirmar que una semana sin eventos se comunica naturalmente y sin afirmar que no hay eventos fuera del periodo.
+
+**Estado:** pruebas añadidas, todavía no ejecutadas para este incremento. El propietario las ejecuta en Debian; no se ejecutan pruebas ni workflows desde GitHub.
