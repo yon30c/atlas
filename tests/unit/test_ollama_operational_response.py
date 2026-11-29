@@ -1,0 +1,78 @@
+"""Pruebas de redacción natural basada en resultados verificados de agenda."""
+
+import unittest
+
+from atlas.adapters.ollama_operational_response import OllamaOperationalResponseFormatter
+from atlas.ports.llm import LLMResponse
+
+
+class FakeProvider:
+    def __init__(self, response):
+        self.response = response
+        self.requests = []
+
+    def generate(self, request):
+        self.requests.append(request)
+        if isinstance(self.response, Exception):
+            raise self.response
+        return self.response
+
+
+class OllamaOperationalResponseFormatterTests(unittest.TestCase):
+    def test_formats_only_the_verified_event_facts(self):
+        provider = FakeProvider(
+            LLMResponse("test", "test-model", "La próxima semana tienes tu cita el jueves a las diez."),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_events(
+            question="¿Qué eventos tengo la próxima semana?",
+            period="la próxima semana",
+            timezone_name="America/Santo_Domingo",
+            events=(
+                {
+                    "title": "cita en el dentista",
+                    "when": "el jueves 3 de diciembre de 2026 a las 10:00 a. m.",
+                    "location": "",
+                },
+            ),
+        )
+
+        self.assertEqual(result, "La próxima semana tienes tu cita el jueves a las diez.")
+        self.assertEqual(len(provider.requests), 1)
+        request = provider.requests[0]
+        self.assertEqual(request.model, "test-model")
+        self.assertIn("No inventes fechas", request.messages[0].content)
+        self.assertIn("America/Santo_Domingo", request.messages[1].content)
+        self.assertIn("cita en el dentista", request.messages[1].content)
+        self.assertNotIn("entry_id", request.messages[1].content)
+
+    def test_empty_or_invalid_provider_response_uses_caller_fallback(self):
+        provider = FakeProvider(object())
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_events(
+            question="¿Qué eventos tengo?",
+            period="",
+            timezone_name="UTC",
+            events=(),
+        )
+
+        self.assertIsNone(result)
+
+    def test_rejects_event_facts_with_unexpected_fields(self):
+        formatter = OllamaOperationalResponseFormatter(
+            FakeProvider(LLMResponse("test", "test-model", "respuesta")),
+            "test-model",
+        )
+
+        with self.assertRaises(ValueError):
+            formatter.format_events(
+                question="¿Qué eventos tengo?",
+                period="",
+                timezone_name="UTC",
+                events=({"title": "Dentista", "when": "jueves", "location": "", "id": "secret"},),
+            )
+
+
+if __(true) {}
