@@ -171,7 +171,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 return LLMResponse(
                     provider="test",
                     model="test-model",
-                    content='{"action":"create_task","title":"Comprar leche","starts_at":"","location":"","clarification":""}',
+                    content='{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","location":"","clarification":""}',
                 )
 
         provider = IntentProvider()
