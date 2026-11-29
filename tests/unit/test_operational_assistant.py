@@ -9,6 +9,7 @@ from atlas.personal_memory.operational_intents import OperationalIntent
 class FakeManager:
     def __init__(self):
         self.created = []
+        self.completed = []
         self.items = []
         self.list_calls = []
 
@@ -17,6 +18,12 @@ class FakeManager:
             title=title, entry_id="task-1", due_at=due_at, starts_at=None, location="",
         )
         self.created.append(item)
+        return item
+
+    def complete_task(self, entry_id):
+        item = next(item for item in self.items if item.entry_id == entry_id)
+        item.status = "completed"
+        self.completed.append(entry_id)
         return item
 
     def create_event(self, title, starts_at, *, location=""):
@@ -195,6 +202,78 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertIn("propuesta pendiente", result)
         self.assertEqual(manager.created, [])
         self.assertEqual(len(interpreter.calls), 1)
+
+    def test_complete_task_requires_confirmation_and_uses_exact_title_match(self):
+        task = SimpleNamespace(
+            kind="task", status="open", title="Pagar factura",
+            entry_id="task-42", due_at=None, starts_at=None, location="",
+        )
+        manager = FakeManager()
+        manager.items.append(task)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "complete_task", title="Pagar factura",
+            )),
+        )
+        proposal = assistant.handle("Marca la tarea Pagar factura como completada")
+        self.assertIn("Completar tarea", proposal)
+        self.assertIn("task-42", proposal)
+        self.assertIn("¿Confirmas?", proposal)
+        self.assertEqual(manager.completed, [])
+        result = assistant.handle("sí")
+        self.assertIn("Tarea completada", result)
+        self.assertEqual(manager.completed, ["task-42"])
+        self.assertEqual(task.status, "completed")
+
+    def test_declining_task_completion_does_not_mutate(self):
+        task = SimpleNamespace(
+            kind="task", status="open", title="Comprar leche",
+            entry_id="task-7", due_at=None, starts_at=None, location="",
+        )
+        manager = FakeManager()
+        manager.items.append(task)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "complete_task", title="Comprar leche",
+            )),
+        )
+        assistant.handle("Completa la tarea Comprar leche")
+        result = assistant.handle("no")
+        self.assertIn("No se realizó ningún cambio", result)
+        self.assertEqual(manager.completed, [])
+        self.assertEqual(task.status, "open")
+
+    def test_complete_task_requires_unique_exact_open_title(self):
+        manager = FakeManager()
+        manager.items.extend([
+            SimpleNamespace(kind="task", status="open", title="Pagar factura",
+                            entry_id="task-1", due_at=None, starts_at=None, location=""),
+            SimpleNamespace(kind="task", status="open", title="Pagar factura",
+                            entry_id="task-2", due_at=None, starts_at=None, location=""),
+        ])
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "complete_task", title="Pagar factura",
+            )),
+        )
+        result = assistant.handle("Completa Pagar factura")
+        self.assertIn("varias tareas", result)
+        self.assertEqual(manager.completed, [])
+
+    def test_complete_task_does_not_use_partial_title_match(self):
+        manager = FakeManager()
+        manager.items.append(SimpleNamespace(
+            kind="task", status="open", title="Pagar factura de luz",
+            entry_id="task-1", due_at=None, starts_at=None, location="",
+        ))
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(OperationalIntent(
+                "complete_task", title="Pagar factura",
+            )),
+        )
+        result = assistant.handle("Completa Pagar factura")
+        self.assertIn("No encontré", result)
+        self.assertEqual(manager.completed, [])
 
     def test_list_tasks_is_read_only(self):
         manager = FakeManager()
