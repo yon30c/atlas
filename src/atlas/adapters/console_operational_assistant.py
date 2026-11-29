@@ -119,7 +119,10 @@ class ConsoleOperationalAssistant:
             heading = "Eventos para el día:\n" if intent.date_expression else "Próximos eventos:\n"
             return heading + (
                 "\n".join(f"- {self._format(item)}" for item in items)
-                if items else "No tienes próximos eventos."
+                if items else (
+                    "No tienes eventos para ese día."
+                    if intent.date_expression else "No tienes próximos eventos."
+                )
             )
         if intent.action == "create_task":
             task_due = None
