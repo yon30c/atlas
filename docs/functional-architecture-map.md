@@ -29,6 +29,16 @@ atlas.cli.main
     |
     +--> ConversationManager
     +--> ConversationConsoleCommands
+    |
+    +--> SQLiteDatabase (personal-memory.sqlite3)
+    |       |
+    |       +--> SQLitePersonalMemoryRepository
+    |               |
+    |               v
+    |        PersonalMemoryManager
+    |               |
+    |               v
+    +--> PersonalMemoryConsoleCommands
     +--> LocalConsoleRequestFactory
     |
     +--> OllamaProvider
@@ -61,9 +71,16 @@ El modo offline sustituye el generador Ollama por `LocalModeResponseGenerator`. 
 | `ConversationContextProcessor` | Proyecta historial durable acotado y guarda turnos exitosos | Reutilizar para continuidad conversacional |
 | `ConversationManager` | Ciclo de vida de conversaciones | Reutilizar |
 | `SQLiteConversationRepository` | Persistencia de conversaciones y mensajes | Reutilizar para historial; no mezclar estado de tareas sin diseño |
-| `ConversationConsoleCommands` | Comandos de administración de conversaciones y backup/export | Extender solo para comandos de producto cuando proceda |
+| `ConversationConsoleCommands` | Comandos de administración de conversaciones y backup/export | Mantener separado de memoria personal |
+| `SQLitePersonalMemoryRepository` | Recuerdos personales explícitos en segundo archivo SQLite | Primer incremento en PR #31; no es Memory Engine |
+| `PersonalMemoryManager` | Guardar, listar/filtrar y olvidar recuerdos explícitos | Primer incremento en PR #31 |
+| `PersonalMemoryConsoleCommands` | `/remember`, `/memories`, `/forget` | Primer incremento en PR #31; sin interpretación LLM |
 | `run_console` | Bucle de entrada, streaming y despacho de comandos | Mantenerlo como adaptador de presentación |
 | `cli.main` | Composición concreta de dependencias | Añadir aquí los nuevos servicios/adaptadores cuando estén probados |
+
+## 2.1 Memoria personal básica — primer incremento en PR #31
+
+La composición local añade un segundo archivo SQLite, `personal-memory.sqlite3`, separado del historial conversacional. Su migración crea `personal_memory_entries`; el repositorio y manager exponen guardar, listar/filtrar y eliminar. La consola ofrece `/remember`, `/memories` y `/forget ID CONFIRM`. El LLM todavía no recibe estos recuerdos como contexto y no existe captura automática. El backup cifrado de conversaciones no cubre este archivo.
 
 ## 3.1 Planificación funcional aislada (F1)
 
