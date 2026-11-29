@@ -19,13 +19,13 @@ class FakeProvider:
 
 class OperationalIntentTests(unittest.TestCase):
     def test_create_task_intent_is_parsed(self):
-        raw = '{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","location":"","clarification":""}'
+        raw = '{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":""}'
         intent = OperationalIntent.from_json(raw, user_text="Recuérdame comprar leche")
         self.assertEqual(intent.action, "create_task")
         self.assertEqual(intent.title, "Comprar leche")
 
     def test_event_requires_explicit_offset_and_literal_source_date(self):
-        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00-04:00","time_expression":"","location":"","clarification":""}'
+        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00-04:00","time_expression":"","due_at":"","location":"","clarification":""}'
         intent = OperationalIntent.from_json(
             raw, user_text="Agenda dentista 2026-12-01T09:00-04:00",
         )
@@ -34,14 +34,14 @@ class OperationalIntentTests(unittest.TestCase):
             OperationalIntent.from_json(raw, user_text="Agenda dentista mañana a las nueve")
 
     def test_model_cannot_invent_event_location(self):
-        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00-04:00","time_expression":"","location":"Clínica Central","clarification":""}'
+        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00-04:00","time_expression":"","due_at":"","location":"Clínica Central","clarification":""}'
         with self.assertRaises(ContractError):
             OperationalIntent.from_json(
                 raw, user_text="Agenda dentista 2026-12-01T09:00-04:00",
             )
 
     def test_relative_event_expression_must_be_literal(self):
-        raw = '{"action":"create_event","title":"Dentista","starts_at":"","time_expression":"mañana a las nueve","location":"","clarification":""}'
+        raw = '{"action":"create_event","title":"Dentista","starts_at":"","time_expression":"mañana a las nueve","due_at":"","location":"","clarification":""}'
         intent = OperationalIntent.from_json(
             raw, user_text="Agenda dentista mañana a las nueve",
         )
@@ -51,18 +51,47 @@ class OperationalIntentTests(unittest.TestCase):
                 raw, user_text="Agenda dentista el viernes por la tarde",
             )
 
+    def test_relative_task_due_date_must_be_literal(self):
+        raw = '{"action":"create_task","title":"Pagar factura","starts_at":"","time_expression":"mañana","due_at":"","location":"","clarification":""}'
+        intent = OperationalIntent.from_json(
+            raw, user_text="Recuérdame pagar factura mañana",
+        )
+        self.assertEqual(intent.time_expression, "mañana")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="Recuérdame pagar factura el viernes",
+            )
+
+    def test_absolute_task_due_date_requires_offset_and_literal_source(self):
+        raw = '{"action":"create_task","title":"Pagar factura","starts_at":"","time_expression":"","due_at":"2026-12-01T23:59-04:00","location":"","clarification":""}'
+        intent = OperationalIntent.from_json(
+            raw, user_text="Recuérdame pagar factura antes de 2026-12-01T23:59-04:00",
+        )
+        self.assertEqual(intent.due_at, "2026-12-01T23:59-04:00")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="Recuérdame pagar factura mañana",
+            )
+
+    def test_task_cannot_mix_two_due_date_fields(self):
+        with self.assertRaises(ContractError):
+            OperationalIntent(
+                "create_task", title="Pagar factura",
+                due_at="2026-12-01T23:59-04:00", time_expression="mañana",
+            )
+
     def test_event_without_offset_is_rejected(self):
-        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00","time_expression":"","location":"","clarification":""}'
+        raw = '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00","time_expression":"","due_at":"","location":"","clarification":""}'
         with self.assertRaises(ContractError):
             OperationalIntent.from_json(raw, user_text="Dentista 2026-12-01T09:00")
 
     def test_unknown_or_extra_fields_are_rejected(self):
-        raw = '{"action":"create_task","title":"x","starts_at":"","time_expression":"","location":"","clarification":"","sql":"DELETE"}'
+        raw = '{"action":"create_task","title":"x","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","sql":"DELETE"}'
         with self.assertRaises(ContractError):
             OperationalIntent.from_json(raw, user_text="crear tarea x")
 
     def test_interpreter_uses_json_request_and_closed_prompt(self):
-        raw = '{"action":"list_tasks","title":"","starts_at":"","time_expression":"","location":"","clarification":""}'
+        raw = '{"action":"list_tasks","title":"","starts_at":"","time_expression":"","due_at":"","location":"","clarification":""}'
         provider = FakeProvider(raw)
         intent = OllamaOperationalIntentInterpreter(provider, "test-model").interpret(
             "¿Qué tareas tengo?",
