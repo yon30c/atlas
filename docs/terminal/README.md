@@ -2,7 +2,7 @@
 
 > Estado consolidado del proyecto: [Estado vigente de Atlas](../status-current.md).
 
-> Estado: **Atlas Terminal funcional; PR #31 añade el primer incremento de memoria personal por comandos**. La memoria contextual y la agenda/tareas siguen pendientes.
+> Estado: **Atlas Terminal funcional; PR #31 añade memoria personal por comandos y recuperación contextual por palabras clave hacia Ollama**. Agenda/tareas siguen pendientes.
 > Última validación automatizada de la base Terminal anterior: 16 de noviembre de 2026, commit `610f027f1fe91933278e431d8a9ec29dd291b96e`. Esa evidencia no valida la memoria añadida en PR #31; sus nuevas pruebas están pendientes de ejecución local.
 > Alcance: experiencia conversacional local, con persistencia y administración de conversaciones. No equivale todavía al runtime autónomo completo de Atlas.
 
@@ -97,7 +97,7 @@ También se habían realizado comprobaciones manuales locales de persistencia, b
 - La exportación JSON no está cifrada.
 - La eliminación de una conversación no garantiza borrado forense de bloques liberados ni elimina copias dentro de respaldos previos.
 - La persistencia conversacional no equivale a persistencia del Memory Engine.
-- La memoria personal MVP todavía no se inyecta al contexto de Ollama; por ahora se administra mediante comandos explícitos.
+- Los recuerdos pertinentes se inyectan al contexto de Ollama mediante búsqueda local por palabras clave; guardarlos y olvidarlos sigue requiriendo comandos explícitos.
 - La memoria personal no está incluida en el backup cifrado de conversaciones.
 - Las capacidades de Identity/CAM y Memory Engine no se consideran integradas de extremo a extremo en el flujo de conversación.
 
