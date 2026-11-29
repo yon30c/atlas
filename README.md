@@ -40,7 +40,7 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y creación/consulta natural con fechas relativas; 121 pruebas focalizadas OK localmente** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos, creación/consulta natural por día/semana y finalización natural de tareas en código; 127 pruebas focalizadas OK localmente para consultas semanales; finalización natural pendiente de validación** |
 | Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
@@ -48,7 +48,7 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 
 ## Prioridad inmediata: asistente personal básico
 
-La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos por comandos y una primera capa de lenguaje natural: crear tareas/eventos mediante propuesta y confirmación, y consultar tareas/próximos eventos. Las notificaciones y el scheduler siguen pendientes. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
+La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos por comandos y una capa de lenguaje natural: crear tareas/eventos mediante propuesta y confirmación, consultar por día/semana y, en el último incremento, proponer la finalización de una tarea por título literal con coincidencia exacta y confirmación. La finalización natural está pendiente de validación local. Las notificaciones y el scheduler siguen pendientes. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
 
 Cognee, la integración completa de Memory Engine/Gateway/CAM, audio, Telegram, calendarios externos, agentes, Skills y autonomía general quedan aplazados. El MVP no ejecutará comandos arbitrarios ni SQL generado por el modelo; los borrados y cambios sensibles requerirán confirmación. El estado real y la secuencia están en [docs/status-current.md](docs/status-current.md) y [el diseño de integración](docs/design/personal-assistant-memory-integration.md).
 
@@ -505,4 +505,11 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 - El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
 - Los resultados se describen como correspondientes al periodo consultado, no a un único día.
 
-Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+### Finalización natural de tareas — 2026-11-29
+
+El catálogo de intención incorpora `complete_task`. Ollama solo extrae un título literal del mensaje; Atlas busca una coincidencia exacta y única entre tareas abiertas, muestra el ID y solicita confirmación. Sin coincidencia o con títulos duplicados, no se realiza ninguna mutación. Tras «sí», el manager vuelve a validar que la tarea siga abierta antes de completarla. El modelo no recibe acceso a almacenamiento ni genera IDs.
+
+**Estado:** código y pruebas añadidas; validación local pendiente en Debian.
