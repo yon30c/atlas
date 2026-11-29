@@ -7,23 +7,11 @@
 
 ## 1. Objetivo
 
-Documentar y ejecutar la evaluación técnica necesaria para integrar Cognee, mediante un adaptador, como motor cognitivo de determinadas capacidades de Atlas Memory Engine. Atlas no adoptará Cognee como sistema de memoria completo ni adaptará su autoridad o contratos a la arquitectura externa. Primero se verificará la versión concreta y se seleccionarán únicamente los componentes que aporten valor a los requisitos de Atlas.
-
-La dirección aprobada es construir una solución de memoria propia de Atlas apoyada en Cognee mediante un adaptador, manteniendo Cognee intercambiable y evitando dependencias innecesarias. Cognee aporta capacidades cognitivas seleccionadas; Atlas conserva autoridad, identidad, scopes, CAM, propiedad, procedencia, versiones, aprobación, retención y olvido.
+Este documento conserva la evaluación de Cognee como posible motor cognitivo futuro para Atlas. La decisión de producto más reciente prioriza un asistente personal básico y utilizable; por tanto, Cognee queda fuera del MVP. No se instalará ni integrará como parte de este incremento.
 
 ## 2. Decisión de trabajo
 
-La estrategia aprobada es:
-
-1. Mantener Cognee externo e intacto, consumido exclusivamente mediante un adaptador de Atlas.
-2. Completar la inspección estática de arquitectura, APIs, dependencias, almacenamiento y ciclo de procesamiento.
-3. Fijar versión/tag/commit y verificar licencia y dependencias transitivas.
-4. Crear una PoC aislada y no privilegiada con datos sintéticos.
-5. Integrar únicamente capacidades demostradas y necesarias para memoria personal: ingesta/procesamiento, entidades/relaciones, grafo y recuperación semántica.
-6. No crear un fork ni extraer código preventivamente; reconsiderar solo con evidencia técnica.
-7. Mantener contratos y políticas Atlas como autoridad, no adaptar el dominio para heredar permisos o semántica de Cognee.
-
-La decisión de usar Cognee está aprobada; su versión e integración concreta no. No instalar en el servidor Debian ni ejecutar código externo en el entorno principal durante la revisión estática.
+La evaluación queda aplazada hasta que el MVP de texto, memoria personal explícita y memoria operativa esté implementado y validado localmente. Cuando se retome, se mantendrán los límites de autoridad Atlas descritos en este documento: Cognee será una capacidad derivada detrás de un adaptador y nunca fuente canónica de permisos, propiedad o estados operativos.
 
 ## 3. Capacidades de Cognee que interesa evaluar
 
