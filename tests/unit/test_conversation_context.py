@@ -194,7 +194,7 @@ class ConversationContextTests(unittest.TestCase):
     def test_relevant_personal_memories_are_added_to_request(self):
         memories = FakePersonalMemoryStore((
             PersonalMemoryEntry("memory-1", "Mi servidor principal se llama greed.", NOW),
-            PersonalMemoryEntry("memory-2", "Uso Debian 13 en el servidor.", NOW),
+            PersonalMemoryEntry("memory-2", "Mi sistema operativo es Debian 13.", NOW),
             PersonalMemoryEntry("memory-3", "Mi comida favorita es pizza.", NOW),
         ))
         processor = ConversationContextProcessor(
