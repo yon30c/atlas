@@ -112,7 +112,7 @@ class OllamaOperationalResponseFormatter:
         )
         messages.append(LLMMessage(
             LLMMessageRole.USER,
-            f"Pregunta actual: {question}\\nHechos actuales verificados por Atlas: {facts}",
+            f"Pregunta actual: {question}\nHechos actuales verificados por Atlas: {facts}",
         ))
         request = LLMRequest(
             model=self._model,
