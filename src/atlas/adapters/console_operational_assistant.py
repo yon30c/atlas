@@ -25,8 +25,8 @@ class ConsoleOperationalAssistant:
             raise ContractError("manager operativo inválido")
         if not callable(getattr(interpreter, "interpret", None)):
             raise ContractError("interpreter debe implementar interpret(text)")
-        if date_resolver is not None and any(not callable(getattr(date_resolver, name, None)) for name in ("resolve", "resolve_due_date")):
-            raise ContractError("date_resolver debe implementar resolve(expression) y resolve_due_date(expression)")
+        if date_resolver is not None and any(not callable(getattr(date_resolver, name, None)) for name in ("resolve", "resolve_due_date", "resolve_date_range")):
+            raise ContractError("date_resolver debe implementar resolve(expression), resolve_due_date(expression) y resolve_date_range(expression)")
         self._manager = manager
         self._interpreter = interpreter
         self._date_resolver = date_resolver
@@ -92,8 +92,14 @@ class ConsoleOperationalAssistant:
             return intent.clarification
         if intent.action == "list_tasks":
             try:
-                items = self._manager.list(kind="task", status="open")
-            except (AtlasError, sqlite3.Error) as exc:
+                if intent.date_expression:
+                    if self._date_resolver is None:
+                        return "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA, por ejemplo America/Santo_Domingo."
+                    start, end = self._date_resolver.resolve_date_range(intent.date_expression)
+                    items = self._manager.list(kind="task", status="open", from_at=start, until_at=end)
+                else:
+                    items = self._manager.list(kind="task", status="open")
+            except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar las tareas: {exc}"
             return "Tareas pendientes:\n" + (
                 "\n".join(f"- {self._format(item)}" for item in items)
@@ -101,8 +107,14 @@ class ConsoleOperationalAssistant:
             )
         if intent.action == "list_events":
             try:
-                items = self._manager.list_upcoming_events()
-            except (AtlasError, sqlite3.Error) as exc:
+                if intent.date_expression:
+                    if self._date_resolver is None:
+                        return "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA, por ejemplo America/Santo_Domingo."
+                    start, end = self._date_resolver.resolve_date_range(intent.date_expression)
+                    items = self._manager.list(kind="event", status="open", from_at=start, until_at=end)
+                else:
+                    items = self._manager.list_upcoming_events()
+            except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar los eventos: {exc}"
             return "Próximos eventos:\n" + (
                 "\n".join(f"- {self._format(item)}" for item in items)
