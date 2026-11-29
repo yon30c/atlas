@@ -543,5 +543,29 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertIn("ATLAS_TIMEZONE", assistant.handle("Reprograma Dentista para mañana a las diez"))
         self.assertEqual(manager.rescheduled, [])
 
+
+    def test_reschedule_event_revalidates_open_status_when_confirmed(self):
+        from datetime import datetime
+        event = SimpleNamespace(
+            kind="event", status="open", title="Dentista", entry_id="event-42",
+            starts_at=datetime.fromisoformat("2026-12-01T09:00:00-04:00"),
+            due_at=None, location="",
+        )
+        manager = FakeManager()
+        manager.items.append(event)
+        assistant = ConsoleOperationalAssistant(
+            manager,
+            FakeInterpreter(OperationalIntent(
+                "reschedule_event", title="Dentista",
+                starts_at="2026-12-02T10:00:00-04:00",
+            )),
+        )
+        self.assertIn("¿Confirmas?", assistant.handle(
+            "Reprograma Dentista para 2026-12-02T10:00:00-04:00",
+        ))
+        event.status = "cancelled"
+        self.assertIn("No se pudo guardar la propuesta:", assistant.handle("sí"))
+        self.assertEqual(manager.rescheduled, [])
+
 if __name__ == "__main__":
     unittest.main()

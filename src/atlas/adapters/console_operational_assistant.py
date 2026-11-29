@@ -173,8 +173,9 @@ class ConsoleOperationalAssistant:
             self._pending_task_id = None
             self._pending_event_id = event.entry_id
             timezone_label = f" [{self._date_resolver.timezone_name}]" if intent.time_expression and self._date_resolver is not None else ""
+            current_start = event.starts_at.astimezone(event_start.tzinfo)
             return (
-                f"Reprogramar evento: {event.title} | Actual: {event.starts_at.isoformat()} "
+                f"Reprogramar evento: {event.title} | Actual: {current_start.isoformat()} "
                 f"| Nuevo inicio: {event_start.isoformat()}{timezone_label} | ID: {event.entry_id}\n"
                 "¿Confirmas? Responde «sí» o «no»."
             )

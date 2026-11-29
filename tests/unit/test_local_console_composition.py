@@ -384,7 +384,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
             with patch.dict(os.environ, {"ATLAS_MODE": ""}):
                 main(input_fn=lambda _prompt: next(inputs), output_fn=output.append, user_id="test-user", provider=provider, model="test-model", conversation_db_path=database_path)
         self.assertEqual(len(provider.requests), 2)
-        self.assertTrue(any("Actual:" in item and "Nuevo inicio:" in item for item in output))
+        self.assertTrue(any("Actual: 2026-12-01T09:00:00-04:00" in item and "Nuevo inicio: 2026-12-02T10:00:00-04:00" in item for item in output))
         self.assertTrue(any("Evento reprogramado" in item for item in output))
         self.assertTrue(any("2026-12-02T14:00:00+00:00" in item for item in output))
 
