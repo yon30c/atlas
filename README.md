@@ -446,15 +446,15 @@ La rama de trabajo incorpora, además de la base conversacional y del trabajo de
 
 La rama de trabajo de PR #31 añade una primera capa de lenguaje natural conectada a Ollama:
 
-- El intérprete devuelve JSON con un catálogo cerrado: none, clarification, create_task, create_event, list_tasks y list_events.
+- El intérprete devuelve JSON con un catálogo cerrado: none, clarification, create_task, create_event, list_tasks, list_events y complete_task.
 - Atlas valida el JSON, los campos aplicables y las fechas; las fechas de eventos deben aparecer literalmente en el mensaje original y contener offset explícito.
 - Crear tarea/evento solo genera una propuesta en consola. SQLite se modifica únicamente después de que el propietario responda «sí»; «no» descarta la propuesta.
 - Consultar tareas abiertas y próximos eventos es de solo lectura.
-- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. También permite crear tareas con vencimientos relativos o ISO-8601 explícitos, siempre con confirmación. Permite consultar tareas y eventos abiertos para un día relativo concreto (hoy, mañana, pasado mañana o día de semana). No permite completar, cancelar, borrar ni reprogramar registros en lenguaje natural.
+- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. También permite crear tareas con vencimientos relativos o ISO-8601 explícitos, siempre con confirmación. Permite consultar tareas y eventos abiertos por día relativo y semana ISO. La finalización natural de tareas se añadió posteriormente: requiere título literal, coincidencia exacta y única y confirmación; cancelar, borrar y reprogramar siguen sin estar disponibles en lenguaje natural.
 - El clasificador se omite para mensajes que no parecen relacionados con agenda/tareas, para no añadir una llamada LLM a cada turno conversacional.
 - El modelo no recibe repositorios, SQL, comandos ni herramientas genéricas. El intérprete solo produce una propuesta de datos.
 
-**Validación:** el propietario informó 50 pruebas OK en Debian para el incremento anterior de memoria operativa. Las pruebas nuevas de interpretación, confirmación y composición CLI de esta capa natural todavía deben ejecutarse localmente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+**Validación:** el propietario informó 50 pruebas OK en Debian para el incremento anterior de memoria operativa. Para el incremento posterior de consultas por día/semana, el propietario reportó 127 pruebas OK en Debian. Las pruebas del incremento de finalización natural de tareas están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 
 ## Actualización — fechas relativas en la agenda (2026-11-29)
@@ -472,7 +472,7 @@ Ejemplos reconocidos:
 
 El modelo solo extrae una frase temporal literal del mensaje original. Atlas calcula la fecha usando su reloj y la zona configurada, presenta la fecha/hora resuelta y espera confirmación. Sin ATLAS_TIMEZONE no se crea una propuesta relativa. Las horas locales inexistentes o ambiguas por cambios DST se rechazan; se puede proporcionar una fecha ISO-8601 con offset como alternativa.
 
-Los vencimientos relativos de tareas ya están implementados: una fecha sin hora vence a las 23:59 de la zona ATLAS_TIMEZONE; si el usuario indica hora, se conserva. Las consultas naturales ya permiten filtrar tareas y eventos abiertos por un día relativo concreto (hoy, mañana, pasado mañana o día de semana), con límites de día local calculados usando ATLAS_TIMEZONE. Los periodos como «esta semana» y los filtros por hora siguen pendientes. El propietario informó 121 pruebas OK en Debian, que validan fechas relativas de eventos, vencimientos de tareas y consultas naturales por día.
+Los vencimientos relativos de tareas ya están implementados: una fecha sin hora vence a las 23:59 de la zona ATLAS_TIMEZONE; si el usuario indica hora, se conserva. Las consultas naturales ya permiten filtrar tareas y eventos abiertos por un día relativo concreto (hoy, mañana, pasado mañana o día de semana), con límites de día local calculados usando ATLAS_TIMEZONE. Las semanas ISO ya están admitidas; siguen pendientes los rangos arbitrarios y filtros por hora. El propietario informó 127 pruebas OK en Debian para consultas naturales por día/semana, además de las fechas relativas de eventos y vencimientos de tareas.
 
 
 ## Actualización — vencimientos naturales de tareas (2026-11-29)
@@ -491,7 +491,7 @@ export ATLAS_TIMEZONE=America/Santo_Domingo
 
 La fecha relativa se extrae literalmente del mensaje y Atlas la resuelve localmente. Si la tarea contiene solo una fecha (sin hora), su vencimiento se fija a las 23:59 de ese día en la zona configurada. Si contiene una hora, se respeta esa hora. Las fechas absolutas requieren offset explícito. El preview muestra el vencimiento y la zona; la tarea solo se guarda tras «sí». Sin ATLAS_TIMEZONE, la creación con vencimiento relativo falla de forma cerrada.
 
-Esto no añade notificaciones, scheduler, recurrencias ni filtros por hora o periodos amplios como «esta semana». La nueva cobertura automatizada está pendiente de ejecución local en Debian.
+Esto no añade notificaciones, scheduler, recurrencias, filtros por hora ni rangos arbitrarios. La cobertura de fechas relativas y consultas por día/semana fue validada localmente; la finalización natural de tareas tiene validación pendiente.
 
 
 ## Incremento PR #31 — consultas naturales por semana (2026-11-29)
