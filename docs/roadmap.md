@@ -20,7 +20,7 @@ La prioridad inmediata es disponer de un asistente de texto local que resulte ú
 
 ### Orden de implementación
 1. **Completado en PR #31:** revisar composición y migraciones; mantener intacta la base/backup de conversaciones y añadir segundo SQLite.
-2. **Implementado en PR #31; validación local pendiente:** memoria personal explícita con `/remember`, `/memories`, `/forget <id> CONFIRM`.
+2. **Implementado en PR #31:** memoria personal explícita con `/remember`, `/memories`, `/forget <id> CONFIRM` y recuperación contextual por palabras clave para Ollama. El propietario validó localmente 15 pruebas focalizadas del primer incremento de almacenamiento; las nuevas pruebas de recuperación quedan pendientes.
 3. **Siguiente:** integrar recuperación limitada de recuerdos al contexto conversacional de Ollama, sin captura automática.
 4. Implementar tareas, citas y eventos con tablas y servicios sencillos en el segundo SQLite.
 5. Conectar propuestas estructuradas del modelo a validación y ejecución de operaciones permitidas.
@@ -28,7 +28,7 @@ La prioridad inmediata es disponer de un asistente de texto local que resulte ú
 7. Validar escenarios cotidianos en Debian y actualizar evidencia/documentación.
 
 ### Estado real del trabajo
-El primer incremento de memoria está en PR #31: almacenamiento SQLite separado, migración propia, repositorio/manager y comandos de consola. Todavía no está conectado al prompt de Ollama. Las pruebas unitarias se añadieron pero no han sido ejecutadas por el asistente. El backup de conversaciones no incluye el archivo de memoria.
+El primer incremento de memoria está en PR #31: almacenamiento SQLite separado, migración propia, repositorio/manager y comandos de consola. La recuperación local por palabras clave ya conecta los recuerdos pertinentes con el contexto de Ollama, sin captura automática ni acceso de escritura del modelo. El propietario validó 15 pruebas focalizadas del almacenamiento; las pruebas nuevas de recuperación están pendientes de ejecución local. El backup de conversaciones no incluye el archivo de memoria.
 
 ### Decisiones de alcance
 - Cognee queda aplazado; no es dependencia ni bloqueo del MVP.
