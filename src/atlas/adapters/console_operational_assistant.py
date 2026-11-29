@@ -1,4 +1,5 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
+from datetime import datetime
 import sqlite3
 
 from atlas.application.operational_memory_manager import OperationalMemoryManager
@@ -17,18 +18,20 @@ class ConsoleOperationalAssistant:
         "mis tareas", "my task", "my tasks", "schedule", "remind me",
     )
 
-    def __init__(self, manager: OperationalMemoryManager, interpreter) -> None:
-        if not callable(getattr(manager, "create_task", None)) or not callable(
-            getattr(manager, "create_event", None)
-        ) or not callable(getattr(manager, "list", None)) or not callable(
-            getattr(manager, "list_upcoming_events", None)
-        ):
+    def __init__(self, manager: OperationalMemoryManager, interpreter, date_resolver=None) -> None:
+        if any(not callable(getattr(manager, name, None)) for name in (
+            "create_task", "create_event", "list", "list_upcoming_events",
+        )):
             raise ContractError("manager operativo inválido")
         if not callable(getattr(interpreter, "interpret", None)):
             raise ContractError("interpreter debe implementar interpret(text)")
+        if date_resolver is not None and not callable(getattr(date_resolver, "resolve", None)):
+            raise ContractError("date_resolver debe implementar resolve(expression)")
         self._manager = manager
         self._interpreter = interpreter
+        self._date_resolver = date_resolver
         self._pending: OperationalIntent | None = None
+        self._pending_event_start: datetime | None = None
 
     @staticmethod
     def _format(item) -> str:
@@ -41,16 +44,16 @@ class ConsoleOperationalAssistant:
         answer = content.strip().casefold()
         if answer in {"sí", "si", "sí.", "si.", "confirmar", "confirmo", "dale", "ok"}:
             intent = self._pending
+            event_start = self._pending_event_start
             self._pending = None
+            self._pending_event_start = None
             try:
                 if intent.action == "create_task":
                     item = self._manager.create_task(intent.title)
                     return f"Tarea creada: {self._format(item)}"
-                if intent.action == "create_event":
-                    from datetime import datetime
+                if intent.action == "create_event" and event_start is not None:
                     item = self._manager.create_event(
-                        intent.title, datetime.fromisoformat(intent.starts_at),
-                        location=intent.location,
+                        intent.title, event_start, location=intent.location,
                     )
                     return f"Evento creado: {self._format(item)}"
             except (AtlasError, ValueError, sqlite3.Error) as exc:
@@ -58,6 +61,7 @@ class ConsoleOperationalAssistant:
             return "La propuesta ya no está disponible."
         if answer in {"no", "no.", "cancelar", "cancela"}:
             self._pending = None
+            self._pending_event_start = None
             return "De acuerdo. No se realizó ningún cambio."
         return "Hay una propuesta pendiente. Responde «sí» para confirmarla o «no» para descartarla."
 
@@ -99,13 +103,32 @@ class ConsoleOperationalAssistant:
                 "\n".join(f"- {self._format(item)}" for item in items)
                 if items else "No tienes próximos eventos."
             )
-        if intent.action in {"create_task", "create_event"}:
+        if intent.action == "create_task":
             self._pending = intent
-            if intent.action == "create_task":
-                preview = f"Crear tarea: {intent.title}"
-            else:
-                preview = f"Crear evento: {intent.title} | {intent.starts_at}"
-                if intent.location:
-                    preview += f" | {intent.location}"
+            self._pending_event_start = None
+            preview = f"Crear tarea: {intent.title}"
+            return preview + "\n¿Confirmas? Responde «sí» o «no»."
+        if intent.action == "create_event":
+            try:
+                if intent.starts_at:
+                    event_start = datetime.fromisoformat(intent.starts_at)
+                else:
+                    if self._date_resolver is None:
+                        return (
+                            "Para interpretar fechas como «mañana» configura ATLAS_TIMEZONE "
+                            "con una zona IANA, por ejemplo America/Santo_Domingo."
+                        )
+                    event_start = self._date_resolver.resolve(intent.time_expression)
+            except (AtlasError, ValueError) as exc:
+                return f"No pude resolver la fecha del evento: {exc}"
+            self._pending = intent
+            self._pending_event_start = event_start
+            timezone_label = (
+                f" [{self._date_resolver.timezone_name}]"
+                if intent.time_expression and self._date_resolver is not None else ""
+            )
+            preview = f"Crear evento: {intent.title} | {event_start.isoformat()}{timezone_label}"
+            if intent.location:
+                preview += f" | {intent.location}"
             return preview + "\n¿Confirmas? Responde «sí» o «no»."
         return "Esa operación todavía no está disponible en lenguaje natural."
