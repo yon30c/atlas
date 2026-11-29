@@ -1,10 +1,38 @@
 # Atlas funcional de prueba — plan de trabajo
 
-> Prioridad acordada: 16 de noviembre de 2026.
-> Corte de estado: 18 de noviembre de 2026.
-> Rama de trabajo actual: `design/verified-agent-delegation-i3-2b`.
+> **Prioridad vigente:** asistente personal con memoria personal y operativa (29 de noviembre de 2026).
+> **Corte documental anterior:** 18 de noviembre de 2026; las secciones históricas conservan su evidencia original.
+> **Rama del incremento documental:** work/personal-assistant-memory-foundation.
+> **Base Git:** main en 7614457b4a0c7437249b2d0379aff68812c789dd.
 > Objetivo: convertir la base conversacional existente en un asistente local capaz de completar flujos útiles de principio a fin en un entorno de prueba.
 > Este plan no declara Atlas listo para producción.
+
+## Prioridad vigente — 29 de noviembre de 2026
+
+El siguiente producto vertical será un asistente personal conversacional que use el modelo LLM para responder de forma natural con contexto real. El usuario no debe recibir respuestas genéricas prefabricadas cuando el modelo esté disponible.
+
+### Decisiones aprobadas
+
+- El LLM genera la respuesta final; la aplicación prepara contexto autorizado y valida/ejecuta operaciones.
+- Para consultas, el modelo recibe historial relevante, recuerdos personales recuperados mediante Memory Gateway y datos operativos obtenidos desde servicios estructurados.
+- Para mutaciones, el modelo interpreta y propone; los servicios validan y ejecutan; el resultado real vuelve al modelo para que redacte la confirmación.
+- Cognee se utilizará detrás de un adaptador para conocimiento, grafo y recuperación semántica. No concede permisos ni define estados canónicos.
+- La memoria operativa tendrá almacenamiento estructurado propio como fuente de verdad de agenda, citas, tareas, pendientes y recordatorios.
+- El trabajo inmediato se limita a memoria personal y operativa. Memoria de proyectos, agentes y Skills no se amplían en este ciclo.
+- Telegram será un adaptador posterior para texto y entrada de audio. Las respuestas serán texto; generación de voz queda aplazada.
+
+### Prioridad de implementación
+
+1. Auditar la composición actual Assistant/Memory Engine y localizar el flujo real petición → contexto → LLM → respuesta.
+2. Definir contrato de contexto, respuesta del modelo y resultados de operación.
+3. Completar el mínimo durable de memoria personal sobre el Memory Engine existente.
+4. Evaluar Cognee con versión fijada y PoC aislada; después implementar su adaptador.
+5. Definir el dominio operativo estructurado y sus servicios de consulta/mutación.
+6. Conectar el ensamblador de contexto con el LLM para consultas y confirmaciones posteriores a operaciones.
+7. Validar escenarios de agenda, tareas, cambios, cancelaciones, conflictos, continuidad y recordatorios en Debian.
+8. Incorporar Telegram y transcripción de audio como canal de entrada cuando el núcleo esté integrado.
+
+Las operaciones no se ejecutan por texto generado. El modelo no escribe directamente en bases de datos, no autoriza y no afirma éxito sin resultado verificable. La política de captura automática/aprobación de recuerdos personales aún requiere decisión específica.
 
 ## 1. Dirección del producto
 
@@ -136,24 +164,35 @@ El conjunto exacto de operaciones se define al inspeccionar los módulos existen
 
 **Criterio de salida:** un flujo de varios pasos puede iniciarse, seguirse y terminar con resultados persistentes.
 
-### F4 — Contexto y continuidad
+### F4 — Memoria personal y continuidad
 
-- Usar conversaciones persistentes ya implementadas.
-- Definir qué estado de tarea debe sobrevivir a un reinicio.
-- Conectar memoria de producto solo cuando su persistencia real esté disponible.
-- Evitar duplicar información entre historial conversacional y estado de tarea.
+- Auditar y reutilizar modelos, propuestas, Gateway, procedencia, versionado, journal, checkpoints y adaptadores existentes de Memory Engine.
+- Completar persistencia canónica y ciclo mínimo de memoria personal sin abrir el Recovery Gate ni omitir CAM/Gateway.
+- Definir el contrato de contexto que entregue al LLM recuerdos autorizados, vigencia, procedencia e incertidumbre.
+- Mantener el historial conversacional separado de los recuerdos de producto.
+- Evaluar Cognee con datos sintéticos y versión/commit fijados; encapsularlo detrás de un adaptador Atlas.
+- Mantener la indexación Cognee derivada y reconciliable desde los registros canónicos de Atlas.
 
-**Criterio de salida:** Atlas puede continuar una tarea de prueba después de cerrar y volver a iniciar la consola.
+**Criterio de salida:** el Assistant recupera un recuerdo personal autorizado después de reiniciar, puede explicar su procedencia y lo utiliza para generar una respuesta contextual con el LLM.
 
-### F5 — Experiencia integrada de prueba
+### F4-O — Memoria operativa estructurada
 
-- Mejorar comandos y mensajes de estado.
-- Añadir ayuda contextual sobre capacidades disponibles.
-- Mostrar planes, progreso, resultados y errores de manera consistente.
-- Preparar escenarios completos reproducibles.
-- Ejecutar pruebas unitarias, de integración y manuales de extremo a extremo.
+- Definir eventos/citas, tareas, pendientes y recordatorios como registros estructurados con estados e historial.
+- Mantener el almacenamiento operativo separado de Cognee y de la transcripción conversacional.
+- Implementar servicios de consulta y mutación con validación de fechas, zona horaria, duplicados, conflictos y procedencia.
+- Preparar integración futura con Scheduler sin depender de que Telegram esté conectado.
 
-**Criterio de salida:** todos los escenarios de aceptación definidos para la versión de prueba se completan en un entorno limpio siguiendo la documentación.
+**Criterio de salida:** una cita o tarea registrada puede consultarse, cambiarse y recuperarse después de reiniciar; su estado no depende de resultados de búsqueda semántica.
+
+### F5 — Assistant contextual integrado
+
+- Conectar Assistant con el ensamblador de contexto, Memory Gateway, Cognee Adapter y servicios operativos.
+- Hacer que el LLM genere las respuestas naturales finales a partir de contexto autorizado y resultados verificables.
+- Para cambios de agenda/tareas, exigir propuesta estructurada, validación de aplicación y ejecución por el servicio responsable; después devolver el resultado al LLM para redactar la confirmación.
+- Pedir aclaraciones cuando falten datos o haya ambigüedad; no completar silenciosamente fechas, horarios o estados.
+- Mantener comportamiento honesto ante errores, resultados parciales o indisponibilidad de memoria.
+
+**Criterio de salida:** consultas, altas, modificaciones y cancelaciones cotidianas funcionan de extremo a extremo, con respuesta contextual generada por el modelo y estado persistente verificable.
 
 ## 5. Escenarios de aceptación iniciales
 
@@ -627,16 +666,16 @@ El historial SQLite de conversaciones sigue siendo la fuente de continuidad de c
 
 ## 12. Orden de integración y dependencias
 
-La secuencia de trabajo queda actualizada así:
+La secuencia de trabajo queda actualizada el 29 de noviembre de 2026:
 
-1. **Cycle 3.2 — contexto canónico y workspace confiable:** cerrar la identidad canónica de la consola, la selección de proyecto/entorno y el ownership/ruta confiable del workspace. No convertir la identidad sintética actual en autoridad.
-2. **F3 — Task Manager mínimo:** entidad durable, pasos secuenciales, estados, progreso, resultados, cancelación y recuperación conservadora de tareas interrumpidas.
-3. **F4 — continuidad + Memory Engine:** mantener el historial conversacional como historial; integrar memoria de producto mediante sus APIs autorizadas y persistencia real. Priorizar un flujo vertical pequeño de guardar/recuperar/invalidar con aislamiento y auditoría.
-4. **F5 — experiencia E2E del Assistant:** conectar interpretación, revisión, autorización, ejecución de capacidades locales, Task Manager, continuidad y presentación de resultados verificables. No marcar escritura como disponible hasta cerrar su frontera transaccional y de efectos.
-5. **Workstation W1/W2 — workspace persistente y contrato del runtime:** formalizar bindings y contrato de adaptador; evaluar Broker contra ese contrato sin habilitar aún operaciones Docker desde Assistant.
-6. **Broker integration — Core–Broker–runtime:** implementar el adaptador solo después de cerrar identidad/contexto, autorización exacta, contratos y política de ejecución; comenzar con perfiles de prueba estrechos y recursos descartables.
-7. **Bootstrap/privilege separation — B0–B7:** retomar la evaluación de separación de privilegios y bootstrap antes de conceder al servicio/helper nuevas capacidades privilegiadas. Candidate A no está aprobado; Candidate B sigue siendo alternativa de diseño. Recovery Gate permanece cerrado.
-8. **Consolidación de producto:** Project/Environment Manager completos, Skills Manager, Agents, Scheduler, Approval Manager, Event Collector, Notification Manager y Atlas Workstation multiplataforma, siguiendo sus dependencias.
+1. **Assistant/Memory audit:** revisar composición actual y definir contrato de contexto y respuesta LLM.
+2. **F4 — Memoria personal:** completar persistencia canónica y ciclo mínimo de recuerdos sobre Memory Engine; Gateway/CAM siguen siendo obligatorios.
+3. **Cognee Adapter:** fijar versión/commit, completar revisión estática y PoC aislada con datos sintéticos; después integrar capacidades seleccionadas.
+4. **F4-O — Memoria operativa:** definir e implementar almacenamiento estructurado y servicios para eventos, citas, tareas, pendientes, recordatorios e historial.
+5. **F5 — Assistant contextual:** ensamblar contexto autorizado, enviarlo al LLM y utilizar el modelo para respuestas naturales; para mutaciones, devolver al modelo el resultado verificado del servicio.
+6. **Validación local:** probar consultas, altas, cambios, cancelaciones, ambigüedad, duplicados, reinicios y recordatorios en Debian.
+7. **Telegram:** integrar texto y entrada de audio/transcripción cuando el núcleo local esté listo; respuesta de texto únicamente en esta etapa.
+8. **Otras líneas de Atlas:** Workstation, Broker, autoridad administrativa, Skills, Agents y autonomía general permanecen en sus hojas de ruta y no se amplían en paralelo salvo dependencias concretas aprobadas.
 
 ### Reglas de secuenciación
 
