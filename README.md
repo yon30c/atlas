@@ -40,14 +40,14 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Tareas y eventos personales MVP | **PR #31: SQLite V2, repositorio, manager y comandos explícitos; validación local pendiente** |\n| Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos y primera interpretación natural limitada; nuevas pruebas de intención pendientes** |\n| Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
 | Memory Engine como producto/paquete independiente | **Diseño parcialmente desacoplado; independencia ejecutable no demostrada** |
 
 ## Prioridad inmediata: asistente personal básico
 
-La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos mediante comandos explícitos; todavía no hay interpretación de agenda por lenguaje natural, notificaciones ni scheduler. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
+La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos por comandos y una primera capa de lenguaje natural: crear tareas/eventos mediante propuesta y confirmación, y consultar tareas/próximos eventos. Las notificaciones y el scheduler siguen pendientes. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
 
 Cognee, la integración completa de Memory Engine/Gateway/CAM, audio, Telegram, calendarios externos, agentes, Skills y autonomía general quedan aplazados. El MVP no ejecutará comandos arbitrarios ni SQL generado por el modelo; los borrados y cambios sensibles requerirán confirmación. El estado real y la secuencia están en [docs/status-current.md](docs/status-current.md) y [el diseño de integración](docs/design/personal-assistant-memory-integration.md).
 
@@ -57,7 +57,7 @@ La consola local y las conversaciones persistentes siguen siendo funcionales. El
 
 ## Prioridad de producto — asistente personal
 
-La prioridad vigente es convertir la consola local en un asistente personal cotidiano. La memoria personal inicial ya puede administrarse por comandos y los recuerdos pertinentes se incorporan al contexto de Ollama mediante recuperación local por palabras clave. PR #31 añade además gestión explícita de tareas y eventos en SQLite; la interpretación en lenguaje natural y las notificaciones quedan pendientes. Cognee y el Memory Engine avanzado están aplazados. La dirección y el estado están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
+La prioridad vigente es convertir la consola local en un asistente personal cotidiano. La memoria personal inicial ya puede administrarse por comandos y los recuerdos pertinentes se incorporan al contexto de Ollama mediante recuperación local por palabras clave. PR #31 añade gestión explícita de tareas y eventos en SQLite y una interpretación natural limitada para crear/listar, con confirmación previa a escrituras. Las notificaciones y el scheduler quedan pendientes. Cognee y el Memory Engine avanzado están aplazados. La dirección y el estado están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
 
 ## Documentación del proyecto
 
@@ -439,3 +439,18 @@ La rama de trabajo incorpora, además de la base conversacional y del trabajo de
 - Revisión adversarial: se corrigió la interpretación unsigned de UID/GID en `SO_PEERCRED`, se añadió una regresión pendiente de ejecución local y se aclaró el límite de confianza del digest en `authority.operation.status`. La revisión no habilita listener ni operaciones adicionales.
 
 **Límites:** el IPC no implica listener persistente, daemon, systemd, permisos definitivos del host, acceso directo del frontend a SQLite ni autorización para ejecutar mutaciones sobre la base real. Estos componentes tampoco habilitan por sí solos login público, endpoints, agentes en runtime, ejecución de herramientas, shell, Docker ni privilegios del host. PR #28 ya está integrado en `main`; PR #29 contiene la corrección del probe y los cambios documentales y fue integrado en `main` mediante `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`; la validación local corresponde al HEAD de código indicado arriba. No se ejecutaron pruebas desde GitHub durante las actualizaciones documentales. El detalle normativo está en [el contrato IPC](docs/contracts/local-authority-admin-ipc-atlas-admin-1.md), y el estado de trabajo y validación en [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). Para el checkpoint anterior de autoridad/almacenamiento, consulta [docs/status-current.md](docs/status-current.md); no confundirlo con el estado de esta rama.
+
+
+## Actualización — operaciones naturales de tareas y eventos (2026-11-29)
+
+La rama de trabajo de PR #31 añade una primera capa de lenguaje natural conectada a Ollama:
+
+- El intérprete devuelve JSON con un catálogo cerrado: none, clarification, create_task, create_event, list_tasks y list_events.
+- Atlas valida el JSON, los campos aplicables y las fechas; las fechas de eventos deben aparecer literalmente en el mensaje original y contener offset explícito.
+- Crear tarea/evento solo genera una propuesta en consola. SQLite se modifica únicamente después de que el propietario responda «sí»; «no» descarta la propuesta.
+- Consultar tareas abiertas y próximos eventos es de solo lectura.
+- La interpretación natural no permite completar, cancelar, borrar ni reprogramar; tampoco guarda vencimientos de tareas ni interpreta fechas relativas. Esas acciones siguen disponibles mediante los comandos explícitos cuando correspondan.
+- El clasificador se omite para mensajes que no parecen relacionados con agenda/tareas, para no añadir una llamada LLM a cada turno conversacional.
+- El modelo no recibe repositorios, SQL, comandos ni herramientas genéricas. El intérprete solo produce una propuesta de datos.
+
+**Validación:** el propietario informó 50 pruebas OK en Debian para el incremento anterior de memoria operativa. Las pruebas nuevas de interpretación, confirmación y composición CLI de esta capa natural todavía deben ejecutarse localmente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
