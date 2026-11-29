@@ -238,3 +238,19 @@ El resultado valida el alcance de ese HEAD. No prueba system-manager, separació
 PR [#29](https://github.com/yon30c/atlas/pull/29) fue marcado Ready for review e integrado en `main` mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`. La evidencia local comunicada corresponde al HEAD de código `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`: probe systemd user-manager `PASS` y suite `Ran 1590 tests in 34.753s — OK (skipped=1)`. Los commits posteriores del PR fueron documentales. No se ejecutaron pruebas desde GitHub ni se ha afirmado una nueva suite sobre el merge commit.
 
 La integración no habilita listener persistente, system-manager, separación de privilegios, operaciones administrativas ni transporte de producción. La activación systemd sobre filesystem sigue suspendida por la colisión destructiva observada. Los probes A y C permanecen pendientes como experimentos independientes.
+
+
+## Actualización — recuperación contextual de memoria personal (2026-11-29)
+
+PR #31 conecta ahora la memoria personal SQLite con el flujo conversacional existente:
+
+- ConversationContextProcessor recibe PersonalMemoryManager como fuente de consulta y busca recuerdos mediante hasta cinco términos no triviales del mensaje actual.
+- La recuperación es léxica por subcadena, no semántica. Se limita por defecto a cinco recuerdos y 1.600 caracteres por solicitud.
+- AssistantRequest.personal_memories transporta la proyección acotada hasta OllamaResponseGenerator.
+- Ollama recibe los recuerdos en un mensaje system separado, identificados como datos contextuales del usuario y no como instrucciones. El prompt indica usarlos solo si son pertinentes y confirmar detalles potencialmente desactualizados.
+- La misma composición de contexto se utiliza en respuestas normales y streaming.
+- El modelo no recibe herramientas de escritura sobre la memoria. Guardar y olvidar siguen siendo acciones explícitas mediante /remember y /forget <id> CONFIRM.
+
+**Validación local comunicada por el propietario:** el 2026-11-29 ejecutó 15 pruebas de test_personal_memory y test_local_console_composition; resultado OK. Las nuevas pruebas de recuperación en test_conversation_context y test_ollama_assistant se añadieron en este cambio y quedan pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Límites:** la búsqueda por palabras clave puede no encontrar sinónimos o paráfrasis; no es búsqueda semántica. El archivo de memoria personal aún no está incluido en el backup cifrado de conversaciones. Agenda, tareas y operaciones en lenguaje natural siguen pendientes.
