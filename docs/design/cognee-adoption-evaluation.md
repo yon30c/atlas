@@ -7,7 +7,7 @@
 
 ## 1. Objetivo
 
-Evaluar Cognee como base tecnológica candidata para determinadas capacidades de Atlas Memory Engine. La intención no es adoptar Cognee como sistema de memoria completo ni adaptar Atlas a su arquitectura. Primero se analizará el proyecto externo y, posteriormente, se conservarán o adaptarán únicamente los componentes que aporten valor a los requisitos de Atlas.
+Documentar y ejecutar la evaluación técnica necesaria para integrar Cognee, mediante un adaptador, como motor cognitivo de determinadas capacidades de Atlas Memory Engine. Atlas no adoptará Cognee como sistema de memoria completo ni adaptará su autoridad o contratos a la arquitectura externa. Primero se verificará la versión concreta y se seleccionarán únicamente los componentes que aporten valor a los requisitos de Atlas.
 
 La dirección aprobada es construir una solución de memoria propia de Atlas apoyada en Cognee mediante un adaptador, manteniendo Cognee intercambiable y evitando dependencias innecesarias. Cognee aporta capacidades cognitivas seleccionadas; Atlas conserva autoridad, identidad, scopes, CAM, propiedad, procedencia, versiones, aprobación, retención y olvido.
 
@@ -37,7 +37,7 @@ Cognee se presenta como un motor de memoria/conocimiento para aplicaciones de IA
 - Enriquecimiento y transformación de conocimiento mediante modelos.
 - Abstracciones para proveedores de modelos, almacenamiento y bases de datos.
 
-Estas capacidades son candidatas, no una lista de componentes ya aprobados. Deben verificarse en la versión concreta que se evalúe, incluyendo madurez, límites, configuración y dependencias transitivas.
+Estas capacidades son el conjunto inicial que se evaluará para su integración. La selección final de módulos y APIs depende de verificar la versión concreta, madurez, límites, configuración y dependencias transitivas.
 
 ## 4. Límites de autoridad: responsabilidades de Atlas
 
@@ -125,15 +125,16 @@ Responsabilidades:
 
 Los nombres y límites de los componentes son una arquitectura candidata. Se deberán contrastar con los módulos existentes de Memory Engine y evitar duplicar infraestructura ya implementada.
 
-## 7. Estrategias de reutilización a comparar
+## 7. Estrategia de reutilización aprobada
 
-### A. Dependencia externa + adaptador
+### A. Dependencia externa + adaptador Atlas (seleccionada)
 
 Consumir Cognee sin modificarlo y encapsularlo detrás de un adaptador Atlas.
 
-- Menor coste inicial.
-- Facilita actualizar o sustituir Cognee.
-- Preferida para la primera prueba de concepto, si los contratos existentes lo permiten.
+- Mantiene Cognee intercambiable.
+- Evita acoplar los contratos de Atlas a tipos internos del proveedor.
+- Permite limitar las capacidades y dependencias que se incorporan.
+- Es la estrategia aprobada para la primera integración.
 
 ### B. Fork personalizado
 
@@ -214,16 +215,17 @@ Solo después de aprobar el diseño:
 
 La PoC no se conectará al Assistant de producción ni se considerará autoridad de memoria.
 
-### Etapa 4 — Decisión de adaptación
+### Etapa 4 — Selección del conjunto integrado
 
-Con evidencia de las etapas anteriores, elegir entre:
+Con evidencia de las etapas anteriores:
 
-- Mantener Cognee externo con adaptador.
-- Crear un fork mantenido por Atlas.
-- Extraer selectivamente componentes.
-- Descartar Cognee si el coste, el acoplamiento o las limitaciones superan su valor.
+- Confirmar la versión/tag/commit fijado.
+- Seleccionar los módulos y APIs necesarios para ingesta, extracción de relaciones y recuperación semántica de memoria personal.
+- Registrar dependencias directas/transitivas, configuración local, licencias y obligaciones de atribución.
+- Documentar incompatibilidades y límites del adaptador.
+- Mantener la estrategia externa + adaptador; no crear un fork ni extraer módulos sin una necesidad demostrada.
 
-La decisión debe considerar funcionalidad, seguridad, licencias, mantenibilidad, rendimiento, portabilidad y coste de actualización.
+La evaluación puede bloquear una capacidad concreta si la versión elegida presenta un riesgo no mitigable, pero no reabre por defecto la decisión de usar Cognee.
 
 ### Etapa 5 — Integración progresiva con Atlas
 
@@ -262,7 +264,7 @@ La evaluación no se considerará terminada hasta poder responder con evidencia:
 
 ## 12. Relación con el roadmap de Atlas
 
-Esta evaluación es una actividad de diseño y desarrollo aislado asociada al subsistema transversal **Memory Engine** (sección 10 del roadmap funcional). No cambia por sí sola la prioridad inmediata de Cycle 3.2, Task Manager ni la secuencia de integración definida en la sección 12 del roadmap.
+Esta evaluación es una dependencia prioritaria del asistente personal, coordinada con la memoria personal del Memory Engine y con el dominio estructurado de memoria operativa. La integración se realizará por etapas y respetará las fronteras de identidad, autorización, persistencia y recuperación de Atlas.
 
 Puede avanzar en paralelo como análisis documental no privilegiado. La integración real con Assistant queda subordinada a los criterios de salida de Memory Engine y a las fronteras de identidad, autorización, persistencia y recuperación de Atlas.
 
@@ -276,4 +278,4 @@ Puede avanzar en paralelo como análisis documental no privilegiado. La integrac
 - Guía de estructura y contribución: `AGENTS.md`
 - Releases del proyecto: https://github.com/topoteretes/cognee/releases
 
-**Estado actual:** recomendación aprobada para iniciar análisis estático; no hay instalación, fork, extracción de código ni integración de Cognee en Atlas.
+**Estado actual:** estrategia Cognee + adaptador aprobada; inspección estática, fijación de versión y PoC aislada pendientes. No hay instalación ni integración de Cognee en Atlas.
