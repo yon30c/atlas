@@ -19,13 +19,16 @@ La prioridad inmediata es disponer de un asistente de texto local que resulte ú
 - SQLite local como almacenamiento estructurado; conversaciones, recuerdos y operaciones permanecen separados lógicamente.
 
 ### Orden de implementación
-1. Revisar composición SQLite, migraciones y arranque existentes; definir dónde añadir los repositorios MVP sin duplicar infraestructura.
-2. Implementar memoria personal mínima y explícita.
-3. Integrar recuperación de recuerdos al contexto conversacional.
-4. Implementar tareas, citas y eventos con servicios/repositories SQLite sencillos.
-5. Conectar propuestas estructuradas del modelo a validación y ejecución de esos servicios.
+1. **Completado en PR #31:** revisar composición y migraciones; mantener intacta la base/backup de conversaciones y añadir segundo SQLite.
+2. **Implementado en PR #31; validación local pendiente:** memoria personal explícita con `/remember`, `/memories`, `/forget <id> CONFIRM`.
+3. **Siguiente:** integrar recuperación limitada de recuerdos al contexto conversacional de Ollama, sin captura automática.
+4. Implementar tareas, citas y eventos con tablas y servicios sencillos en el segundo SQLite.
+5. Conectar propuestas estructuradas del modelo a validación y ejecución de operaciones permitidas.
 6. Devolver resultados verificados al LLM para redactar confirmaciones y respuestas.
-7. Ejecutar escenarios locales en Debian y actualizar evidencia/documentación.
+7. Validar escenarios cotidianos en Debian y actualizar evidencia/documentación.
+
+### Estado real del trabajo
+El primer incremento de memoria está en PR #31: almacenamiento SQLite separado, migración propia, repositorio/manager y comandos de consola. Todavía no está conectado al prompt de Ollama. Las pruebas unitarias se añadieron pero no han sido ejecutadas por el asistente. El backup de conversaciones no incluye el archivo de memoria.
 
 ### Decisiones de alcance
 - Cognee queda aplazado; no es dependencia ni bloqueo del MVP.
