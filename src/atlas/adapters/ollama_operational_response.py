@@ -76,7 +76,7 @@ class OllamaOperationalResponseFormatter:
         request = LLMRequest(
             model=self._model,
             messages=tuple(messages),
-            temperature=0.1,
+            temperature=0.65,
             max_tokens=256,
         )
         try:
