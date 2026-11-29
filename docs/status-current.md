@@ -17,37 +17,36 @@
 **Prioridad:** entregar primero un asistente personal local, básico y utilizable. No completar la arquitectura avanzada antes de tener valor funcional.
 
 ### Base existente
-- Consola local `python -m atlas`, Ollama y streaming.
+- Consola local python -m atlas, Ollama y streaming.
 - Conversaciones y mensajes persistidos en SQLite; recuperación de conversación activa y administración.
-- Contexto conversacional acotado que ya se envía al modelo.
-- PR #31 añade un archivo SQLite separado, comandos explícitos y recuperación contextual por palabras clave conectada al prompt de Ollama; la gestión por lenguaje natural sigue pendiente.
+- Historial durable y proyección acotada al modelo.
+- PR #31 añade un segundo SQLite local para recuerdos y agenda; la memoria personal se recupera por palabras clave y se incorpora al contexto de Ollama.
 
-### MVP acordado
-1. Mantener la consola y el adaptador Ollama actuales.
-2. Memoria personal básica: PR #31 incorpora `/remember`, `/memories`, `/forget <id> CONFIRM` y recuperación contextual léxica acotada para Ollama; captura explícita y borrado confirmado.
-3. Añadir tareas, citas y eventos en un segundo archivo SQLite local; mantener intactos el archivo y el backup actuales de conversaciones.
-4. Recuperar solo el contexto relevante para cada mensaje y entregarlo al LLM.
-5. Para operaciones: el modelo propone; la aplicación valida y ejecuta; el resultado verificado vuelve al modelo para redactar la respuesta.
-6. Mantener la interfaz inicial en texto y validar el uso cotidiano antes de ampliar canales.
+### MVP implementado en PR #31
+- Memoria personal explícita: /remember, /memories, /forget ID CONFIRM.
+- Recuperación contextual léxica acotada para respuestas normales y streaming.
+- Tareas/eventos con SQLite V2, repositorio, manager y comandos explícitos.
+- Primera interpretación natural limitada para crear tareas/eventos y consultar tareas/próximos eventos.
+- La creación natural muestra una propuesta y requiere «sí» antes de escribir. «No» descarta la propuesta.
+- El intérprete usa JSON de esquema cerrado; Atlas valida campos y fechas. El modelo no accede a SQLite, SQL, archivos ni herramientas.
 
-### Estado del primer incremento de memoria
-- Implementados en PR #31: modelo `PersonalMemoryEntry`, migración SQLite propia, repositorio, manager, preparación de archivo privado y comandos de consola.
-- El archivo por defecto es `personal-memory.sqlite3`, junto a la base de conversaciones; se puede cambiar con `ATLAS_PERSONAL_MEMORY_DB`.
-- La base de conversaciones y su backup no se modifican. El backup de recuerdos todavía no está implementado; no confundir ambos respaldos.
-- Se añadió `tests/unit/test_personal_memory.py`; está pendiente de ejecución local por el propietario. No se ejecutaron pruebas ni compilaciones desde GitHub.
+### Límites de la interpretación natural
+- No completa, cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
+- No interpreta fechas relativas ni vencimientos naturales de tareas. Un evento exige un ISO-8601 con offset escrito literalmente por el usuario.
+- No hay filtros naturales por día, notificaciones, recurrencias, scheduler ni calendarios externos.
+- El clasificador se ejecuta solo cuando el mensaje contiene indicios léxicos de agenda/tareas; el chat general sigue por el flujo conversacional normal.
+- La respuesta de éxito utiliza datos devueltos por el manager, no afirmaciones del modelo.
 
-### Límites mínimos
-- Datos locales y almacenamiento separado lógicamente para conversaciones, recuerdos personales y datos operativos.
+### Validación comunicada
+El propietario reportó Ran 50 tests in 0.070s — OK para el incremento anterior de memoria operativa. Las nuevas pruebas test_operational_intent.py, test_operational_assistant.py y la composición CLI de lenguaje natural quedan pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Límites transversales
+- Conversaciones, recuerdos y operaciones permanecen en archivos separados según el diseño; el archivo de memoria/agenda es distinto de la base conversacional.
+- El backup cifrado de conversaciones no incluye todavía el archivo de memoria/agenda.
 - No ejecutar comandos arbitrarios, no permitir SQL generado por el modelo y no dar acceso directo del modelo a los almacenes.
-- Confirmar antes de borrar recuerdos, cancelar eventos o aplicar cambios sensibles.
-- No afirmar éxito sin respuesta satisfactoria del servicio responsable.
+- Cognee, Memory Engine/Gateway/CAM para este flujo, audio/Telegram, calendarios externos, agentes, Skills y autonomía general siguen aplazados.
 
-### Aplazado
-Cognee; integración completa del Memory Engine, Memory Gateway y CAM para este flujo; audio/Telegram/voz; calendarios externos; agentes, Skills, autonomía general y expansión de herramientas. El trabajo avanzado existente se conserva, pero no bloquea el MVP.
-
-**Estado real en PR #31:** chat e historial existentes; memoria personal SQLite administrable por comandos y recuperación contextual por palabras clave conectada a Ollama. Agenda/tareas y operaciones en lenguaje natural siguen pendientes. El propietario validó localmente 15 pruebas del almacenamiento; las nuevas pruebas de recuperación están pendientes de ejecución local. No se ejecutaron pruebas desde GitHub.
-
-**Siguiente paso:** integrar recuerdos relevantes en el contexto de Ollama sin guardado automático; después avanzar a agenda y tareas.
+**Siguiente paso:** validar localmente la nueva capa natural en Debian; después corregir cualquier fallo antes de ampliar operaciones o añadir interpretación de fechas relativas.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
@@ -294,3 +293,10 @@ Se implementó una primera versión local de tareas y eventos personales sobre e
 
 ### Validación pendiente
 Se añadió `tests/unit/test_operational_memory.py` con pruebas para persistencia, completar, cancelar, reprogramar, fechas sin offset y comandos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. El propietario debe ejecutar la nueva prueba y las pruebas de memoria/CLI en Debian antes de considerar este incremento validado.
+
+
+## Actualización — primera integración natural de agenda (2026-11-29)
+
+PR #31 añade OllamaOperationalIntentInterpreter, OperationalIntent y ConsoleOperationalAssistant. El intérprete produce un JSON cerrado; Atlas solo acepta crear tarea, crear evento, listar tareas o listar próximos eventos (además de none/aclaración). Las escrituras requieren confirmación explícita en consola. El evento solo se acepta si su ISO-8601 con offset aparece literalmente en el texto original. No se infieren fechas relativas ni se guardan vencimientos naturales de tareas. Los mensajes no relacionados con agenda omiten la llamada clasificadora.
+
+El propietario informó 50 pruebas OK para el incremento previo. Las nuevas pruebas de esta capa aún están pendientes en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
