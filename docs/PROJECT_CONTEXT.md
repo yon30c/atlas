@@ -736,3 +736,18 @@ Se añadieron pruebas para el reconocimiento semanal independiente del modelo, s
 ### Siguiente paso
 
 Actualizar la rama en Debian y ejecutar las pruebas focalizadas de `test_operational_assistant.py`, `test_ollama_operational_response.py` y `test_local_console_composition.py`; compartir el resultado antes de ampliar el alcance.
+
+## Actualización — continuidad conversacional y personalidad de Atlas (2026-11-29)
+
+Principio acordado: **Atlas controla la verdad; Gemma controla la forma de expresarla.** No se deben construir árboles de frases para preguntas repetidas ni reglas que asignen una broma a cada número de repetición. La personalidad y la elección de palabras pertenecen al modelo; Atlas conserva la autoridad sobre los hechos, permisos y mutaciones.
+
+Implementación añadida en PR #31:
+- `ConsoleOperationalAssistant` obtiene el historial reciente (hasta 16 mensajes) de la conversación activa antes de responder a una consulta operativa y persiste el turno de usuario/respuesta en el mismo `SQLiteConversationRepository`.
+- `OllamaOperationalResponseFormatter` recibe el historial como mensajes conversacionales y, por separado, los hechos actuales de eventos o tareas recuperados por Atlas.
+- El prompt establece que el historial sirve para continuidad y referencias, pero no es fuente de verdad. Para fechas, horas, ubicaciones y registros actuales prevalecen los hechos verificados que Atlas acaba de recuperar.
+- El prompt permite ingenio y humor ligero cuando encajan, sin obligar a bromear ni utilizar respuestas prefabricadas. El prompt general de `OllamaResponseGenerator` adopta el mismo principio.
+- La temperatura general y la del formateador operativo se ajustaron a 0.65 para permitir una expresión menos rígida. Esta configuración afecta la redacción, no la autoridad ni la validación de operaciones.
+- Las consultas de eventos y tareas siguen siendo de solo lectura. El modelo no obtiene acceso a managers, repositorios, SQL ni herramientas. Preview, confirmación y validación de escrituras permanecen bajo control de Atlas.
+- Si Ollama no está disponible o produce una salida inválida, el adaptador devuelve control al fallback determinista basado en los hechos verificados.
+
+Se añadieron pruebas de historial conversacional, presentación de hechos de tareas y repetición de consultas semanales. **Pendientes de ejecución local por el propietario en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
