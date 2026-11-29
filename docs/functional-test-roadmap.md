@@ -799,3 +799,31 @@ Documentos de diseño: [auditoría 7B.6A](design/i3-2b-7b6a-lifecycle-write-boun
 Se añadió `tests/unit/test_operational_memory.py` para validar el almacenamiento y los casos de uso de tareas/eventos: persistencia, completar tareas, reprogramar y cancelar eventos, validación de fechas con offset, comandos y errores de tipo/no encontrado.
 
 **Pendiente de ejecución en Debian:** ejecutar esta prueba junto con las pruebas de memoria personal y composición de consola. No se han ejecutado pruebas desde GitHub. La nueva capacidad está en PR #31 y aún no debe etiquetarse como validada hasta recibir el resultado local.
+
+
+## Incremento — interpretación natural de tareas y eventos (2026-11-29)
+
+### Pruebas automatizadas añadidas
+- Parseo del catálogo cerrado de intenciones y rechazo de acciones/campos desconocidos.
+- Rechazo de JSON malformado, claves adicionales y fechas de evento sin offset.
+- Rechazo de fechas o ubicaciones de evento que el modelo no haya copiado literalmente del mensaje original.
+- Confirmación obligatoria para crear tareas/eventos; la propuesta no escribe antes de «sí».
+- «No» descarta la propuesta sin modificar SQLite.
+- Una propuesta pendiente no puede reemplazarse con otro mensaje.
+- Consultas de tareas son de solo lectura.
+- Los mensajes generales omiten el clasificador de intención.
+- Composición CLI: creación natural de tarea, confirmación y consulta posterior mediante el comando explícito.
+
+### Validación manual pendiente en Debian
+1. Escribir «Recuérdame comprar leche». Confirmar que Atlas muestra una propuesta y que no crea la tarea antes de responder.
+2. Responder «no» y comprobar con /tasks que no se creó.
+3. Repetir y responder «sí». Comprobar que /tasks muestra la tarea y su ID.
+4. Escribir «Agenda dentista 2026-12-01T09:00-04:00». Confirmar que solicita aprobación y que la cita se guarda solo después de «sí».
+5. Probar «Agenda dentista mañana a las nueve». Atlas debe pedir fecha/hora/offset explícitos y no crear un evento.
+6. Probar «Recuérdame pagar la factura mañana». Debe pedir aclaración porque el vencimiento natural de tareas aún no está soportado.
+7. Probar «¿Qué tareas tengo?» y «¿Qué eventos vienen?». Debe consultar SQLite sin modificar registros.
+8. Probar una conversación normal sin vocabulario de agenda. Debe ir directamente al chat normal sin una clasificación adicional.
+9. Probar comandos explícitos /task, /tasks, /event y /events para verificar que siguen funcionando.
+
+### Estado
+El propietario informó 50 pruebas OK para el incremento operativo anterior. Las nuevas pruebas de interpretación y composición natural todavía no han sido ejecutadas localmente. No se ejecutan pruebas ni workflows desde GitHub.
