@@ -15,10 +15,10 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 - Consola local, Ollama, streaming y modo offline informativo.
 - AtlasCore y AssistantService conectados en la composición local.
 - Historial de conversaciones persistido en SQLite y enviado al modelo con límites.
-- La memoria personal y operativa aún no están conectadas al flujo.
+- PR #31 añade memoria personal persistente y comandos explícitos en consola; la recuperación al prompt de Ollama y el uso mediante lenguaje natural siguen pendientes. Agenda y tareas siguen pendientes.
 
 ### Alcance MVP
-1. Memoria personal simple: guardar únicamente a petición o confirmación del propietario; listar/consultar y eliminar con confirmación.
+1. Memoria personal simple: primera entrega en PR #31 mediante `/remember`, `/memories` y `/forget <id> CONFIRM`; recuperación contextual pendiente.
 2. Agenda y eventos: crear, listar, consultar y cancelar registros estructurados.
 3. Tareas y pendientes: crear, listar, completar y cancelar/eliminar registros.
 4. Contexto: recuperar solo recuerdos y registros operativos relevantes para la solicitud actual.
@@ -26,17 +26,17 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 6. Respuestas: el LLM genera la respuesta final en lenguaje natural; no se afirma éxito sin resultado del servicio.
 
 ### Orden de implementación
-1. Inspección de composición y migraciones SQLite existentes.
-2. Diseño mínimo de tablas, repositorios y servicios separados para memoria personal y memoria operativa.
-3. Implementar y conectar memoria personal explícita.
-4. Implementar y conectar agenda/tareas.
-5. Integrar contexto recuperado y flujo de propuestas/resultados con Ollama.
-6. Validar escenarios locales cotidianos en Debian.
+1. **Primera entrega en PR #31:** segundo archivo SQLite, migración, modelo, repositorio, manager y comandos de memoria personal.
+2. Validar localmente la persistencia, consulta, filtrado, borrado y comandos en Debian.
+3. Integrar recuerdos relevantes al contexto de Ollama; no guardar automáticamente mensajes.
+4. Implementar y conectar agenda/tareas en el mismo archivo SQLite separado.
+5. Integrar propuestas/operaciones permitidas y resultados verificados con Ollama.
+6. Validar escenarios cotidianos completos en Debian.
 
 ### Aplazado deliberadamente
 Cognee y su adaptador; completar Memory Engine/Gateway/CAM; audio y Telegram; voz de salida; calendarios externos; agentes, Skills, ejecución general y autonomía avanzada. Los contratos y componentes avanzados se conservan sin debilitarlos. El MVP no los invoca ni se declara conforme a ellos.
 
-La implementación debe reutilizar la base SQLite existente cuando sea razonable, sin duplicar motores de base de datos ni introducir nuevas dependencias externas. No se ejecutarán comandos del sistema ni SQL arbitrario generado por el modelo. Borrados y cambios sensibles requieren confirmación.
+La implementación reutiliza el motor SQLite existente sin modificar el esquema ni el backup de conversaciones; el archivo de recuerdos es separado. El backup de ese segundo archivo todavía está pendiente. No se introducen dependencias externas nuevas. No se ejecutarán comandos del sistema ni SQL arbitrario generado por el modelo. Borrados y cambios sensibles requieren confirmación.
 
 ## 1. Dirección del producto
 
