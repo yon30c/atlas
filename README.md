@@ -40,7 +40,7 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos, creación/consulta natural por día/semana y finalización natural de tareas validada localmente; 133 pruebas focalizadas OK** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos, creación/consulta natural por día/semana y finalización natural validada (133 pruebas OK); cancelación natural de tareas implementada y pendiente de validación local** |
 | Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
@@ -48,7 +48,7 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 
 ## Prioridad inmediata: asistente personal básico
 
-La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos por comandos y una capa de lenguaje natural: crear tareas/eventos mediante propuesta y confirmación, consultar por día/semana y, en el último incremento, proponer la finalización de una tarea por título literal con coincidencia exacta y confirmación. La finalización natural quedó validada localmente con 133 pruebas OK. Las notificaciones y el scheduler siguen pendientes. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
+La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos por comandos y una capa de lenguaje natural: crear tareas/eventos mediante propuesta y confirmación, consultar por día/semana, finalizar tareas y, en el incremento actual, cancelar una tarea por título literal con coincidencia exacta y confirmación. La finalización natural quedó validada localmente con 133 pruebas OK; la cancelación natural está implementada y espera validación local. Las notificaciones y el scheduler siguen pendientes. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
 
 Cognee, la integración completa de Memory Engine/Gateway/CAM, audio, Telegram, calendarios externos, agentes, Skills y autonomía general quedan aplazados. El MVP no ejecutará comandos arbitrarios ni SQL generado por el modelo; los borrados y cambios sensibles requerirán confirmación. El estado real y la secuencia están en [docs/status-current.md](docs/status-current.md) y [el diseño de integración](docs/design/personal-assistant-memory-integration.md).
 
@@ -446,16 +446,24 @@ La rama de trabajo incorpora, además de la base conversacional y del trabajo de
 
 La rama de trabajo de PR #31 añade una primera capa de lenguaje natural conectada a Ollama:
 
-- El intérprete devuelve JSON con un catálogo cerrado: none, clarification, create_task, create_event, list_tasks, list_events y complete_task.
+- El intérprete devuelve JSON con un catálogo cerrado: none, clarification, create_task, create_event, list_tasks, list_events, complete_task y cancel_task.
 - Atlas valida el JSON, los campos aplicables y las fechas; las fechas de eventos deben aparecer literalmente en el mensaje original y contener offset explícito.
 - Crear tarea/evento solo genera una propuesta en consola. SQLite se modifica únicamente después de que el propietario responda «sí»; «no» descarta la propuesta.
 - Consultar tareas abiertas y próximos eventos es de solo lectura.
-- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. También permite crear tareas con vencimientos relativos o ISO-8601 explícitos, siempre con confirmación. Permite consultar tareas y eventos abiertos por día relativo y semana ISO. La finalización natural de tareas se añadió posteriormente: requiere título literal, coincidencia exacta y única y confirmación; cancelar, borrar y reprogramar siguen sin estar disponibles en lenguaje natural.
+- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. También permite crear tareas con vencimientos relativos o ISO-8601 explícitos, siempre con confirmación. Permite consultar tareas y eventos abiertos por día relativo y semana ISO. La finalización y cancelación natural de tareas requieren título literal, coincidencia exacta y única y confirmación. La cancelación se añadió en el incremento actual y está pendiente de validación local; cancelar eventos, borrar registros y reprogramar siguen fuera del lenguaje natural.
 - El clasificador se omite para mensajes que no parecen relacionados con agenda/tareas, para no añadir una llamada LLM a cada turno conversacional.
 - El modelo no recibe repositorios, SQL, comandos ni herramientas genéricas. El intérprete solo produce una propuesta de datos.
 
 **Validación:** el propietario informó 50 pruebas OK en Debian para el incremento anterior de memoria operativa. Para el incremento posterior de consultas por día/semana, el propietario reportó 127 pruebas OK en Debian. El propietario reportó 133 pruebas OK en Debian para el incremento de finalización natural de tareas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
+
+### Cancelación natural de tareas — 2026-11-29
+
+El incremento actual añade `cancel_task` al catálogo cerrado de intenciones. Ollama solo copia un título literal del mensaje; Atlas consulta tareas abiertas y exige una coincidencia exacta y única. No utiliza coincidencia parcial ni fuzzy matching. Sin coincidencia o con títulos duplicados, no se propone ninguna mutación.
+
+Con una coincidencia única, Atlas muestra el título y el ID y espera «sí»/«no». Al confirmar, `OperationalMemoryManager.cancel_open_task` vuelve a comprobar que el registro sea una tarea y continúe abierta. La cancelación natural no se aplica a eventos, no elimina registros y no permite que Ollama genere IDs ni acceda al almacenamiento.
+
+**Estado:** implementación y pruebas añadidas en PR #31; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 ## Actualización — fechas relativas en la agenda (2026-11-29)
 
