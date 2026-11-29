@@ -181,7 +181,7 @@ Se amplía la consulta natural de agenda con periodos semanales, manteniendo el 
 Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 
-## Finalización natural de tareas — 2026-11-29\n## Cancelación natural de tareas — 2026-11-29
+## Cancelación natural de tareas — 2026-11-29
 
 Se incorpora `cancel_task` al catálogo cerrado de intenciones. El intérprete copia un título literal del mensaje original y no genera IDs. Atlas consulta exclusivamente tareas abiertas y exige una coincidencia exacta y única; cero coincidencias, títulos duplicados o un conjunto de resultados demasiado grande no producen cambios.
 
@@ -189,7 +189,7 @@ Con una coincidencia única, Atlas muestra título e ID y solicita confirmación
 
 No se extiende la operación a eventos, borrado físico ni reprogramación. Ollama no accede a SQLite ni decide identificadores.
 
-**Estado:** implementación y pruebas añadidas en PR #31; pendiente de validación local en Debian. La evidencia anterior de 133 pruebas OK corresponde al incremento de finalización natural, no a esta cancelación.
+**Validación local comunicada por el propietario (2026-11-29):** 59 pruebas de `test_operational_*.py` y 14 de `test_local_console_composition.py`, ambas con `OK` en Debian. Las 133 pruebas OK anteriores corresponden al incremento de finalización natural.
 
 
 
