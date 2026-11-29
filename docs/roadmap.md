@@ -6,19 +6,33 @@
 
 Este documento registra el orden acordado para completar Atlas. Se actualiza al cerrar cada fase con evidencia verificable. El 16 de noviembre de 2026 el propietario cambió la prioridad: pausar el endurecimiento avanzado de seguridad y concentrar el trabajo inmediato en un Atlas funcional de prueba. Los estados describen el trabajo real implementado, no solamente diseños, contratos o planes.
 
-## Prioridad vigente — asistente personal y memoria (29-11-2026)
+## Prioridad vigente — MVP del asistente personal (29-11-2026)
 
-El siguiente incremento de producto es hacer funcionar el Assistant como asistente personal, priorizando memoria personal y operativa. El LLM configurado debe generar las respuestas naturales finales con contexto autorizado y resultados reales; la aplicación mantiene validación, autorización y ejecución.
+La prioridad inmediata es disponer de un asistente de texto local que resulte útil en tareas cotidianas. Se reutilizarán la consola, el adaptador Ollama y el almacenamiento SQLite de conversaciones ya implementados. No se exige terminar la arquitectura avanzada de memoria antes de entregar el MVP.
 
-Decisiones aprobadas:
-- Cognee mediante adaptador Atlas para procesamiento semántico, grafo y recuperación; no es autoridad ni fuente canónica.
-- Memoria operativa estructurada y separada de Cognee para agenda, citas, tareas, pendientes y recordatorios.
-- Memory Engine de Atlas conserva la autoridad y ciclo de vida de memoria personal.
-- Telegram queda como canal posterior de texto/entrada de audio; la voz de salida se aplaza.
+### Alcance del MVP
+- Chat natural con historial persistente y contexto conversacional.
+- Memoria personal simple: guardar por solicitud/confirmación del propietario, consultar y eliminar.
+- Agenda básica: crear, listar, consultar y cancelar citas/eventos con confirmación cuando corresponda.
+- Tareas y pendientes: crear, listar, completar y eliminar/cancelar con confirmación.
+- Respuestas naturales redactadas por el LLM con contexto recuperado y resultados reales de servicios.
+- SQLite local como almacenamiento estructurado; conversaciones, recuerdos y operaciones permanecen separados lógicamente.
 
-Orden inmediato: auditoría Assistant/Memory → contrato de contexto/respuesta LLM → memoria personal durable → evaluación aislada y adaptador Cognee → memoria operativa estructurada → integración contextual LLM → validación local en Debian.
+### Orden de implementación
+1. Revisar composición SQLite, migraciones y arranque existentes; definir dónde añadir los repositorios MVP sin duplicar infraestructura.
+2. Implementar memoria personal mínima y explícita.
+3. Integrar recuperación de recuerdos al contexto conversacional.
+4. Implementar tareas, citas y eventos con servicios/repositories SQLite sencillos.
+5. Conectar propuestas estructuradas del modelo a validación y ejecución de esos servicios.
+6. Devolver resultados verificados al LLM para redactar confirmaciones y respuestas.
+7. Ejecutar escenarios locales en Debian y actualizar evidencia/documentación.
 
-La línea de autoridad administrativa/IPC y otros subsistemas no se elimina, pero deja de ser la prioridad inmediata de producto.
+### Decisiones de alcance
+- Cognee queda aplazado; no es dependencia ni bloqueo del MVP.
+- El Memory Engine avanzado y sus fronteras Gateway/CAM se conservan como trabajo futuro. El MVP no debe fingir que cumple el contrato avanzado ni acceder de forma directa a sus componentes protegidos.
+- Audio, Telegram, voz de salida, calendarios externos, agentes, Skills y autonomía general quedan aplazados.
+- Se mantienen precauciones básicas: no comandos arbitrarios, no SQL directo del modelo y confirmación para borrados/cambios sensibles.
+- El modelo genera lenguaje natural; la aplicación mantiene validación, ejecución y evidencia de resultados.
 
 ## Reglas de seguimiento
 
