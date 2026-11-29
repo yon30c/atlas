@@ -78,4 +78,14 @@ class OperationalMemoryTests(unittest.TestCase):
         with self.assertRaises(NotFoundError):
             self.manager.get("00000000-0000-4000-8000-000000000000")
 
+    def test_task_command_cannot_cancel_an_event(self):
+        event = self.manager.create_event("Reunión", datetime(2026, 12, 2, 9, tzinfo=timezone.utc))
+        with self.assertRaises(ContractError):
+            self.manager.cancel_task(event.entry_id)
+
+    def test_event_command_cannot_cancel_a_task(self):
+        task = self.manager.create_task("Pendiente")
+        with self.assertRaises(ContractError):
+            self.manager.cancel_event(task.entry_id)
+
 if __name__ == "__main__": unittest.main()
