@@ -45,7 +45,7 @@
 ### Aplazado
 Cognee; integración completa del Memory Engine, Memory Gateway y CAM para este flujo; audio/Telegram/voz; calendarios externos; agentes, Skills, autonomía general y expansión de herramientas. El trabajo avanzado existente se conserva, pero no bloquea el MVP.
 
-**Estado real:** el chat y el historial sí están implementados. Memoria personal MVP, agenda/tareas y su integración con el Assistant siguen pendientes. Esta rama contiene cambios documentales; no se ejecutaron pruebas, compilaciones ni workflows.
+**Estado real en PR #31:** chat e historial existentes; primer incremento de memoria personal implementado por comandos y almacenamiento SQLite separado. La recuperación contextual, agenda/tareas y operaciones en lenguaje natural siguen pendientes. Se añadieron pruebas unitarias pero no se ejecutaron desde GitHub; validación local pendiente del propietario.
 
 **Siguiente paso:** integrar recuerdos relevantes en el contexto de Ollama sin guardado automático; después avanzar a agenda y tareas.
 
