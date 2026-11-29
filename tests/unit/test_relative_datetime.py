@@ -48,6 +48,24 @@ class RelativeDateTimeResolverTests(unittest.TestCase):
         self.assertEqual(start.isoformat(), "2026-12-04T00:00:00-04:00")
         self.assertEqual(end.isoformat(), "2026-12-05T00:00:00-04:00")
 
+    def test_this_week_uses_monday_to_next_monday_local_boundaries(self):
+        start, end = self.resolver.resolve_date_range("esta semana")
+        self.assertEqual(start.isoformat(), "2026-11-23T00:00:00-04:00")
+        self.assertEqual(end.isoformat(), "2026-11-30T00:00:00-04:00")
+
+    def test_next_week_accepts_common_literal_variants(self):
+        expected = ("2026-11-30T00:00:00-04:00", "2026-12-07T00:00:00-04:00")
+        for expression in ("la próxima semana", "la proxima semana", "la semana que viene"):
+            with self.subTest(expression=expression):
+                start, end = self.resolver.resolve_date_range(expression)
+                self.assertEqual((start.isoformat(), end.isoformat()), expected)
+
+    def test_week_range_rejects_unsupported_periods(self):
+        for expression in ("este mes", "las próximas dos semanas", "esta semana a las nueve"):
+            with self.subTest(expression=expression):
+                with self.assertRaises(ContractError):
+                    self.resolver.resolve_date_range(expression)
+
     def test_date_range_rejects_hour_filter(self):
         with self.assertRaises(ContractError):
             self.resolver.resolve_date_range("mañana a las nueve")
