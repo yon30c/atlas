@@ -44,6 +44,17 @@ class RelativeDateTimeResolver:
         self.timezone_name = timezone_name.strip()
         self._clock = clock
 
+    def resolve_due_date(self, expression: str) -> datetime:
+        """Resuelve un vencimiento; una fecha sin hora vence al final del día local."""
+        if not isinstance(expression, str) or not expression.strip():
+            raise ContractError("falta la expresión del vencimiento")
+        if _TIME_PATTERN.search(expression):
+            return self.resolve(expression)
+        if _DATE_PATTERN.search(expression) is None:
+            raise ContractError("indica una fecha relativa reconocida para el vencimiento")
+        # La política explícita para fechas sin hora es 23:59 de la zona local.
+        return self.resolve(f"{expression.strip()} a las 23:59")
+
     def resolve(self, expression: str) -> datetime:
         """Devuelve un datetime aware; rechaza expresiones incompletas o ambiguas."""
         if not isinstance(expression, str) or not expression.strip():
