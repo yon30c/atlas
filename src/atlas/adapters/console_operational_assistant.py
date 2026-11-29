@@ -1,5 +1,5 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -92,7 +92,7 @@ class ConsoleOperationalAssistant:
             value = value.astimezone(ZoneInfo(self._date_resolver.timezone_name))
             timezone_label = ""
         else:
-            value = value.astimezone()
+            value = value.astimezone(timezone.utc)
         hour = value.hour % 12 or 12
         meridiem = "a. m." if value.hour < 12 else "p. m."
         return (
