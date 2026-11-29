@@ -7,15 +7,20 @@ from uuid import uuid4
 
 from atlas.adapters.console import run_console
 from atlas.adapters.console_conversations import ConversationConsoleCommands
+from atlas.adapters.console_personal_memory import PersonalMemoryConsoleCommands
 from atlas.adapters.ollama import OllamaProvider
 from atlas.adapters.ollama_assistant import OllamaResponseGenerator
-from atlas.adapters.sqlite import SQLiteConversationRepository, SQLiteDatabase
+from atlas.adapters.sqlite import (
+    SQLiteConversationRepository, SQLiteDatabase,
+    SQLitePersonalMemoryRepository, prepare_personal_memory_database_path,
+)
 from atlas.adapters.sqlite.conversation_backup import ConversationBackup
 from atlas.adapters.sqlite.conversation_export import ConversationExport
 from atlas.adapters.sqlite.conversation_storage import prepare_conversation_database_path
 from atlas.adapters.system_clock import SystemClock
 from atlas.application import AtlasCore, ConversationContextProcessor
 from atlas.application.conversation_manager import ConversationManager
+from atlas.application.personal_memory_manager import PersonalMemoryManager
 from atlas.assistant.conversation import Conversation, ConversationStatus
 from atlas.assistant.local_console import LocalConsoleRequestFactory, LocalModeResponseGenerator
 from atlas.assistant.service import AssistantService
@@ -35,6 +40,7 @@ def main(
     user_id: str | None = None, provider: LLMProvider | None = None,
     model: str | None = None, ollama_url: str | None = None,
     conversation_db_path: str | Path | None = None,
+    personal_memory_db_path: str | Path | None = None,
 ) -> None:
     """Inicia Atlas con historial SQLite privado, gestión y backup cifrado.
 
@@ -65,6 +71,26 @@ def main(
     export = ConversationExport(repository)
     handler = ConversationConsoleCommands(manager, request_factory, backup, export)
 
+    selected_memory_path = personal_memory_db_path
+    if selected_memory_path is None:
+        selected_memory_path = os.environ.get("ATLAS_PERSONAL_MEMORY_DB")
+    if selected_memory_path is None:
+        selected_memory_path = database_path.with_name("personal-memory.sqlite3")
+    memory_path = prepare_personal_memory_database_path(selected_memory_path)
+    if memory_path.resolve() == database_path.resolve():
+        raise ValueError("la base de memoria personal debe ser distinta de la base de conversaciones")
+    memory_database = SQLiteDatabase(memory_path)
+    memory_repository = SQLitePersonalMemoryRepository(memory_database)
+    memory_repository.initialize()
+    memory_manager = PersonalMemoryManager(memory_repository, clock)
+    memory_handler = PersonalMemoryConsoleCommands(memory_manager)
+
+    def handle_command(content: str) -> str | None:
+        result = memory_handler.handle(content)
+        if result is not None:
+            return result
+        return handler.handle(content)
+
     if os.environ.get("ATLAS_MODE", "").strip().casefold() == "offline":
         generator = LocalModeResponseGenerator()
     else:
@@ -80,7 +106,7 @@ def main(
         max_message_chars=DEFAULT_CONVERSATION_MESSAGE_CHARS,
     )
     core = AtlasCore(request_factory=request_factory, assistant=processor)
-    options = {"input_fn": input_fn, "output_fn": output_fn, "command_handler": handler.handle}
+    options = {"input_fn": input_fn, "output_fn": output_fn, "command_handler": handle_command}
     if write_fn is not None:
         options["write_fn"] = write_fn
     run_console(core, **options)
