@@ -209,3 +209,21 @@ Atlas consulta únicamente eventos abiertos, exige una coincidencia exacta y ún
 No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/ubicación/duración, ni reprogramación ambigua o por coincidencia parcial. No se añade migración ni dependencia.
 
 **Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Continuidad de consultas semanales y respuestas naturales — 2026-11-29
+
+La consulta de semanas ya no depende exclusivamente de la extracción del LLM:
+
+- Para preguntas explícitas que mencionan eventos/citas o tareas/pendientes junto con una expresión semanal admitida, `ConsoleOperationalAssistant` construye una intención read-only local. La expresión temporal se captura literalmente del mensaje y se entrega al resolvedor existente; no se amplía la gramática temporal ni se calculan fechas en el modelo.
+- La instancia conserva el último tipo de consulta (`list_events` o `list_tasks`) para interpretar seguimientos breves como «¿Y para la próxima semana?». El contexto dura únicamente mientras viva la instancia, se limpia ante mensajes no relacionados o intenciones distintas y no representa memoria persistente ni autorización.
+
+### Redacción de resultados de eventos
+
+`OllamaOperationalResponseFormatter` recibe solo la pregunta, el periodo y una proyección de los eventos que Atlas ya recuperó: título, fecha/hora local y ubicación. No tiene acceso al manager, repositorio, SQL ni herramientas. Su prompt exige ceñirse a esos hechos, no inventar información y no mostrar IDs ni timestamps UTC.
+
+La aplicación convierte las horas a `ATLAS_TIMEZONE` antes de enviarlas al redactor. Sin zona configurada, se conserva una presentación UTC explícita. Si Ollama falla o no devuelve texto válido, se usa un fallback determinista natural construido desde los mismos datos.
+
+La redacción no cambia el resultado de la consulta ni concede autoridad. La lectura sigue siendo read-only; las escrituras mantienen su flujo existente de preview, confirmación explícita y manager.
+
+**Validación:** se añadieron pruebas unitarias para el reconocimiento determinista de semanas, continuidad de seguimiento, presentación local y formateador Ollama. Pendiente de ejecución por el propietario en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
