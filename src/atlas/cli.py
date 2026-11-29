@@ -106,6 +106,7 @@ def main(
         assistant=service, history_store=repository,
         max_history_turns=DEFAULT_CONVERSATION_HISTORY_TURNS,
         max_message_chars=DEFAULT_CONVERSATION_MESSAGE_CHARS,
+        personal_memory_store=memory_manager,
     )
     core = AtlasCore(request_factory=request_factory, assistant=processor)
     options = {"input_fn": input_fn, "output_fn": output_fn, "command_handler": handle_command}
