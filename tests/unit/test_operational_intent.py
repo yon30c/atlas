@@ -62,6 +62,22 @@ class OperationalIntentTests(unittest.TestCase):
                 "complete_task", title="Pagar factura", due_at="mañana",
             )
 
+    def test_cancel_task_requires_literal_title_and_no_other_fields(self):
+        raw = '{"action":"cancel_task","title":"Pagar factura","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}'
+        intent = OperationalIntent.from_json(
+            raw, user_text="Cancela la tarea Pagar factura",
+        )
+        self.assertEqual(intent.action, "cancel_task")
+        self.assertEqual(intent.title, "Pagar factura")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="Cancela la tarea de electricidad",
+            )
+        with self.assertRaises(ContractError):
+            OperationalIntent(
+                "cancel_task", title="Pagar factura", location="Casa",
+            )
+
     def test_create_task_intent_is_parsed(self):
         raw = '{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}'
         intent = OperationalIntent.from_json(raw, user_text="Recuérdame comprar leche")
@@ -153,7 +169,7 @@ class OperationalIntentTests(unittest.TestCase):
         self.assertIsInstance(request, LLMRequest)
         self.assertEqual(request.temperature, 0.0)
         self.assertIn("Devuelve exclusivamente", request.messages[0].content)
-        self.assertIn("complete_task", request.messages[0].content)
+        self.assertIn("complete_task", request.messages[0].content)\n        self.assertIn("cancel_task", request.messages[0].content)
 
     def test_malformed_model_output_fails_closed(self):
         provider = FakeProvider("No puedo ayudar con eso")
