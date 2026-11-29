@@ -33,6 +33,20 @@ class RelativeDateTimeResolverTests(unittest.TestCase):
         self.assertEqual(midnight.isoformat(), "2026-11-30T00:00:00-04:00")
         self.assertEqual(noon.isoformat(), "2026-11-30T12:00:00-04:00")
 
+    def test_tomorrow_date_range_uses_local_midnight_boundaries(self):
+        start, end = self.resolver.resolve_date_range("mañana")
+        self.assertEqual(start.isoformat(), "2026-11-30T00:00:00-04:00")
+        self.assertEqual(end.isoformat(), "2026-12-01T00:00:00-04:00")
+
+    def test_weekday_date_range_resolves_next_weekday(self):
+        start, end = self.resolver.resolve_date_range("el viernes")
+        self.assertEqual(start.isoformat(), "2026-12-04T00:00:00-04:00")
+        self.assertEqual(end.isoformat(), "2026-12-05T00:00:00-04:00")
+
+    def test_date_range_rejects_unknown_period(self):
+        with self.assertRaises(ContractError):
+            self.resolver.resolve_date_range("esta semana")
+
     def test_task_due_date_without_time_defaults_to_end_of_local_day(self):
         result = self.resolver.resolve_due_date("mañana")
         self.assertEqual(result.isoformat(), "2026-11-30T23:59:00-04:00")
