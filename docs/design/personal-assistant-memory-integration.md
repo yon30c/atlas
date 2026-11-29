@@ -3,7 +3,13 @@
 > **Estado:** dirección de producto y arquitectura aprobada por el propietario el 29 de noviembre de 2026.
 > **Alcance inmediato:** asistente conversacional útil, memoria personal y memoria operativa.
 > **Base revisada:** main en 7614457b4a0c7437249b2d0379aff68812c789dd.
-> **Implementación:** pendiente. Este documento registra decisiones y prioridad; no afirma que Cognee esté instalado ni que los flujos estén integrados.
+> **Implementación:** parcial en PR #31. Existe memoria personal explícita por comandos; recuperación contextual, agenda/tareas y operaciones en lenguaje natural siguen pendientes. No afirma que Cognee esté instalado.
+
+## 1.1 Primer incremento implementado en PR #31
+
+Se añadió una memoria personal mínima y separada del historial conversacional: archivo `personal-memory.sqlite3`, migración propia, modelo `PersonalMemoryEntry`, repositorio SQLite, manager y comandos `/remember`, `/memories` y `/forget <id> CONFIRM`. El usuario decide qué texto se guarda; no hay captura automática.
+
+Este incremento aún no inyecta recuerdos en las solicitudes a Ollama, no interpreta órdenes de memoria en lenguaje natural y no incluye el archivo de recuerdos en el backup cifrado de conversaciones. Las pruebas unitarias se añadieron, pero su ejecución local está pendiente.
 
 ## 1. Objetivo de producto
 
