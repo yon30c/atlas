@@ -121,8 +121,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         output = []
         with tempfile.TemporaryDirectory() as temp_dir:
             database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
-            with patch.dict(os.environ, {}, clear=False):
-                os.environ.pop("ATLAS_MODE", None)
+            with patch.dict(os.environ, {"ATLAS_MODE": ""}):
                 main(
                     input_fn=lambda _prompt: next(inputs),
                     output_fn=output.append,
