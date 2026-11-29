@@ -7,7 +7,7 @@ from atlas.ports.llm import LLMMessage, LLMMessageRole, LLMRequest, LLMResponse
 _OPERATIONAL_INTENT_PROMPT = """Eres un clasificador de intención para Atlas.
 Tu única tarea es clasificar si el mensaje solicita crear o consultar tareas/eventos.
 No ejecutes nada, no inventes datos y no respondas con prosa.
-Devuelve exclusivamente un objeto JSON válido con exactamente estas cinco claves:
+Devuelve exclusivamente un objeto JSON válido con exactamente estas seis claves:
 {"action":"...","title":"","starts_at":"","time_expression":"","location":"","clarification":""}
 
 Acciones permitidas:
