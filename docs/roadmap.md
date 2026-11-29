@@ -36,7 +36,7 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 - Cognee, Memory Engine/Gateway/CAM, audio, Telegram, agentes, Skills y autonomía general siguen aplazados.
 
 ### Validación local comunicada
-El propietario informó 93 pruebas OK para fechas relativas de eventos. Las nuevas pruebas de vencimientos de tareas, contrato y composición CLI quedan pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
+El propietario informó 105 pruebas OK para fechas relativas de eventos y vencimientos de tareas. Las nuevas pruebas de consultas naturales por día, contrato y composición CLI quedan pendientes. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ## Reglas de seguimiento
 
