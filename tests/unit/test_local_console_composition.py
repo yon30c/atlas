@@ -165,18 +165,23 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         class ResponseProvider:
             def __init__(self):
                 self.requests = []
+                self.responses = [
+                    "La próxima semana tienes una cita con el dentista el jueves 3 de diciembre a las diez de la mañana.",
+                    "¡Sí, ya te lo había comentado! El jueves a las diez tienes tu cita con el dentista.",
+                ]
 
             def generate(self, request):
                 self.requests.append(request)
                 return LLMResponse(
                     provider="test",
                     model="test-model",
-                    content="La próxima semana tienes una cita con el dentista el jueves 3 de diciembre a las diez de la mañana.",
+                    content=self.responses.pop(0),
                 )
 
         provider = ResponseProvider()
         inputs = iter([
             "/event add 2026-12-03T10:00:00-04:00 | Cita en el dentista",
+            "¿Qué eventos tengo la próxima semana?",
             "¿Qué eventos tengo la próxima semana?",
             "/exit",
         ])
@@ -196,10 +201,24 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                     conversation_db_path=database_path,
                 )
 
-        self.assertEqual(len(provider.requests), 1)
+        self.assertEqual(len(provider.requests), 2)
         natural_response = next(item for item in output if "La próxima semana tienes una cita" in item)
+        repeated_response = next(item for item in output if "¡Sí, ya te lo había comentado!" in item)
         self.assertNotIn("+00:00", natural_response)
         self.assertNotIn("ID:", natural_response)
+        self.assertNotIn("+00:00", repeated_response)
+        self.assertNotIn("ID:", repeated_response)
+        repeated_messages = provider.requests[1].messages
+        self.assertTrue(any(
+            message.role.value == "user"
+            and "¿Qué eventos tengo la próxima semana?" in message.content
+            for message in repeated_messages
+        ))
+        self.assertTrue(any(
+            message.role.value == "assistant"
+            and "La próxima semana tienes una cita" in message.content
+            for message in repeated_messages
+        ))
 
     def test_main_creates_relative_event_using_explicit_timezone(self):
         class IntentProvider:
