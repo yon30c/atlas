@@ -21,6 +21,7 @@
 - **Memory Engine existente:** conservarlo como trabajo/fundación avanzada para una etapa posterior. No modificar ni debilitar sus contratos para acelerar el MVP.
 - **Validación:** se añadieron pruebas unitarias para persistencia, filtrado, borrado, permisos del archivo y comandos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub; la validación corresponde al propietario en Debian. El backup cifrado actual cubre solo conversaciones, no el nuevo archivo de recuerdos.
 - **Siguiente paso técnico:** integrar la recuperación de recuerdos al prompt de Ollama con un límite pequeño y sin captura automática; después implementar agenda/tareas estructuradas y conectar sus operaciones.
+- **Comando de ejecución:** `/remember texto`, `/memories [texto]`, `/forget ID CONFIRM`. Ruta predeterminada del archivo: `~/.local/state/atlas/personal-memory.sqlite3`; variable `ATLAS_PERSONAL_MEMORY_DB` para cambiarla. El backup cifrado existente todavía no cubre este archivo.
 - **Canales:** mantener la consola local como interfaz inicial. Telegram/audio se reconsideran cuando el asistente de texto esté estable.
 - **Autoridad/IPC:** conservar contratos y evidencia histórica; no son prioridad inmediata de producto.
 
