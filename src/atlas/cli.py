@@ -46,6 +46,7 @@ def main(
     """Inicia Atlas con historial SQLite privado, gestión y backup cifrado.
 
     ATLAS_CONVERSATION_DB permite seleccionar una base restaurada o alternativa.
+    ATLAS_PERSONAL_MEMORY_DB permite seleccionar el archivo de recuerdos personales.
     """
     clock = SystemClock()
     selected_db_path = conversation_db_path
