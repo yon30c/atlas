@@ -130,7 +130,7 @@ La rama PR #31 incorpora una primera integración con Ollama sin concederle acce
 - Mensajes sin indicios de agenda/tareas omiten la clasificación adicional y siguen al chat normal.
 - La primera interfaz natural no admite completar, cancelar, borrar, reprogramar ni consultas filtradas por fecha. La creación de tareas admite vencimiento opcional absoluto o relativo. Los comandos explícitos existentes siguen disponibles.
 
-La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Las fechas relativas quedan pendientes hasta definir una política explícita de zona horaria.
+La clasificación no es autorización. El modelo no recibe repositorios, SQL ni herramientas; el manager de Atlas ejecuta únicamente operaciones concretas después de validar la propuesta y recibir confirmación. Los eventos y vencimientos relativos usan una política explícita basada en ATLAS_TIMEZONE; las tareas sin hora vencen a las 23:59 locales.
 
 **Validación:** el propietario informó 50 pruebas OK para el incremento previo de memoria operativa. Las pruebas nuevas de esta integración quedan pendientes de ejecución local en Debian.
 
