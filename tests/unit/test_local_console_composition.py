@@ -97,8 +97,6 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertIn("modelo de lenguaje", "".join(written))
         self.assertEqual(output[-1], "Atlas: hasta luego.")
 
-
-
     def test_main_supplies_saved_personal_memory_to_ollama(self):
         class CapturingProvider:
             def __init__(self):
@@ -106,10 +104,12 @@ class LocalConsoleCompositionTests(unittest.TestCase):
 
             def generate(self, request):
                 self.requests.append(request)
+                if len(self.requests) == 1:
+                    content = '{"action":"none","title":"","starts_at":"","location":"","clarification":""}'
+                else:
+                    content = "Tu servidor se llama greed."
                 return LLMResponse(
-                    provider="test",
-                    model="test-model",
-                    content="Tu servidor se llama greed.",
+                    provider="test", model="test-model", content=content,
                 )
 
         provider = CapturingProvider()
@@ -133,9 +133,9 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                     conversation_db_path=database_path,
                 )
 
-        self.assertEqual(len(provider.requests), 1)
+        self.assertEqual(len(provider.requests), 2)
         system_messages = [
-            message.content for message in provider.requests[0].messages
+            message.content for message in provider.requests[1].messages
             if message.role.value == "system"
         ]
         self.assertEqual(len(system_messages), 2)
@@ -163,6 +163,43 @@ class LocalConsoleCompositionTests(unittest.TestCase):
             self.assertEqual(memory_path.stat().st_mode & 0o777, 0o600)
         self.assertTrue(any("Recuerdo guardado" in item for item in output))
         self.assertTrue(any("Mi ciudad es Santiago." in item for item in output))
+
+    def test_main_creates_task_from_natural_language_only_after_confirmation(self):
+        class IntentProvider:
+            def __init__(self):
+                self.requests = []
+
+            def generate(self, request):
+                self.requests.append(request)
+                return LLMResponse(
+                    provider="test",
+                    model="test-model",
+                    content='{"action":"create_task","title":"Comprar leche","starts_at":"","location":"","clarification":""}',
+                )
+
+        provider = IntentProvider()
+        inputs = iter([
+            "Recuérdame comprar leche",
+            "sí",
+            "/tasks",
+            "/exit",
+        ])
+        output = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            with patch.dict(os.environ, {"ATLAS_MODE": ""}):
+                main(
+                    input_fn=lambda _prompt: next(inputs),
+                    output_fn=output.append,
+                    user_id="test-user",
+                    provider=provider,
+                    model="test-model",
+                    conversation_db_path=database_path,
+                )
+        self.assertEqual(len(provider.requests), 1)
+        self.assertTrue(any("¿Confirmas?" in item for item in output))
+        self.assertTrue(any("Tarea creada" in item for item in output))
+        self.assertTrue(any("Comprar leche" in item for item in output))
 
 
 if __name__ == "__main__":
