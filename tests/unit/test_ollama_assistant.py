@@ -72,7 +72,7 @@ class OllamaResponseGeneratorTests(unittest.TestCase):
         )
         self.assertEqual(llm_request.messages[0].content, ATLAS_SYSTEM_PROMPT)
         self.assertEqual(llm_request.messages[1].content, "Hola, Atlas")
-        self.assertEqual(llm_request.temperature, 0.2)
+        self.assertEqual(llm_request.temperature, 0.65)
         self.assertEqual(llm_request.max_tokens, 512)
         self.assertIs(kind, AssistantResponseKind.INFORMATIONAL)
         self.assertEqual(content, "Hola. ¿En qué te ayudo?")
