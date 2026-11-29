@@ -427,7 +427,7 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
             )), date_resolver=resolver,
         )
         result = assistant.handle("¿Qué eventos tengo el viernes?")
-        self.assertIn("Eventos para el periodo consultado", result)
+        self.assertIn("No tienes eventos programados para el viernes", result)
         self.assertEqual(manager.list_calls[0]["kind"], "event")
         self.assertEqual(manager.list_calls[0]["from_at"], start)
         self.assertEqual(manager.list_calls[0]["until_at"], end)
@@ -463,10 +463,67 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
             )), date_resolver=resolver,
         )
         result = assistant.handle("¿Qué eventos tengo la próxima semana?")
-        self.assertIn("Eventos para el periodo consultado", result)
+        self.assertIn("No tienes eventos programados para la próxima semana", result)
         self.assertEqual(manager.list_calls[0]["from_at"], start)
         self.assertEqual(manager.list_calls[0]["until_at"], end)
         self.assertEqual(manager.created, [])
+
+    def test_explicit_weekly_event_query_does_not_depend_on_model_classification(self):
+        from datetime import datetime
+        manager = FakeManager()
+        interpreter = FakeInterpreter()
+        start = datetime.fromisoformat("2026-11-30T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-12-07T00:00:00-04:00")
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+        assistant = ConsoleOperationalAssistant(manager, interpreter, date_resolver=resolver)
+
+        result = assistant.handle("¿Qué eventos tengo la próxima semana?")
+
+        self.assertIn("No tienes eventos programados para la próxima semana", result)
+        self.assertEqual(interpreter.calls, [])
+        self.assertEqual(resolver.expressions, ["la próxima semana"])
+        self.assertEqual(manager.list_calls[0]["kind"], "event")
+
+    def test_weekly_follow_up_keeps_previous_event_query_context(self):
+        from datetime import datetime
+        manager = FakeManager()
+        interpreter = FakeInterpreter()
+        start = datetime.fromisoformat("2026-11-30T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-12-07T00:00:00-04:00")
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+        assistant = ConsoleOperationalAssistant(manager, interpreter, date_resolver=resolver)
+
+        assistant.handle("¿Qué eventos tengo esta semana?")
+        result = assistant.handle("¿Y para la proxima semana?")
+
+        self.assertIn("No tienes eventos programados para la proxima semana", result)
+        self.assertEqual(interpreter.calls, [])
+        self.assertEqual(resolver.expressions, ["esta semana", "la proxima semana"])
+        self.assertEqual([call["kind"] for call in manager.list_calls], ["event", "event"])
+
+    def test_event_query_uses_natural_local_time_without_technical_ids(self):
+        from datetime import datetime
+        manager = FakeManager()
+        event = SimpleNamespace(
+            kind="event", status="open", title="cita en el dentista",
+            entry_id="event-1", starts_at=datetime.fromisoformat("2026-12-03T14:00:00+00:00"),
+            due_at=None, location="",
+        )
+        manager.items.append(event)
+        start = datetime.fromisoformat("2026-11-30T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-12-07T00:00:00-04:00")
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(), date_resolver=resolver)
+
+        result = assistant.handle("¿Qué eventos tengo la próxima semana?")
+
+        self.assertIn("jueves 3 de diciembre de 2026", result)
+        self.assertIn("10:00 a. m.", result)
+        self.assertNotIn("event-1", result)
+        self.assertNotIn("+00:00", result)
 
     def test_relative_day_query_without_timezone_fails_closed(self):
         manager = FakeManager()
