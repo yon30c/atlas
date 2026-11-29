@@ -31,7 +31,7 @@
 - La fecha/hora resuelta se muestra antes de pedir confirmación. Solo «sí» guarda el evento.
 - Sin ATLAS_TIMEZONE, la operación falla de forma cerrada y pide configurar la zona.
 - Horas locales inexistentes o ambiguas por DST se rechazan; el usuario puede usar ISO-8601 con offset explícito.
-- Los vencimientos relativos de tareas ya están implementados; los filtros temporales naturales de consultas siguen pendientes.
+- Los vencimientos relativos de tareas y los filtros naturales por día concreto ya están implementados; los filtros por hora y periodos amplios siguen pendientes.
 
 ### Límites de la interpretación natural
 - No completa, cancela, borra ni reprograma registros en lenguaje natural; esas operaciones siguen en comandos explícitos.
@@ -43,7 +43,7 @@
 ### Validación local comunicada
 El propietario reportó 93 tests — OK para la integración de fechas relativas de eventos. Las pruebas del nuevo incremento de vencimientos de tareas están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** ejecutar en Debian las pruebas focalizadas de vencimientos relativos/absolutos de tareas, intención, asistente natural y composición CLI. Corregir cualquier fallo antes de ampliar la gramática.
+**Siguiente paso:** ejecutar en Debian las pruebas focalizadas de consultas naturales por día, contrato de intención, resolver, repositorio y composición CLI. Corregir cualquier fallo antes de ampliar la gramática.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
@@ -309,7 +309,7 @@ PR #31 amplía la integración natural para que las tareas puedan incluir un ven
 - `ConsoleOperationalAssistant` presenta el vencimiento resuelto y solicita confirmación. Solo «sí» ejecuta `create_task(due_at=...)`; «no» descarta sin escritura.
 - Las fechas absolutas requieren offset explícito. Sin `ATLAS_TIMEZONE`, los vencimientos relativos fallan de forma cerrada.
 - No se requiere migración: `OperationalEntry.due_at`, la columna SQLite y `OperationalMemoryManager.create_task(..., due_at=...)` ya existían.
-- No se añaden notificaciones, scheduler, recurrencias ni filtros naturales por fecha.
+- No se añaden notificaciones, scheduler, recurrencias ni filtros por hora o periodos amplios.
 
 Se añadieron pruebas para literalidad del vencimiento, fechas ISO, resolución al final del día, preservación de hora explícita, confirmación/declinación y composición CLI. **Estas nuevas pruebas están pendientes de ejecución local en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
