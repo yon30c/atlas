@@ -1,7 +1,6 @@
 # Estado vigente de Atlas
 
- > **HEAD de main observado al iniciar este incremento:** 7614457b4a0c7437249b2d0379aff68812c789dd.
-> **HEAD de main observado al iniciar este incremento:** `7614457b4a0c7437249b2d0379aff68812c789dd`.
+ > **HEAD de main observado al iniciar este incremento:** `7614457b4a0c7437249b2d0379aff68812c789dd`.
 > **Corte documental:** 29 de noviembre de 2026.
 > **Main actual:** PR #29 integrado mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b` (21-11-2026). La suite comunicada fue ejecutada sobre el HEAD de PR `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`, antes de los commits documentales y del merge; no se ha reportado una nueva ejecución sobre el merge commit.
 > **PR #29:** cerrado e integrado en `main`; HEAD probado `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`.
@@ -24,6 +23,7 @@
 - La creación natural presenta una propuesta y requiere «sí» antes de escribir; «no» descarta.
 - El intérprete devuelve JSON de esquema cerrado. Atlas valida y ejecuta casos de uso concretos.
 
+- PR #31 permanece abierto como Draft; último commit de código de fechas relativas: 1fcc78b6f2d62e10bbde0f0b950099d73b11551f.
 ### Fechas relativas de eventos — nuevo incremento
 - ATLAS_TIMEZONE configura explícitamente la zona horaria IANA para interpretar expresiones relativas; ejemplo: America/Santo_Domingo.
 - Expresiones iniciales: hoy, mañana, pasado mañana y días de la semana, combinados con una hora explícita como «a las nueve», «a las 15:30» o «a las 3 de la tarde».
