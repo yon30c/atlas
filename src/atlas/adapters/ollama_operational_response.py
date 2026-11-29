@@ -38,25 +38,66 @@ class OllamaOperationalResponseFormatter:
         events: tuple[dict[str, str], ...],
         history: tuple[ConversationMessage, ...] = (),
     ) -> str | None:
+        """Redacta una consulta de eventos a partir de hechos verificados."""
+        return self._format_records(
+            question=question,
+            period=period,
+            timezone_name=timezone_name,
+            record_name="events",
+            records=events,
+            history=history,
+        )
+
+    def format_tasks(
+        self,
+        *,
+        question: str,
+        period: str,
+        timezone_name: str,
+        tasks: tuple[dict[str, str], ...],
+        history: tuple[ConversationMessage, ...] = (),
+    ) -> str | None:
+        """Redacta una consulta de tareas a partir de hechos verificados."""
+        return self._format_records(
+            question=question,
+            period=period,
+            timezone_name=timezone_name,
+            record_name="tasks",
+            records=tasks,
+            history=history,
+        )
+
+    def _format_records(
+        self,
+        *,
+        question: str,
+        period: str,
+        timezone_name: str,
+        record_name: str,
+        records: tuple[dict[str, str], ...],
+        history: tuple[ConversationMessage, ...],
+    ) -> str | None:
         if not isinstance(question, str) or not question.strip():
             raise ContractError("question debe ser texto no vacío")
         if not isinstance(period, str):
             raise ContractError("period debe ser texto")
         if not isinstance(timezone_name, str) or not timezone_name.strip():
             raise ContractError("timezone_name debe ser texto no vacío")
-        if not isinstance(events, tuple) or any(
+        if record_name not in {"events", "tasks"}:
+            raise ContractError("record_name debe identificar eventos o tareas")
+        if not isinstance(records, tuple) or any(
             not isinstance(item, dict)
             or set(item) != {"title", "when", "location"}
             or any(not isinstance(value, str) for value in item.values())
-            for item in events
+            for item in records
         ):
-            raise ContractError("events debe contener únicamente hechos de evento validados")
+            raise ContractError("records debe contener únicamente hechos operativos validados")
         if not isinstance(history, tuple) or any(
             not isinstance(message, ConversationMessage) for message in history
         ):
             raise ContractError("history debe ser una tupla de mensajes conversacionales")
         facts = json.dumps(
-            {"period": period, "timezone": timezone_name, "events": events},
+            {"period": period, "timezone": timezone_name, record_name: records},
             ensure_ascii=False,
             separators=(",", ":"),
         )
@@ -71,7 +112,7 @@ class OllamaOperationalResponseFormatter:
         )
         messages.append(LLMMessage(
             LLMMessageRole.USER,
-            f"Pregunta actual: {question}\nHechos actuales verificados por Atlas: {facts}",
+            f"Pregunta actual: {question}\\nHechos actuales verificados por Atlas: {facts}",
         ))
         request = LLMRequest(
             model=self._model,
