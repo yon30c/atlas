@@ -11,6 +11,7 @@ class FakeManager:
         self.created = []
         self.completed = []
         self.cancelled = []
+        self.rescheduled = []
         self.items = []
         self.list_calls = []
 
@@ -41,6 +42,14 @@ class FakeManager:
             starts_at=starts_at, location=location,
         )
         self.created.append(item)
+        return item
+
+    def reschedule_event(self, entry_id, starts_at):
+        item = next(item for item in self.items if item.entry_id == entry_id)
+        if item.kind != "event" or item.status != "open":
+            raise ValueError("solo se pueden reprogramar eventos abiertos")
+        item.starts_at = starts_at
+        self.rescheduled.append((entry_id, starts_at))
         return item
 
     def list(self, *, kind=None, status=None, from_at=None, until_at=None):
@@ -477,6 +486,62 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertIsNone(assistant.handle("Hola, ¿cómo estás?"))
         self.assertEqual(interpreter.calls, [])
 
+
+
+    def test_reschedule_event_requires_exact_unique_match_and_confirmation(self):
+        from datetime import datetime
+        old_start = datetime.fromisoformat("2026-12-01T09:00:00-04:00")
+        new_start = datetime.fromisoformat("2026-12-02T10:00:00-04:00")
+        event = SimpleNamespace(kind="event", status="open", title="Dentista", entry_id="event-42", starts_at=old_start, due_at=None, location="Clínica")
+        manager = FakeManager()
+        manager.items.append(event)
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(OperationalIntent("reschedule_event", title="Dentista", starts_at="2026-12-02T10:00:00-04:00")))
+        proposal = assistant.handle("Reprograma Dentista para 2026-12-02T10:00:00-04:00")
+        self.assertIn("Actual: 2026-12-01T09:00:00-04:00", proposal)
+        self.assertIn("Nuevo inicio: 2026-12-02T10:00:00-04:00", proposal)
+        self.assertIn("event-42", proposal)
+        self.assertEqual(manager.rescheduled, [])
+        self.assertIn("Evento reprogramado", assistant.handle("sí"))
+        self.assertEqual(manager.rescheduled, [("event-42", new_start)])
+
+    def test_reschedule_event_relative_time_uses_resolver_and_decline_does_not_write(self):
+        from datetime import datetime
+        old_start = datetime.fromisoformat("2026-12-01T09:00:00-04:00")
+        new_start = datetime.fromisoformat("2026-12-02T10:00:00-04:00")
+        event = SimpleNamespace(kind="event", status="open", title="Dentista", entry_id="event-42", starts_at=old_start, due_at=None, location="")
+        manager = FakeManager()
+        manager.items.append(event)
+        resolver = FakeDateResolver(new_start)
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(OperationalIntent("reschedule_event", title="Dentista", time_expression="mañana a las diez")), date_resolver=resolver)
+        proposal = assistant.handle("Reprograma Dentista para mañana a las diez")
+        self.assertIn("America/Santo_Domingo", proposal)
+        self.assertEqual(resolver.expressions, ["mañana a las diez"])
+        self.assertIn("No se realizó ningún cambio", assistant.handle("no"))
+        self.assertEqual(manager.rescheduled, [])
+
+    def test_reschedule_event_rejects_missing_duplicate_or_closed_matches(self):
+        from datetime import datetime
+        start = datetime.fromisoformat("2026-12-01T09:00:00-04:00")
+        intent = OperationalIntent("reschedule_event", title="Dentista", starts_at="2026-12-02T10:00:00-04:00")
+        first = SimpleNamespace(kind="event", status="open", title="Dentista", entry_id="event-1", starts_at=start, due_at=None, location="")
+        manager = FakeManager()
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
+        self.assertIn("No encontré", assistant.handle("Reprograma Dentista para 2026-12-02T10:00:00-04:00"))
+        manager.items.extend([first, SimpleNamespace(kind="event", status="open", title="Dentista", entry_id="event-2", starts_at=start, due_at=None, location="")])
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
+        self.assertIn("varios eventos", assistant.handle("Reprograma Dentista para 2026-12-02T10:00:00-04:00"))
+        manager.items = [SimpleNamespace(kind="event", status="cancelled", title="Dentista", entry_id="event-1", starts_at=start, due_at=None, location="")]
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(intent))
+        self.assertIn("No encontré", assistant.handle("Reprograma Dentista para 2026-12-02T10:00:00-04:00"))
+
+    def test_reschedule_event_relative_time_without_timezone_fails_closed(self):
+        from datetime import datetime
+        event = SimpleNamespace(kind="event", status="open", title="Dentista", entry_id="event-42", starts_at=datetime.fromisoformat("2026-12-01T09:00:00-04:00"), due_at=None, location="")
+        manager = FakeManager()
+        manager.items.append(event)
+        assistant = ConsoleOperationalAssistant(manager, FakeInterpreter(OperationalIntent("reschedule_event", title="Dentista", time_expression="mañana a las diez")))
+        self.assertIn("ATLAS_TIMEZONE", assistant.handle("Reprograma Dentista para mañana a las diez"))
+        self.assertEqual(manager.rescheduled, [])
 
 if __name__ == "__main__":
     unittest.main()

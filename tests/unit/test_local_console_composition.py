@@ -364,5 +364,29 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertTrue(any("Comprar leche" in item for item in output))
 
 
+
+    def test_main_reschedules_event_naturally_only_after_confirmation(self):
+        class IntentProvider:
+            def __init__(self):
+                self.requests = []
+                self.responses = [
+                    '{"action":"create_event","title":"Dentista","starts_at":"2026-12-01T09:00:00-04:00","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}',
+                    '{"action":"reschedule_event","title":"Dentista","starts_at":"2026-12-02T10:00:00-04:00","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}',
+                ]
+            def generate(self, request):
+                self.requests.append(request)
+                return LLMResponse(provider="test", model="test-model", content=self.responses.pop(0))
+        provider = IntentProvider()
+        inputs = iter(["Agenda Dentista 2026-12-01T09:00:00-04:00", "sí", "Reprograma Dentista para 2026-12-02T10:00:00-04:00", "sí", "/events all", "/exit"])
+        output = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "atlas" / "conversations.sqlite3"
+            with patch.dict(os.environ, {"ATLAS_MODE": ""}):
+                main(input_fn=lambda _prompt: next(inputs), output_fn=output.append, user_id="test-user", provider=provider, model="test-model", conversation_db_path=database_path)
+        self.assertEqual(len(provider.requests), 2)
+        self.assertTrue(any("Actual:" in item and "Nuevo inicio:" in item for item in output))
+        self.assertTrue(any("Evento reprogramado" in item for item in output))
+        self.assertTrue(any("2026-12-02T14:00:00+00:00" in item for item in output))
+
 if __name__ == "__main__":
     unittest.main()

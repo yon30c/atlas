@@ -17,11 +17,12 @@ class ConsoleOperationalAssistant:
         "tengo que", "qué tengo", "que tengo", "próximos", "proximos", "vence", "vencen", "vencimiento", "vencimientos",
         "mis tareas", "my task", "my tasks", "schedule", "remind me",
         "completa", "completar", "completada", "completado", "termina la tarea", "finaliza la tarea", "cancela", "cancelar", "anula", "anular", "ya no necesito",
+        "reprograma", "reprogramar", "posponer", "mover la cita", "cambiar la hora", "cambiar fecha",
     )
 
     def __init__(self, manager: OperationalMemoryManager, interpreter, date_resolver=None) -> None:
         if any(not callable(getattr(manager, name, None)) for name in (
-            "create_task", "create_event", "list", "list_upcoming_events", "complete_task", "cancel_open_task",
+            "create_task", "create_event", "list", "list_upcoming_events", "complete_task", "cancel_open_task", "reschedule_event",
         )):
             raise ContractError("manager operativo inválido")
         if not callable(getattr(interpreter, "interpret", None)):
@@ -35,6 +36,7 @@ class ConsoleOperationalAssistant:
         self._pending_event_start: datetime | None = None
         self._pending_task_due: datetime | None = None
         self._pending_task_id: str | None = None
+        self._pending_event_id: str | None = None
 
     @staticmethod
     def _format(item) -> str:
@@ -51,10 +53,12 @@ class ConsoleOperationalAssistant:
             event_start = self._pending_event_start
             task_due = self._pending_task_due
             task_id = self._pending_task_id
+            event_id = self._pending_event_id
             self._pending = None
             self._pending_event_start = None
             self._pending_task_due = None
             self._pending_task_id = None
+            self._pending_event_id = None
             try:
                 if intent.action == "create_task":
                     item = self._manager.create_task(intent.title, due_at=task_due)
@@ -70,6 +74,9 @@ class ConsoleOperationalAssistant:
                 if intent.action == "cancel_task" and task_id is not None:
                     item = self._manager.cancel_open_task(task_id)
                     return f"Tarea cancelada: {self._format(item)}"
+                if intent.action == "reschedule_event" and event_id is not None and event_start is not None:
+                    item = self._manager.reschedule_event(event_id, event_start)
+                    return f"Evento reprogramado: {self._format(item)}"
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No se pudo guardar la propuesta: {exc}"
             return "La propuesta ya no está disponible."
@@ -78,6 +85,7 @@ class ConsoleOperationalAssistant:
             self._pending_event_start = None
             self._pending_task_due = None
             self._pending_task_id = None
+            self._pending_event_id = None
             return "De acuerdo. No se realizó ningún cambio."
         return "Hay una propuesta pendiente. Responde «sí» para confirmarla o «no» para descartarla."
 
@@ -131,8 +139,43 @@ class ConsoleOperationalAssistant:
             self._pending_event_start = None
             self._pending_task_due = None
             self._pending_task_id = task.entry_id
+            self._pending_event_id = None
             return (
                 f"{operation} tarea: {self._format(task)}\n"
+                "¿Confirmas? Responde «sí» o «no»."
+            )
+        if intent.action == "reschedule_event":
+            try:
+                items = self._manager.list(kind="event", status="open")
+                items = tuple(item for item in items if item.kind == "event" and item.status == "open")
+            except (AtlasError, ValueError, sqlite3.Error) as exc:
+                return f"No pude localizar el evento: {exc}"
+            if len(items) >= 50:
+                return "Hay demasiados eventos abiertos para identificar una coincidencia con seguridad. Usa /events y luego /event move con el ID."
+            matches = tuple(item for item in items if item.title.strip().casefold() == intent.title.strip().casefold())
+            if not matches:
+                return f"No encontré un evento abierto cuyo título sea exactamente «{intent.title}». Consulta /events para revisar los eventos disponibles."
+            if len(matches) > 1:
+                return f"Hay varios eventos abiertos llamados «{intent.title}». Consulta /events y usa /event move con el ID para elegir uno sin ambigüedad."
+            event = matches[0]
+            try:
+                if intent.starts_at:
+                    event_start = datetime.fromisoformat(intent.starts_at)
+                else:
+                    if self._date_resolver is None:
+                        return "Para interpretar fechas como «mañana» configura ATLAS_TIMEZONE con una zona IANA, por ejemplo America/Santo_Domingo."
+                    event_start = self._date_resolver.resolve(intent.time_expression)
+            except (AtlasError, ValueError) as exc:
+                return f"No pude resolver la nueva fecha del evento: {exc}"
+            self._pending = intent
+            self._pending_event_start = event_start
+            self._pending_task_due = None
+            self._pending_task_id = None
+            self._pending_event_id = event.entry_id
+            timezone_label = f" [{self._date_resolver.timezone_name}]" if intent.time_expression and self._date_resolver is not None else ""
+            return (
+                f"Reprogramar evento: {event.title} | Actual: {event.starts_at.isoformat()} "
+                f"| Nuevo inicio: {event_start.isoformat()}{timezone_label} | ID: {event.entry_id}\n"
                 "¿Confirmas? Responde «sí» o «no»."
             )
         if intent.action == "list_tasks":
@@ -192,6 +235,7 @@ class ConsoleOperationalAssistant:
             self._pending_event_start = None
             self._pending_task_due = task_due
             self._pending_task_id = None
+            self._pending_event_id = None
             preview = f"Crear tarea: {intent.title}"
             if task_due is not None:
                 preview += f" | Vencimiento: {task_due.isoformat()}"
@@ -215,6 +259,7 @@ class ConsoleOperationalAssistant:
             self._pending_event_start = event_start
             self._pending_task_due = None
             self._pending_task_id = None
+            self._pending_event_id = None
             timezone_label = (
                 f" [{self._date_resolver.timezone_name}]"
                 if intent.time_expression and self._date_resolver is not None else ""

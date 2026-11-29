@@ -171,6 +171,7 @@ class OperationalIntentTests(unittest.TestCase):
         self.assertIn("Devuelve exclusivamente", request.messages[0].content)
         self.assertIn("complete_task", request.messages[0].content)
         self.assertIn("cancel_task", request.messages[0].content)
+        self.assertIn("reschedule_event", request.messages[0].content)
 
     def test_malformed_model_output_fails_closed(self):
         provider = FakeProvider("No puedo ayudar con eso")
@@ -180,6 +181,32 @@ class OperationalIntentTests(unittest.TestCase):
         self.assertEqual(intent.action, "clarification")
         self.assertIn("No se realizó ningún cambio", intent.clarification)
 
+
+
+    def test_reschedule_event_requires_literal_title_and_new_time(self):
+        raw = '{"action":"reschedule_event","title":"Dentista","starts_at":"2026-12-02T10:00-04:00","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}'
+        intent = OperationalIntent.from_json(raw, user_text="Reprograma Dentista para 2026-12-02T10:00-04:00")
+        self.assertEqual(intent.action, "reschedule_event")
+        self.assertEqual(intent.title, "Dentista")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(raw, user_text="Reprograma la cita para 2026-12-02T10:00-04:00")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(raw, user_text="Reprograma Dentista para mañana")
+
+    def test_reschedule_event_accepts_literal_relative_time_only(self):
+        raw = '{"action":"reschedule_event","title":"Dentista","starts_at":"","time_expression":"mañana a las diez","due_at":"","location":"","clarification":"","date_expression":""}'
+        intent = OperationalIntent.from_json(raw, user_text="Reprograma Dentista para mañana a las diez")
+        self.assertEqual(intent.time_expression, "mañana a las diez")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(raw, user_text="Reprograma Dentista para el viernes")
+
+    def test_reschedule_event_rejects_missing_or_multiple_new_time_fields(self):
+        with self.assertRaises(ContractError):
+            OperationalIntent("reschedule_event", title="Dentista")
+        with self.assertRaises(ContractError):
+            OperationalIntent("reschedule_event", title="Dentista", starts_at="2026-12-02T10:00-04:00", time_expression="mañana a las diez")
+        with self.assertRaises(ContractError):
+            OperationalIntent("reschedule_event", title="Dentista", starts_at="2026-12-02T10:00")
 
 if __name__ == "__main__":
     unittest.main()

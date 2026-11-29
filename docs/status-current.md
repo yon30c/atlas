@@ -44,7 +44,7 @@
 ### Validación local comunicada
 El propietario reportó 133 pruebas — OK en Debian para el incremento de finalización natural de tareas, incluyendo las pruebas focalizadas de contrato, asistente y composición CLI; las 127 pruebas anteriores validaron consultas naturales por día y semana. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-**Siguiente paso:** validar localmente la cancelación natural de tareas recién implementada; después, decidir si ampliar de forma controlada las operaciones naturales de agenda. La cancelación natural no habilita modificaciones genéricas ni acceso directo del modelo al almacenamiento.
+**Siguiente paso:** validar localmente la reprogramación natural de eventos recién implementada. La cancelación natural de tareas ya fue validada por el propietario (59 pruebas operativas y 14 de composición, ambas OK). La nueva capacidad no habilita modificaciones genéricas ni acceso directo del modelo al almacenamiento.
 
 ## Estado histórico de autoridad administrativa local e IPC — corte 2026-11-21
 
@@ -358,3 +358,14 @@ Se añade la acción cerrada `complete_task` al intérprete natural. El modelo s
 - Ollama no accede a SQLite, repositorios ni herramientas; el flujo queda mediado por el manager.
 
 **Estado:** implementación y pruebas añadidas en la rama; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Incremento PR #31 — reprogramación natural de eventos (2026-11-29)
+
+Se incorpora la acción cerrada `reschedule_event` al contrato de intención natural, sin ampliar el número ni la forma de los campos JSON. El modelo debe copiar literalmente el título del evento y exactamente una nueva fecha: `starts_at` ISO-8601 con offset explícito o `time_expression` relativa literal. Atlas resuelve la fecha relativa mediante `RelativeDateTimeResolver` y `ATLAS_TIMEZONE`; el modelo no calcula fechas ni genera identificadores.
+
+Atlas consulta únicamente eventos abiertos, exige una coincidencia exacta y única por título y rechaza ausencia, duplicados o un conjunto demasiado grande. El preview muestra el inicio actual, el nuevo inicio y el ID. La propuesta queda pendiente de «sí»/«no»; solo «sí» llama al caso de uso existente `OperationalMemoryManager.reschedule_event`, que vuelve a comprobar tipo y estado abierto. «No» descarta sin escribir. Los comandos explícitos `/event move <id> <inicio-ISO-8601-con-offset>` se conservan.
+
+No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/ubicación/duración, ni reprogramación ambigua o por coincidencia parcial. No se añade migración ni dependencia.
+
+**Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.

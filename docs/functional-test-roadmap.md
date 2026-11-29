@@ -920,3 +920,24 @@ Implementación y pruebas añadidas en código; **pendiente de validación local
 Se incorpora `cancel_task` al contrato cerrado de intenciones. Atlas extrae y valida un título literal, busca exclusivamente tareas abiertas y requiere coincidencia exacta y única. Con una coincidencia única muestra título e ID y espera confirmación «sí»/«no». El manager revalida tipo y estado abierto al confirmar. Sin coincidencia o con duplicados no se modifica nada.
 
 La cancelación natural no incluye eventos, borrado físico ni reprogramación. **Validación local comunicada por el propietario (2026-11-29):** 59 pruebas de `test_operational_*.py` y 14 de `test_local_console_composition.py`, ambas con `OK` en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Validación local pendiente — reprogramación natural de eventos
+
+Ejecutar en Debian, después de actualizar la rama:
+
+~~~bash
+python -m unittest discover -s tests -p 'test_operational_*.py' -v
+python -m unittest discover -s tests -p 'test_local_console_composition.py' -v
+~~~
+
+Escenarios manuales:
+1. Crear un evento «Dentista» con `/event add` y una fecha ISO-8601 con offset.
+2. Solicitar «Reprograma Dentista para 2026-12-02T10:00:00-04:00». El preview debe mostrar inicio actual, nuevo inicio e ID; no debe escribir todavía.
+3. Responder «no» y comprobar con `/events all` que el inicio no cambió.
+4. Repetir y responder «sí»; comprobar el nuevo inicio mediante `/events all`.
+5. Reprogramar con «mañana a las diez» con `ATLAS_TIMEZONE=America/Santo_Domingo`; comprobar que el preview muestra la zona y el instante resuelto.
+6. Repetir sin `ATLAS_TIMEZONE`; debe fallar de forma cerrada y no mutar.
+7. Probar título inexistente, dos eventos abiertos con el mismo título y un evento cancelado; ninguno debe generar propuesta de escritura.
+8. Confirmar que un mensaje no relacionado con agenda sigue por el chat normal y que `/event move` continúa funcionando.
+
+No ejecutar pruebas ni workflows desde GitHub. La validación corresponde al propietario en Debian.

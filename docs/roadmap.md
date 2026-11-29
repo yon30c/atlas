@@ -191,7 +191,7 @@ PR #31 añade una capa natural limitada sobre las operaciones locales ya existen
 
 La fecha y ubicación de un evento deben estar presentes literalmente en el mensaje original; el inicio requiere offset ISO-8601. No se infieren fechas relativas ni vencimientos de tareas. Las consultas por día relativo concreto ya están implementadas; los periodos amplios y las operaciones naturales de completar/cancelar/reprogramar permanecen pendientes. Los mensajes sin indicios de agenda omiten la clasificación y siguen por el chat normal.
 
-El propietario informó 50 pruebas OK para el incremento anterior de memoria operativa. Las nuevas pruebas de intención y composición CLI están pendientes de ejecución local. El siguiente paso es validar este incremento en Debian, no ampliar todavía el catálogo ni construir un scheduler.
+El propietario informó 50 pruebas OK para el incremento anterior de memoria operativa. Las nuevas pruebas de intención y composición CLI están pendientes de ejecución local. Ese incremento fue ampliado posteriormente con finalización y cancelación natural de tareas; ambas tienen validación local comunicada. El siguiente paso actual es validar en Debian la reprogramación natural de eventos, sin construir todavía un scheduler.
 
 ## Seguimiento MVP local — vencimientos naturales de tareas (2026-11-29)
 
@@ -227,3 +227,14 @@ Se amplía el catálogo natural con `complete_task`, manteniendo un único caso 
 - Al confirmar, el manager vuelve a validar que la tarea continúe abierta antes de completarla.
 
 **Estado:** el propietario reportó 133 pruebas — OK en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Incremento PR #31 — reprogramación natural de eventos (2026-11-29)
+
+Se incorpora la acción cerrada `reschedule_event` al contrato de intención natural, sin ampliar el número ni la forma de los campos JSON. El modelo debe copiar literalmente el título del evento y exactamente una nueva fecha: `starts_at` ISO-8601 con offset explícito o `time_expression` relativa literal. Atlas resuelve la fecha relativa mediante `RelativeDateTimeResolver` y `ATLAS_TIMEZONE`; el modelo no calcula fechas ni genera identificadores.
+
+Atlas consulta únicamente eventos abiertos, exige una coincidencia exacta y única por título y rechaza ausencia, duplicados o un conjunto demasiado grande. El preview muestra el inicio actual, el nuevo inicio y el ID. La propuesta queda pendiente de «sí»/«no»; solo «sí» llama al caso de uso existente `OperationalMemoryManager.reschedule_event`, que vuelve a comprobar tipo y estado abierto. «No» descarta sin escribir. Los comandos explícitos `/event move <id> <inicio-ISO-8601-con-offset>` se conservan.
+
+No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/ubicación/duración, ni reprogramación ambigua o por coincidencia parcial. No se añade migración ni dependencia.
+
+**Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
