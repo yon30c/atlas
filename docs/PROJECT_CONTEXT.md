@@ -6,24 +6,34 @@
 
 ## Estado operativo vigente — 2026-11-29
 
-> Esta sección prevalece sobre snapshots históricos. La prioridad es entregar un asistente personal básico y utilizable. PR #31 contiene ahora el primer incremento de memoria personal por comandos; todavía no está conectado al contexto conversacional.
+> Esta sección prevalece sobre snapshots históricos. La prioridad es entregar un asistente personal local y utilizable. PR #31 contiene memoria personal contextual, agenda SQLite y una primera integración natural limitada.
 
-- **Repositorio:** yon30c/atlas; base observada al crear esta rama: `7614457b4a0c7437249b2d0379aff68812c789dd`.
-- **Rama de trabajo:** `work/personal-assistant-memory-foundation`; PR #31 sigue abierto como Draft. No se modifica `main`.
-- **Prioridad inmediata:** aprovechar el chat local existente con Ollama y el historial SQLite persistente para convertirlo en un asistente personal básico.
-- **Ya implementado en la rama revisada:** consola local, integración Ollama, generación conversacional/streaming, historial SQLite, conversación activa y administración de conversaciones. El historial se proyecta al modelo con límites de contexto. PR #31 añade un segundo SQLite y comandos explícitos para guardar, listar/filtrar y eliminar recuerdos.
-- **Pendiente para el MVP:** inyectar recuerdos relevantes al contexto que recibe Ollama; permitir gestionar recuerdos mediante lenguaje natural; agenda/eventos y tareas en el mismo archivo SQLite separado; integración de operaciones con el Assistant y confirmación de resultados.
-- **Memoria personal MVP:** primera implementación en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`; captura explícita, búsqueda textual simple y borrado confirmado. Todavía no hay recuperación automática en conversaciones. No es Memory Engine completo ni accede al Gateway protegido.
-- **Almacenamiento MVP:** conservar intacta la base de conversaciones y su backup; crear un segundo archivo SQLite local para recuerdos y datos operativos, con tablas/repositorios separados. La base de conversaciones tiene validación de esquema/migraciones exactas en su backup actual.
-- **Flujo del modelo:** el LLM interpreta y redacta; la aplicación valida los datos y ejecuta operaciones mediante servicios; el resultado real vuelve al LLM para redactar la confirmación. El modelo no escribe directamente en almacenes ni puede declarar una operación exitosa sin resultado.
-- **Límites básicos:** datos locales; no ejecutar comandos arbitrarios del sistema; pedir confirmación antes de borrar o realizar cambios sensibles; no permitir que el modelo ejecute SQL ni acceda directamente a archivos o bases de datos.
-- **Fuera del MVP:** Cognee, integración completa del Memory Engine/CAM/Gateway, audio, Telegram, voz de salida, calendarios externos, agentes, Skills, autonomía general y expansión de Workstation/Broker.
-- **Memory Engine existente:** conservarlo como trabajo/fundación avanzada para una etapa posterior. No modificar ni debilitar sus contratos para acelerar el MVP.
-- **Validación:** se añadieron pruebas unitarias para persistencia, filtrado, borrado, permisos del archivo y comandos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub; la validación corresponde al propietario en Debian. El backup cifrado actual cubre solo conversaciones, no el nuevo archivo de recuerdos.
-- **Siguiente paso técnico:** integrar la recuperación de recuerdos al prompt de Ollama con un límite pequeño y sin captura automática; después implementar agenda/tareas estructuradas y conectar sus operaciones.
-- **Comando de ejecución:** `/remember texto`, `/memories [texto]`, `/forget ID CONFIRM`. Ruta predeterminada del archivo: `~/.local/state/atlas/personal-memory.sqlite3`; variable `ATLAS_PERSONAL_MEMORY_DB` para cambiarla. El backup cifrado existente todavía no cubre este archivo.
-- **Canales:** mantener la consola local como interfaz inicial. Telegram/audio se reconsideran cuando el asistente de texto esté estable.
-- **Autoridad/IPC:** conservar contratos y evidencia histórica; no son prioridad inmediata de producto.
+- **Repositorio:** yon30c/atlas.
+- **Rama:** work/personal-assistant-memory-foundation; PR #31 sigue abierto como Draft. No se modifica main.
+- **Último commit conocido de este incremento:** b23924cfec58df227837b673053fa384953b3b32. Consultar GitHub antes de continuar para confirmar HEAD.
+- **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
+- **Memoria personal:** segundo archivo SQLite, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming de Ollama.
+- **Memoria operativa:** migración V2 y tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas y eventos.
+- **Lenguaje natural implementado en esta rama:** OllamaOperationalIntentInterpreter produce JSON con acciones permitidas none, clarification, create_task, create_event, list_tasks y list_events. ConsoleOperationalAssistant valida y ejecuta los casos de uso concretos.
+- **Confirmación:** crear tareas/eventos naturales genera una propuesta; solo un «sí» explícito escribe en SQLite. «No» descarta. Consultas de tareas abiertas y próximos eventos son de solo lectura.
+- **Fechas:** un evento natural requiere fecha ISO-8601 con offset literal en el mensaje original. No se infieren fechas relativas ni vencimientos naturales de tareas.
+- **Límites de operaciones naturales:** completar, cancelar, borrar y reprogramar no se aceptan en lenguaje natural; siguen disponibles mediante comandos explícitos. No hay consultas por fecha, notificaciones, recurrencias ni scheduler.
+- **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas. El intérprete devuelve datos; Atlas valida y ejecuta.
+- **Rendimiento:** la clasificación se omite si el texto no contiene indicios de agenda/tareas; los mensajes generales pasan directamente al chat.
+- **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
+- **Validación:** el propietario informó Ran 50 tests in 0.070s — OK para el incremento anterior de memoria operativa. Las pruebas nuevas de intención natural, confirmación y composición CLI están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+- **Fuera del MVP:** Cognee, integración completa Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills, autonomía general y expansión de Workstation/Broker.
+
+### Metodología de trabajo
+1. Trabajar directamente en GitHub; no usar ChatGPT Work.
+2. Inspeccionar rama, archivos y documentación antes de modificar.
+3. No ejecutar pruebas, compilaciones ni workflows durante el trabajo remoto.
+4. El propietario ejecuta pruebas en Debian y comparte resultados.
+5. No modificar main, no integrar PR sin decisión explícita.
+6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
+7. Distinguir código implementado, validación local reportada y capacidades pendientes.
+
+**Siguiente paso:** ejecutar localmente las nuevas pruebas de intención natural y composición; corregir fallos antes de ampliar el catálogo o añadir fechas relativas.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
