@@ -18,6 +18,23 @@ class FakeProvider:
 
 
 class OperationalIntentTests(unittest.TestCase):
+    def test_list_query_date_expression_must_be_literal(self):
+        raw = '{"action":"list_tasks","title":"","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":"mañana"}'
+        intent = OperationalIntent.from_json(
+            raw, user_text="¿Qué tareas vencen mañana?",
+        )
+        self.assertEqual(intent.date_expression, "mañana")
+        with self.assertRaises(ContractError):
+            OperationalIntent.from_json(
+                raw, user_text="¿Qué tareas vencen el viernes?",
+            )
+
+    def test_list_query_rejects_non_date_fields(self):
+        with self.assertRaises(ContractError):
+            OperationalIntent(
+                "list_tasks", title="no permitido", date_expression="mañana",
+            )
+
     def test_create_task_intent_is_parsed(self):
         raw = '{"action":"create_task","title":"Comprar leche","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":""}'
         intent = OperationalIntent.from_json(raw, user_text="Recuérdame comprar leche")
