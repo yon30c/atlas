@@ -450,7 +450,7 @@ La rama de trabajo de PR #31 añade una primera capa de lenguaje natural conecta
 - Atlas valida el JSON, los campos aplicables y las fechas; las fechas de eventos deben aparecer literalmente en el mensaje original y contener offset explícito.
 - Crear tarea/evento solo genera una propuesta en consola. SQLite se modifica únicamente después de que el propietario responda «sí»; «no» descarta la propuesta.
 - Consultar tareas abiertas y próximos eventos es de solo lectura.
-- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. También permite crear tareas con vencimientos relativos o ISO-8601 explícitos, siempre con confirmación. No permite completar, cancelar, borrar ni reprogramar registros en lenguaje natural, ni filtra consultas por fecha.
+- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. También permite crear tareas con vencimientos relativos o ISO-8601 explícitos, siempre con confirmación. Permite consultar tareas y eventos abiertos para un día relativo concreto (hoy, mañana, pasado mañana o día de semana). No permite completar, cancelar, borrar ni reprogramar registros en lenguaje natural.
 - El clasificador se omite para mensajes que no parecen relacionados con agenda/tareas, para no añadir una llamada LLM a cada turno conversacional.
 - El modelo no recibe repositorios, SQL, comandos ni herramientas genéricas. El intérprete solo produce una propuesta de datos.
 
@@ -491,4 +491,4 @@ export ATLAS_TIMEZONE=America/Santo_Domingo
 
 La fecha relativa se extrae literalmente del mensaje y Atlas la resuelve localmente. Si la tarea contiene solo una fecha (sin hora), su vencimiento se fija a las 23:59 de ese día en la zona configurada. Si contiene una hora, se respeta esa hora. Las fechas absolutas requieren offset explícito. El preview muestra el vencimiento y la zona; la tarea solo se guarda tras «sí». Sin ATLAS_TIMEZONE, la creación con vencimiento relativo falla de forma cerrada.
 
-Esto no añade notificaciones, scheduler, recurrencias ni filtros naturales por fecha. La nueva cobertura automatizada está pendiente de ejecución local en Debian.
+Esto no añade notificaciones, scheduler, recurrencias ni filtros por hora o periodos amplios como «esta semana». La nueva cobertura automatizada está pendiente de ejecución local en Debian.
