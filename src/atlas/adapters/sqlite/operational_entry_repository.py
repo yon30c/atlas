@@ -57,7 +57,7 @@ class SQLiteOperationalEntryRepository:
         if kind is not None: clauses.append("kind=?"); values.append(kind)
         if status is not None: clauses.append("status=?"); values.append(status)
         if from_at is not None:
-            clauses.append("((kind='event' AND starts_at>=?) OR (kind='task' AND due_at>=?) OR (kind='task' AND due_at IS NULL))")
+            clauses.append("((kind='event' AND starts_at>=?) OR (kind='task' AND due_at>=?))")
             values.extend((_stamp(from_at),_stamp(from_at)))
         where="" if not clauses else " WHERE "+" AND ".join(clauses)
         sql="SELECT * FROM operational_entries"+where+" ORDER BY COALESCE(starts_at,due_at,created_at) ASC,created_at ASC LIMIT ?"
