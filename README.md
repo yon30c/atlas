@@ -532,3 +532,11 @@ Atlas consulta únicamente eventos abiertos, exige una coincidencia exacta y ún
 No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/ubicación/duración, ni reprogramación ambigua o por coincidencia parcial. No se añade migración ni dependencia.
 
 **Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Continuidad conversacional y personalidad de Atlas (2026-11-29)
+
+Atlas conserva el historial de la conversación también cuando atiende consultas naturales de tareas y eventos. Gemma recibe ese historial para entender referencias y preguntas repetidas, además de los hechos actuales que Atlas recupera del almacenamiento. El historial aporta contexto, pero los datos actuales verificados por Atlas son la fuente de verdad.
+
+La redacción queda en manos de Gemma: puede expresarse con naturalidad, ingenio y humor ligero cuando encaje, sin frases especiales programadas para cada repetición. Atlas sigue controlando las consultas, las fechas, los permisos y las operaciones. Las escrituras requieren preview y confirmación explícita; el modelo no recibe acceso directo a bases de datos, repositorios ni herramientas.
+
+La implementación y las pruebas focalizadas están en PR #31. **Validación local pendiente** de ejecución por el propietario en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
