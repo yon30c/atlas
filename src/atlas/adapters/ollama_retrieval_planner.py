@@ -1,10 +1,41 @@
 """Planificador local: Gemma solicita capacidades; nunca ejecuta herramientas."""
 import json
 
+import logging
+
 from atlas.adapters.ollama import OllamaError
 from atlas.core.errors import ContractError
 from atlas.personal_memory.retrieval_plans import RetrievalPlan
 from atlas.ports.llm import LLMMessage, LLMMessageRole, LLMRequest, LLMResponse
+
+
+_logger = logging.getLogger(__name__)
+
+
+_PLAN_REJECTION_CODES = {
+    "el plan debe ser texto JSON no vacío": "empty_output",
+    "el plan supera el tamaño máximo": "plan_too_large",
+    "el modelo no devolvió JSON estricto válido": "invalid_json",
+    "el plan supera la profundidad JSON permitida": "json_depth_exceeded",
+    "las claves JSON deben ser texto": "invalid_json_key",
+    "el plan contiene campos ausentes o desconocidos": "invalid_top_level_fields",
+    "requests debe ser una lista acotada": "invalid_requests",
+    "cada solicitud debe contener capability y arguments": "invalid_request_shape",
+    "capability debe ser un identificador válido": "invalid_capability_id",
+    "arguments debe ser un objeto acotado": "invalid_arguments_shape",
+    "versión de plan de recuperación no admitida": "unsupported_protocol",
+    "outcome de recuperación no permitido": "invalid_outcome",
+    "retrieve requiere solicitudes y no admite aclaración": "inconsistent_retrieve_outcome",
+    "clarify requiere aclaración y no admite solicitudes": "inconsistent_clarify_outcome",
+    "la aclaración contiene campos no permitidos": "invalid_clarification_fields",
+    "question debe ser texto no vacío de hasta 500 caracteres": "invalid_clarification_question",
+    "missing debe ser una lista acotada de referencias": "invalid_clarification_missing",
+    "no_retrieval no admite solicitudes ni aclaración": "inconsistent_no_retrieval_outcome",
+}
+
+
+def _plan_rejection_code(error):
+    return _PLAN_REJECTION_CODES.get(str(error), "contract_rejected")
 
 
 _PROMPT = """Eres el planificador de recuperación de Atlas. Interpreta el mensaje actual y el historial limitado.
@@ -65,6 +96,17 @@ class OllamaRetrievalPlanner:
             ))
         except OllamaError as exc:
             raise ContractError("el proveedor local no pudo generar el plan") from exc
-        if not isinstance(response, LLMResponse) or response.finish_reason == "length":
+        if not isinstance(response, LLMResponse):
+            _logger.warning("retrieval planner rejected response reason=invalid_response_type")
             raise ContractError("el planificador no devolvió una respuesta completa")
-        return RetrievalPlan.from_json(response.content)
+        if response.finish_reason == "length":
+            _logger.warning("retrieval planner rejected response reason=response_truncated")
+            raise ContractError("el planificador no devolvió una respuesta completa")
+        try:
+            return RetrievalPlan.from_json(response.content)
+        except ContractError as exc:
+            _logger.warning(
+                "retrieval planner rejected plan reason=%s",
+                _plan_rejection_code(exc),
+            )
+            raise
