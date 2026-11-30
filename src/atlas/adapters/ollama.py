@@ -23,6 +23,11 @@ class OllamaUnavailableError(OllamaError):
 class OllamaResponseError(OllamaError):
     """Ollama devolvió un error o una respuesta incompatible."""
 
+    def __init__(self, message, *, reason_code="response_error", http_status=None):
+        super().__init__(message)
+        self.reason_code = reason_code
+        self.http_status = http_status
+
 
 class JsonHttpTransport(Protocol):
     """Transporte mínimo inyectable para solicitudes JSON POST."""
@@ -78,7 +83,9 @@ class UrllibJsonTransport:
             message = f"Ollama devolvió HTTP {exc.code}"
             if detail:
                 message = f"{message}: {detail}"
-            raise OllamaResponseError(message) from exc
+            raise OllamaResponseError(
+                message, reason_code="http_error", http_status=exc.code,
+            ) from exc
         except (URLError, TimeoutError, OSError) as exc:
             raise OllamaUnavailableError(
                 "No se pudo conectar con el servicio Ollama local"
@@ -88,11 +95,13 @@ class UrllibJsonTransport:
             decoded = json.loads(raw_body)
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise OllamaResponseError(
-                "Ollama devolvió una respuesta JSON inválida"
+                "Ollama devolvió una respuesta JSON inválida",
+                reason_code="invalid_http_json",
             ) from exc
         if not isinstance(decoded, dict):
             raise OllamaResponseError(
-                "La respuesta JSON de Ollama debe ser un objeto"
+                "La respuesta JSON de Ollama debe ser un objeto",
+                reason_code="invalid_http_shape",
             )
         return decoded
 
@@ -121,11 +130,13 @@ class UrllibJsonTransport:
                         event = json.loads(raw_line)
                     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                         raise OllamaResponseError(
-                            "Ollama devolvió un fragmento NDJSON inválido"
+                            "Ollama devolvió un fragmento NDJSON inválido",
+                            reason_code="invalid_stream_json",
                         ) from exc
                     if not isinstance(event, dict):
                         raise OllamaResponseError(
-                            "Cada fragmento de Ollama debe ser un objeto JSON"
+                            "Cada fragmento de Ollama debe ser un objeto JSON",
+                            reason_code="invalid_stream_shape",
                         )
                     on_event(event)
         except HTTPError as exc:
@@ -255,7 +266,10 @@ class OllamaProvider:
         if not isinstance(finish_reason, str) or not finish_reason.strip():
             finish_reason = None
         if not content.strip():
-            raise OllamaResponseError("Ollama no devolvió contenido de texto")
+            raise OllamaResponseError(
+                "Ollama no devolvió contenido de texto",
+                reason_code="empty_content",
+            )
         return LLMResponse(
             provider="ollama",
             model=model,
@@ -281,16 +295,21 @@ class OllamaProvider:
         provider_error = result.get("error")
         if isinstance(provider_error, str) and provider_error.strip():
             raise OllamaResponseError(
-                f"Ollama informó un error: {provider_error.strip()}"
+                f"Ollama informó un error: {provider_error.strip()}",
+                reason_code="provider_error",
             )
         message = result.get("message")
         if not isinstance(message, dict):
             raise OllamaResponseError(
-                "La respuesta de Ollama no contiene un mensaje válido"
+                "La respuesta de Ollama no contiene un mensaje válido",
+                reason_code="invalid_message_shape",
             )
         content = message.get("content")
         if not isinstance(content, str):
-            raise OllamaResponseError("Ollama devolvió contenido incompatible")
+            raise OllamaResponseError(
+                "Ollama devolvió contenido incompatible",
+                reason_code="invalid_content_type",
+            )
         return self._response(request, content, result)
 
     def generate_stream(
@@ -312,14 +331,16 @@ class OllamaProvider:
             provider_error = event.get("error")
             if isinstance(provider_error, str) and provider_error.strip():
                 raise OllamaResponseError(
-                    f"Ollama informó un error: {provider_error.strip()}"
+                    f"Ollama informó un error: {provider_error.strip()}",
+                    reason_code="provider_error",
                 )
             message = event.get("message")
             if isinstance(message, dict):
                 token = message.get("content", "")
                 if not isinstance(token, str):
                     raise OllamaResponseError(
-                        "Ollama devolvió un fragmento de texto incompatible"
+                        "Ollama devolvió un fragmento de texto incompatible",
+                        reason_code="invalid_stream_content_type",
                     )
                 if token:
                     chunks.append(token)
@@ -342,6 +363,7 @@ class OllamaProvider:
             ) from exc
         if metadata.get("done") is not True:
             raise OllamaResponseError(
-                "El streaming de Ollama terminó sin un evento final"
+                "El streaming de Ollama terminó sin un evento final",
+                reason_code="missing_stream_final_event",
             )
         return self._response(request, "".join(chunks), metadata)
