@@ -12,6 +12,8 @@ from atlas.adapters.console_operational_memory import OperationalMemoryConsoleCo
 from atlas.adapters.ollama import OllamaProvider
 from atlas.adapters.ollama_assistant import OllamaResponseGenerator
 from atlas.adapters.ollama_operational_intent import OllamaOperationalIntentInterpreter
+from atlas.adapters.ollama_retrieval_planner import OllamaRetrievalPlanner
+from atlas.adapters.operational_retrieval import build_operational_retrieval_registry
 from atlas.adapters.ollama_operational_response import OllamaOperationalResponseFormatter
 from atlas.adapters.relative_datetime import RelativeDateTimeResolver
 from atlas.adapters.sqlite import (
@@ -27,6 +29,8 @@ from atlas.application import AtlasCore, ConversationContextProcessor
 from atlas.application.conversation_manager import ConversationManager
 from atlas.application.personal_memory_manager import PersonalMemoryManager
 from atlas.application.operational_memory_manager import OperationalMemoryManager
+from atlas.application.retrieval_capabilities import RetrievalPolicy
+from atlas.application.retrieval_coordinator import RetrievalCoordinator
 from atlas.assistant.conversation import Conversation, ConversationStatus
 from atlas.assistant.local_console import LocalConsoleRequestFactory, LocalModeResponseGenerator
 from atlas.assistant.service import AssistantService
@@ -111,10 +115,20 @@ def main(*, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], N
         date_resolver = (
             RelativeDateTimeResolver(clock, timezone_name) if timezone_name else None
         )
+        retrieval_registry = build_operational_retrieval_registry(
+            operational_manager, date_resolver,
+        )
+        retrieval_coordinator = RetrievalCoordinator(
+            retrieval_registry,
+            RetrievalPolicy({"operational.read"}),
+        )
+        retrieval_planner = OllamaRetrievalPlanner(intent_provider, selected_model)
         operational_assistant = ConsoleOperationalAssistant(
             operational_manager,
             intent_interpreter,
             date_resolver=date_resolver,
+            retrieval_planner=retrieval_planner,
+            retrieval_coordinator=retrieval_coordinator,
             response_formatter=OllamaOperationalResponseFormatter(
                 selected_provider, selected_model,
             ),
