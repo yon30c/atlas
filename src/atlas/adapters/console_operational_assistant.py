@@ -130,15 +130,10 @@ class ConsoleOperationalAssistant:
         match = self._WEEK_FOLLOW_UP.fullmatch(content)
         if match is None:
             return None
-        query_kind = self._last_query_kind
+        query_context = self._query_context()
+        query_kind = query_context[0] if query_context is not None else self._last_query_kind
         if query_kind not in {"list_events", "list_tasks"}:
-            for message in reversed(self._history_for_current_turn):
-                if message.role is not ConversationMessageRole.USER:
-                    continue
-                previous_intent = self._explicit_week_query(message.content)
-                if previous_intent is not None:
-                    query_kind = previous_intent.action
-                break
+            return None
         if query_kind not in {"list_events", "list_tasks"}:
             return None
         return OperationalIntent(query_kind, date_expression=match.group("period"))
