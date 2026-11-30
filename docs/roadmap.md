@@ -279,3 +279,20 @@ La validación manual del 2026-11-30 confirmó el aislamiento de categoría y la
 El siguiente incremento propuesto es añadir consultas naturales read-only que recuperen eventos y tareas para un mismo día, resolviendo el periodo una sola vez mediante `ATLAS_TIMEZONE` y consultando cada tipo por separado a través de `OperationalMemoryManager`. El modelo no debe decidir qué registros recuperar ni calcular el rango. La respuesta combinada puede construirse desde los hechos recuperados por Atlas, sin debilitar el contrato JSON ni las guardas de categoría del formateador individual.
 
 La cobertura debe incluir día próximo, límites locales [00:00, siguiente 00:00), ambos tipos presentes/ausentes, ninguna escritura, fallos de resolución y seguimiento contextual. La validación corresponde al propietario en Debian; no ejecutar pruebas ni workflows desde GitHub.
+
+## Nuevo frente propuesto — Intent Planner y recuperación multi-fuente
+
+Diseño: [docs/design/intent-planning-and-retrieval-contract.md](design/intent-planning-and-retrieval-contract.md).
+
+Objetivo: permitir que Gemma interprete peticiones abiertas y solicite múltiples fuentes de lectura en un plan declarativo, manteniendo toda la autoridad en Atlas.
+
+Secuencia propuesta:
+1. Revisar/aprobar `atlas-retrieval-plan/1`.
+2. Formalizar JSON Schema, errores y límites.
+3. Definir capacidades read-only iniciales `events.search` y `tasks.search` con argumentos y DTOs específicos.
+4. Implementar parser/validator sin acceso a datos.
+5. Implementar registry/coordinator con executors falsos y política.
+6. Integrar managers actuales y validar consultas combinadas/seguimientos.
+7. Migrar gradualmente y retirar reglas locales redundantes solo después de paridad.
+
+No se autoriza todavía la implementación, la eliminación del intérprete existente ni la habilitación de capacidades de escritura. Validación local en Debian; no ejecutar pruebas/workflows desde GitHub.
