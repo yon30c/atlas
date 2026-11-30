@@ -990,18 +990,23 @@ No se ejecutaron pruebas ni workflows desde GitHub.
 
 Los tests de rango relativo diario y semanal deben esperar «No tienes tareas pendientes para [periodo]» cuando el repositorio de prueba está vacío. Además del texto, deben seguir verificando los límites `from_at`/`until_at` y que no se produzcan escrituras. Las aserciones antiguas que esperaban el encabezado de una lista fueron actualizadas; repetir la ejecución local está pendiente.
 
-## Validación pendiente — perspectiva de respuestas operativas (2026-11-29)
+## Validación local — perspectiva y control de truncamiento (2026-11-29)
 
-Después de actualizar la rama en Debian, ejecutar:
+**Resultado comunicado por el propietario:**
 
-~~~bash
-python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
+~~~text
+Ran 7 tests in 0.001s
+
+OK
 ~~~
 
-Prueba manual con Ollama:
+La ejecución local de `test_ollama_operational_response.py` valida las regresiones del prompt de perspectiva, el límite `max_tokens=384`, el fallback ante `finish_reason="length"` y la aceptación de `finish_reason="stop"`. No se ejecutaron pruebas ni workflows desde GitHub.
+
+**Prueba manual pendiente con Ollama:**
 1. Consultar una semana sin tareas: la respuesta debe indicar que el usuario no tiene tareas pendientes, sin decir «no tengo tareas» ni atribuir la agenda a Atlas.
 2. Consultar una semana con una tarea: la respuesta debe referirse a «tu tarea» o «tienes pendiente» y conservar título/vencimiento exactos.
-3. Repetir la consulta: Gemma puede reformular libremente o reconocer la repetición; no debe usar frases prefabricadas.
-4. Confirmar que eventos y tareas se expresan como compromisos del usuario y que los hechos actuales de Atlas prevalecen sobre el historial.
+3. Repetir consultas de eventos y tareas: Gemma puede reformular libremente o reconocer la repetición; no debe usar frases prefabricadas.
+4. Confirmar que los hechos actuales de Atlas prevalecen sobre el historial.
+5. Verificar que las respuestas reales no terminan a mitad de una frase con `max_tokens=384`; si ocurre un corte, comprobar si el fallback determinista entra en acción.
 
-Las 67 pruebas focalizadas reportadas antes de este ajuste pasaron en Debian, pero no validan el prompt recién modificado. No ejecutar pruebas ni workflows desde GitHub.
+Las pruebas unitarias no demuestran por sí solas que el modelo real ya no alcance el límite de generación.
