@@ -1002,3 +1002,14 @@ El propietario repitió en Debian la consulta «¿Qué tareas tengo para esta se
 **Validación:** los cambios están publicados, pero pendientes de ejecución local por el propietario. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** actualizar la rama, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir una sola vez «¿Qué tareas tengo para esta semana?». Compartir la nueva línea `retrieval planner rejected plan reason=invalid_outcome outcome=...`. Ese token permitirá decidir si basta con corregir la instrucción del prompt o si el modelo está emitiendo una intención semántica incorrecta.
+
+
+## Validación local de consultas de tareas tras diagnóstico de outcome — 2026-11-30
+
+El propietario actualizó la rama y reportó `Ran 38 tests ... OK` para `test_retrieval_planning.py`. Después inició Atlas con `ATLAS_TIMEZONE=America/Santo_Domingo` y consultó «¿Qué tareas tengo para esta semana?». La consulta se completó correctamente: Atlas informó la tarea «pagar la factura», con vencimiento el martes 1 de diciembre de 2026 a las 11:59 p. m.
+
+En esta ejecución no apareció el rechazo `invalid_outcome`; por tanto, la ruta de recuperación de tareas produjo y ejecutó un plan aceptado. El vencimiento coincide con la tarea creada y confirmada anteriormente. El cambio diagnóstico permanece como protección para identificar de forma segura cualquier futura emisión no canónica.
+
+**Alcance de la validación:** se confirma una consulta conversacional satisfactoria y 38 pruebas focalizadas aprobadas. No se considera todavía demostrada la estabilidad ante todas las variaciones de consulta ni se declara ejecutada la suite completa. No se ejecutaron pruebas desde GitHub.
+
+**Siguiente paso recomendado:** verificar continuidad entre consultas de categoría y periodo con «¿Qué eventos tengo para esta semana?» y después «¿Y tareas?», comprobando que ambas mantengan el mismo intervalo temporal.
