@@ -39,10 +39,10 @@ class CapabilityRequest:
     arguments: dict
 
     def __post_init__(self):
-        if not isinstance(self.capability, str) or not self.capability.strip() or len(self.capability) > 80:
+        if not isinstance(self.capability, str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{0,79}", self.capability):
             raise ContractError("capability debe ser un identificador válido")
-        if not isinstance(self.arguments, dict):
-            raise ContractError("arguments debe ser un objeto")
+        if not isinstance(self.arguments, dict) or len(self.arguments) > 16:
+            raise ContractError("arguments debe ser un objeto acotado")
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +109,7 @@ class RetrievalPlan:
             if not isinstance(raw, dict) or set(raw) != {"capability", "arguments"}:
                 raise ContractError("cada solicitud debe contener capability y arguments")
             capability, arguments = raw["capability"], raw["arguments"]
-            if not isinstance(capability, str) or not capability.strip() or len(capability) > 80:
+            if not isinstance(capability, str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{0,79}", capability):
                 raise ContractError("capability debe ser un identificador válido")
             if not isinstance(arguments, dict) or len(arguments) > 16:
                 raise ContractError("arguments debe ser un objeto acotado")
