@@ -384,6 +384,8 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertIn("nunca al mismo nivel que capability y arguments", system_prompt)
         self.assertIn('"arguments":{"time_range"', system_prompt)
         self.assertIn("«La semana siguiente»", system_prompt)
+        self.assertIn('"retrieve", "clarify" o "no_retrieval"', system_prompt)
+        self.assertIn("No uses sinónimos", system_prompt)
         self.assertNotIn('"limit":20', system_prompt)
         self.assertIn("El objeto raíz DEBE contener SIEMPRE exactamente estas cuatro claves", system_prompt)
         self.assertIn("clarification es obligatoria", system_prompt)
