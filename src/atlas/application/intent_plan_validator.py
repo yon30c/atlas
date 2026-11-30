@@ -35,12 +35,18 @@ class IntentPlanValidator:
         for request in plan.requests:
             definition, arguments = self._registry.validate(request)
             self._policy.authorize(definition)
+            if not isinstance(arguments, dict):
+                raise ContractError("el validador de capacidad no devolvió argumentos normalizados")
             time_range = arguments.get("time_range")
-            if time_range is not None and not any(
-                time_range.casefold() in source for source in sources
-            ):
-                raise ContractError("la expresión temporal no procede del usuario ni de su historial")
-            requested_budget += arguments.get("limit", 20)
+            if time_range is not None:
+                if not isinstance(time_range, str) or not time_range.strip():
+                    raise ContractError("time_range normalizado debe ser texto no vacío")
+                if not any(time_range.casefold() in source for source in sources):
+                    raise ContractError("la expresión temporal no procede del usuario ni de su historial")
+            limit = arguments.get("limit", 20)
+            if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
+                raise ContractError("el límite normalizado debe estar entre 1 y 20")
+            requested_budget += limit
             prepared.append(ValidatedCapabilityRequest(definition, arguments))
         if len(prepared) > 8 or requested_budget > 50:
             raise ContractError("presupuesto de solicitudes o resultados excedido")
