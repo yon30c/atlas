@@ -927,3 +927,19 @@ La reproducción local tras el diagnóstico de campos desconocidos identificó `
 **Estado:** el propietario reportó 31 pruebas OK antes de este cambio. La nueva implementación y las pruebas añadidas están pendientes de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 sigue abierto como Draft.
 
 **Siguiente paso:** actualizar la rama y ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v`; después repetir la consulta combinada con Gemma. No aceptar campos adicionales ni corregirlos automáticamente en el parser.
+
+
+## Diagnóstico de campos raíz del Intent Planner — 2026-11-30
+
+La consulta combinada posterior al ajuste de `limit` produjo `invalid_top_level_fields`. El rechazo sucede en la validación del objeto raíz de `atlas-retrieval-plan/1`, antes de procesar capacidades o ejecutar operaciones. El contrato requiere exactamente cuatro claves: `protocol`, `outcome`, `requests` y `clarification`.
+
+Se publicó un diagnóstico acotado:
+- El parser distingue un JSON raíz que no es objeto de un objeto con campos raíz ausentes o desconocidos.
+- Un error tipado conserva únicamente los nombres de claves ausentes y desconocidas.
+- El planificador registra como máximo ocho nombres por categoría, solo si cumplen un formato ASCII limitado y una longitud de hasta 64 caracteres.
+- No se registran valores, contenido JSON, mensajes, prompts ni historial.
+- Se añadieron pruebas para claves desconocidas, claves ausentes, raíz no objeto y protección de datos en los logs.
+
+**Validación:** pendiente de ejecución local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. El contrato y las capacidades autorizadas no se modificaron.
+
+**Siguiente paso:** ejecutar las pruebas focalizadas de recuperación y repetir la consulta. La siguiente línea de rechazo debe mostrar `missing=...` y `unknown=...`, lo que permitirá corregir la instrucción concreta del modelo sin aceptar estructuras adicionales.
