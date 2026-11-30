@@ -1,5 +1,6 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
 from datetime import datetime, time, timedelta, timezone
+from types import SimpleNamespace
 import re
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -53,6 +54,7 @@ class ConsoleOperationalAssistant:
     def __init__(
         self, manager: OperationalMemoryManager, interpreter, date_resolver=None,
         response_formatter=None, conversation_history_store=None, conversation_id=None,
+        retrieval_planner=None, retrieval_coordinator=None,
     ) -> None:
         if any(not callable(getattr(manager, name, None)) for name in (
             "create_task", "create_event", "list", "list_upcoming_events", "complete_task", "cancel_open_task", "reschedule_event",
@@ -78,12 +80,20 @@ class ConsoleOperationalAssistant:
             raise ContractError("conversation_id debe ser texto no vacío")
         if conversation_history_store is not None and conversation_id is None:
             raise ContractError("conversation_id es obligatorio con conversation_history_store")
+        if (retrieval_planner is None) != (retrieval_coordinator is None):
+            raise ContractError("retrieval_planner y retrieval_coordinator deben configurarse juntos")
+        if retrieval_planner is not None and not callable(getattr(retrieval_planner, "plan", None)):
+            raise ContractError("retrieval_planner debe implementar plan(message, ...)")
+        if retrieval_coordinator is not None and not callable(getattr(retrieval_coordinator, "execute", None)):
+            raise ContractError("retrieval_coordinator debe implementar execute(plan)")
         self._manager = manager
         self._interpreter = interpreter
         self._date_resolver = date_resolver
         self._response_formatter = response_formatter
         self._conversation_history_store = conversation_history_store
         self._conversation_id = conversation_id
+        self._retrieval_planner = retrieval_planner
+        self._retrieval_coordinator = retrieval_coordinator
         self._history_for_current_turn = ()
         self._pending: OperationalIntent | None = None
         self._pending_event_start: datetime | None = None
@@ -342,6 +352,155 @@ class ConsoleOperationalAssistant:
             for item in items
         )
 
+    def _execute_retrieval_plan(self, content: str) -> str | None:
+        """Planifica lecturas con Gemma y ejecuta únicamente capacidades registradas."""
+        if self._retrieval_planner is None or self._retrieval_coordinator is None:
+            return None
+        normalized = content.casefold()
+        candidate = (
+            any(hint in normalized for hint in self._OPERATIONAL_HINTS)
+            or self._DAY_FOLLOW_UP.fullmatch(content) is not None
+            or self._follow_up_kind(content) is not None
+            or self._follow_up_week_query(content) is not None
+        )
+        if not candidate:
+            return None
+        history = tuple(
+            {"role": message.role.value, "content": message.content}
+            for message in self._history_for_current_turn
+        )
+        registry = getattr(self._retrieval_coordinator, "_registry", None)
+        available = getattr(registry, "capability_ids", ("events.search", "tasks.search"))
+        try:
+            plan = self._retrieval_planner.plan(
+                content, history=history, available_capabilities=available,
+            )
+            if plan.outcome == "no_retrieval":
+                return None
+            if plan.outcome == "clarify":
+                return plan.clarification["question"]
+            # A relative expression must be traceable to the current request
+            # or a previous user turn. Gemma cannot invent a temporal filter.
+            user_texts = [content.casefold()]
+            user_texts.extend(
+                message.content.casefold()
+                for message in self._history_for_current_turn
+                if message.role is ConversationMessageRole.USER
+            )
+            for request in plan.requests:
+                time_range = request.arguments.get("time_range")
+                if time_range is not None and not any(
+                    time_range["text"].casefold() in source for source in user_texts
+                ):
+                    raise ContractError("la expresión temporal no procede del mensaje ni del historial del usuario")
+            execution = self._retrieval_coordinator.execute(plan)
+        except (AtlasError, ValueError, TypeError) as exc:
+            self._last_query_kind = None
+            self._last_query_week_expression = None
+            self._last_query_date_expression = None
+            return f"No pude validar o ejecutar la consulta. No se realizó ninguna modificación. {exc}"
+        self._last_query_kind = None
+        self._last_query_week_expression = None
+        self._last_query_date_expression = None
+        return self._format_retrieval_execution(execution, plan, content)
+
+    def _format_retrieval_execution(self, execution, plan, question: str) -> str:
+        """Presenta resultados normalizados; no entrega objetos internos al modelo."""
+        by_capability = {item.capability: item for item in execution.results}
+        period = ""
+        for request in plan.requests:
+            time_range = request.arguments.get("time_range")
+            if time_range is not None:
+                period = time_range["text"]
+                break
+        timezone_name = (
+            self._date_resolver.timezone_name
+            if self._date_resolver is not None else "UTC"
+        )
+        timezone_info = ZoneInfo(timezone_name)
+
+        def local_when(value: str) -> str:
+            if not value:
+                return "sin fecha"
+            moment = datetime.fromisoformat(value).astimezone(timezone_info)
+            weekdays = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+            months = ("enero", "febrero", "marzo", "abril", "mayo", "junio",
+                      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+            hour = moment.hour % 12 or 12
+            meridiem = "a. m." if moment.hour < 12 else "p. m."
+            return (
+                f"el {weekdays[moment.weekday()]} {moment.day} de "
+                f"{months[moment.month - 1]} de {moment.year} "
+                f"a las {hour}:{moment.minute:02d} {meridiem}"
+            )
+
+        event_result = by_capability.get("events.search")
+        task_result = by_capability.get("tasks.search")
+        if len(execution.results) == 1:
+            result = execution.results[0]
+            if result.capability == "events.search":
+                records = tuple({
+                    "title": item.title, "when": local_when(item.when),
+                    "location": item.location,
+                } for item in result.records)
+                if self._response_formatter is not None:
+                    try:
+                        formatted = self._response_formatter.format_events(
+                            question=question, period=period, timezone_name=timezone_name,
+                            events=records, history=self._history_for_current_turn,
+                        )
+                    except (AtlasError, TypeError, ValueError):
+                        formatted = None
+                    if isinstance(formatted, str) and formatted.strip():
+                        return formatted.strip()
+                if not records:
+                    return f"No tienes eventos programados{f' para {period}' if period else ''}."
+                return "Estos son tus eventos:\\n" + "\\n".join(
+                    f"- {item['title']}: {item['when']}"
+                    + (f" en {item['location']}" if item["location"] else "")
+                    for item in records
+                )
+            records = tuple({
+                "title": item.title,
+                "when": f"vence {local_when(item.when)}" if item.when else "sin vencimiento",
+                "location": "",
+            } for item in result.records)
+            if self._response_formatter is not None:
+                try:
+                    formatted = self._response_formatter.format_tasks(
+                        question=question, period=period, timezone_name=timezone_name,
+                        tasks=records, history=self._history_for_current_turn,
+                    )
+                except (AtlasError, TypeError, ValueError):
+                    formatted = None
+                if isinstance(formatted, str) and formatted.strip():
+                    return formatted.strip()
+            if not records:
+                return f"No tienes tareas pendientes{f' para {period}' if period else ''}."
+            return "Estas son tus tareas:\\n" + "\\n".join(
+                f"- {item['title']} ({item['when']})" for item in records
+            )
+
+        heading = f"Para {period}, esto es lo que tienes:" if period else "Esto es lo que tienes:"
+        sections = [heading]
+        for label, result in (("Eventos", event_result), ("Tareas", task_result)):
+            if result is None:
+                continue
+            if not result.records:
+                sections.append(f"{label}: no hay registros.")
+                continue
+            lines = []
+            for item in result.records:
+                when = local_when(item.when)
+                suffix = f" — {when}" if item.when else ""
+                if item.location:
+                    suffix += f" — {item.location}"
+                lines.append(f"- {item.title}{suffix}")
+            if result.truncated:
+                lines.append("- Hay más resultados; se muestran los primeros.")
+            sections.append(f"{label}:\\n" + "\\n".join(lines))
+        return "\\n\\n".join(sections)
+
     def _confirm_pending(self, content: str) -> str:
         answer = content.strip().casefold()
         if answer in {"sí", "si", "sí.", "si.", "confirmar", "confirmo", "dale", "ok"}:
@@ -417,6 +576,11 @@ class ConsoleOperationalAssistant:
             return self._confirm_pending(content)
         if content.lstrip().startswith("/"):
             return None
+        if content.lstrip().startswith("/"):
+            return None
+        planned = self._execute_retrieval_plan(content)
+        if planned is not None:
+            return planned
         query_range = None
         query_context = self._query_context()
         day_match = self._DAY_FOLLOW_UP.fullmatch(content)
