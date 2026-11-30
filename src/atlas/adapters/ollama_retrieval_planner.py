@@ -1,10 +1,11 @@
 """Planificador local: Gemma solicita capacidades; nunca ejecuta herramientas."""
 import json
 import logging
+import re
 
 from atlas.adapters.ollama import OllamaError, OllamaResponseError
 from atlas.core.errors import ContractError
-from atlas.personal_memory.retrieval_plans import RetrievalPlan
+from atlas.personal_memory.retrieval_plans import RetrievalPlan, UnknownRequestFieldsError
 from atlas.ports.llm import LLMMessage, LLMMessageRole, LLMRequest, LLMResponse
 
 
@@ -122,8 +123,21 @@ class OllamaRetrievalPlanner:
         try:
             return RetrievalPlan.from_json(response.content)
         except ContractError as exc:
-            _logger.warning(
-                "retrieval planner rejected plan reason=%s",
-                _plan_rejection_code(exc),
-            )
+            if isinstance(exc, UnknownRequestFieldsError):
+                # Los nombres proceden del JSON del modelo: limitar formato y longitud;
+                # nunca registrar valores, contenido del plan ni claves arbitrarias.
+                safe_fields = tuple(
+                    field if isinstance(field, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,63}", field)
+                    else "<invalid>"
+                    for field in exc.fields[:8]
+                )
+                _logger.warning(
+                    "retrieval planner rejected plan reason=%s fields=%s",
+                    _plan_rejection_code(exc), ",".join(safe_fields),
+                )
+            else:
+                _logger.warning(
+                    "retrieval planner rejected plan reason=%s",
+                    _plan_rejection_code(exc),
+                )
             raise
