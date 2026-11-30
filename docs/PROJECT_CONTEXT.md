@@ -6,17 +6,20 @@
 
 ## Estado operativo vigente — 2026-11-30
 
-## Incremento más reciente — continuidad de agenda por día (2026-11-30)
+## Incremento más reciente — Intent Planner y recuperación multi-fuente (2026-11-30)
 
-La rama activa añade seguimiento contextual para consultas semanales de tareas y eventos:
+La rama activa integra el contrato `atlas-retrieval-plan/1` para consultas de agenda:
 
-- «¿Y el miércoles?» selecciona ese día dentro de la semana consultada previamente.
-- «¿Y las tareas?» / «¿Y los eventos?» cambia el tipo de registro sin perder el día ya seleccionado.
-- El asistente mantiene el contexto durante la instancia y puede reconstruirlo desde los mensajes de usuario del historial persistido después de reiniciar.
-- Atlas calcula los límites diarios locales y recupera los registros mediante `OperationalMemoryManager`; Gemma no calcula fechas ni decide qué registros existen.
-- La operación es de solo lectura. No cambia el contrato JSON, las mutaciones, los permisos ni el flujo de confirmación.
+- Gemma produce un plan JSON declarativo; no invoca herramientas ni ejecuta consultas.
+- `IntentPlanValidator`, `CapabilityRegistry`, `RetrievalPolicy` y `RetrievalCoordinator` validan estructura, capacidades, argumentos, procedencia temporal, permisos y presupuesto antes de ejecutar.
+- El catálogo actual contiene únicamente `events.search` y `tasks.search`, ambas read-only sobre `OperationalMemoryManager`.
+- Una consulta combinada puede recuperar eventos y tareas con una sola resolución temporal compartida.
+- Gemma redacta únicamente a partir de resultados normalizados por Atlas; ante fallo o truncamiento se utiliza fallback determinista.
+- Las escrituras siguen fuera del protocolo y conservan el flujo separado de preview y confirmación.
 
-Se añadieron dos pruebas focalizadas en `tests/unit/test_operational_assistant.py`. **Pendiente de validación local en Debian**; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+La continuidad contextual por semana/día (por ejemplo, «¿Y el miércoles?» y luego «¿Y las tareas?») también está implementada; Atlas resuelve el día dentro del periodo consultado y vuelve a consultar el almacenamiento.
+
+**Validación automatizada:** el propietario reportó la suite completa en Debian: `Ran 1753 tests in 34.501s — OK (skipped=1)`. El SHA local exacto no fue incluido. **Pendiente:** prueba conversacional manual con Gemma para consulta combinada, aclaraciones, seguimientos y separación de escrituras. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 > Esta sección prevalece sobre snapshots históricos. La prioridad es un asistente personal local utilizable. PR #31 contiene memoria personal contextual, agenda SQLite e interpretación natural limitada.
 
@@ -34,7 +37,7 @@ Se añadieron dos pruebas focalizadas en `tests/unit/test_operational_assistant.
 - **Límites:** consultas naturales admiten días concretos y semanas ISO; no hay filtros por hora ni rangos arbitrarios. Completar tareas está implementado y validado localmente (133 pruebas OK). La cancelación natural de tareas está implementada y validada localmente (59 pruebas operativas y 14 de composición, ambas OK). La reprogramación natural de eventos está implementada en el incremento actual y pendiente de validación local. Cancelar eventos, borrar registros, notificaciones, recurrencias y scheduler siguen pendientes.
 - **Aislamiento:** el LLM no recibe acceso a SQLite, SQL, archivos, shell ni herramientas genéricas.
 - **Backup:** el backup cifrado de conversaciones no incluye aún el archivo separado de memoria/agenda.
-- **Validación local:** el propietario reportó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día/semana. La finalización natural de tareas fue validada localmente con 133 pruebas OK; la cancelación natural de tareas se añadió después y está pendiente de validación local. No se ejecutaron pruebas ni workflows desde GitHub.
+- **Validación local:** además de los grupos focalizados reportados previamente, el propietario confirmó la suite completa en Debian: 1,753 pruebas, `OK (skipped=1)`, 34.501 s. El SHA local exacto no fue incluido. La prueba conversacional manual del Intent Planner con Gemma sigue pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Presentación uniforme de la consola — 2026-11-29
@@ -56,7 +59,7 @@ Se añadieron dos pruebas focalizadas en `tests/unit/test_operational_assistant.
 6. Mantener README, estado vigente, roadmap y este contexto sincronizados.
 7. Distinguir código implementado, validación local reportada y capacidades pendientes.
 
-**Siguiente paso:** ampliar de forma controlada las operaciones naturales de agenda, empezando por cancelar una tarea con coincidencia exacta y confirmación. Mantener el catálogo cerrado y sin acceso directo del modelo al almacenamiento.
+**Siguiente paso:** ejecutar la prueba conversacional manual del Intent Planner con Gemma en Debian. No ampliar el catálogo ni retirar el intérprete heredado hasta validar consultas combinadas, aclaraciones, seguimientos y separación de escrituras.
 
 ## Snapshot operativo anterior — 2026-11-21 (histórico)
 
