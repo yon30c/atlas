@@ -45,6 +45,9 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
         request = provider.requests[0]
         self.assertEqual(request.model, "test-model")
         self.assertIn("No inventes fechas", request.messages[0].content)
+        self.assertIn("los eventos, citas y tareas pertenecen al usuario", request.messages[0].content)
+        self.assertIn("No digas ni insinúes que Atlas tiene tareas", request.messages[0].content)
+        self.assertIn("tienes", request.messages[0].content)
         self.assertIn("America/Santo_Domingo", request.messages[1].content)
         self.assertIn("cita en el dentista", request.messages[1].content)
         self.assertNotIn("entry_id", request.messages[1].content)
