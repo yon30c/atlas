@@ -394,13 +394,9 @@ class ConsoleOperationalAssistant:
                 for message in self._history_for_current_turn
                 if message.role is ConversationMessageRole.USER
             )
-            for request in plan.requests:
-                time_range = request.arguments.get("time_range")
-                if time_range is not None and not any(
-                    time_range["text"].casefold() in source for source in user_texts
-                ):
-                    raise ContractError("la expresión temporal no procede del mensaje ni del historial del usuario")
-            execution = self._retrieval_coordinator.execute(plan)
+            execution = self._retrieval_coordinator.execute(
+                plan, user_messages=user_texts,
+            )
         except (AtlasError, ValueError, TypeError, sqlite3.Error):
             self._last_query_kind = None
             self._last_query_week_expression = None
