@@ -562,3 +562,13 @@ El propietario probó en Debian la consulta «¿Qué eventos y tareas tengo para
 Se añadió diagnóstico local mínimo en `ConsoleOperationalAssistant`: registra únicamente la etapa (`planner` o `coordinator`), la clase de excepción y la clase de su causa, sin registrar el mensaje del usuario, prompt, historial, plan ni resultados personales. Se añadió una prueba que verifica la ausencia de contenido del usuario en el log. La modificación aún no está validada localmente; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** actualizar Debian, repetir la consulta y compartir la línea `operational retrieval rejected ...` que aparezca en la terminal. Esa señal permitirá corregir la causa real sin relajar validaciones ni permisos.
+
+## Corrección del truncamiento del Intent Planner — 2026-11-30
+
+La prueba conversacional del propietario identificó `retrieval planner rejected response reason=response_truncated`. El `OllamaRetrievalPlanner` enviaba `max_tokens=512`, pero el proveedor estructurado compartido con el intérprete operacional se construía con `response_format="json"` y sin configurar `think`. En Ollama, omitir `think` deja que el modelo use su valor predeterminado; para Gemma 4 esto puede consumir el presupuesto de generación en razonamiento antes de completar el JSON. El código ya rechazaba correctamente cualquier respuesta terminada con `done_reason=length`.
+
+**Cambio aplicado en la rama:** el proveedor dedicado a interpretación/planificación estructurada se construye ahora con `think=False`, manteniendo `response_format="json"`. El proveedor conversacional y el formateador natural no cambian; conservan su configuración previa. No se aumenta el límite de tokens ni se relaja el parser. Se añadió una regresión en `test_ollama_streaming.py` que comprueba que la composición CLI pasa `think=False` únicamente al segundo proveedor.
+
+**Validación:** el cambio de implementación y la nueva prueba están publicados, pero pendientes de ejecución local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. La detección de `finish_reason="length"` y el rechazo seguro permanecen intactos.
+
+**Siguiente paso:** actualizar la rama, ejecutar `test_ollama_streaming.py` y `test_retrieval_planning.py`, y repetir la consulta combinada con Gemma. Si vuelve a fallar, compartir `retrieval planner rejected response reason=...`; no desactivar la detección de truncamiento ni aceptar JSON parcial.
