@@ -10,7 +10,7 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
-- **Incremento de presentación de consola:** commit de código/pruebas `ae4b5d3592b10f330958481a23c4ed5518ca402b`; la documentación se actualizó después. PR #31 sigue abierto, Draft y sin merge.
+- **Incremento de presentación de consola:** commit de código/pruebas `e72323eedbfa05d8d30b0454152fd393a0a37dee`; la documentación se actualizó después. PR #31 sigue abierto, Draft y sin merge.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
 - **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
@@ -31,7 +31,7 @@
 - La responsabilidad vive en `run_console()` mediante un helper común; los command handlers y adaptadores no deben añadir prefijos por su cuenta.
 - El runtime no streaming y las respuestas de `command_handler` pasan por el helper común. Se evita duplicar el prefijo si ya está presente.
 - El streaming escribe `Atlas>` una sola vez antes de los tokens; si termina con error, el mensaje de error también se presenta con el mismo prefijo.
-- Mensajes de interfaz/control —bienvenida, ayuda, prompt `Tú>`, cierre e interrupción— no son respuestas del asistente y conservan su formato.
+- Todos los mensajes generados por Atlas, incluida bienvenida, ayuda, respuestas, errores, cierre e interrupción, usan el prefijo `Atlas>`. Solo el prompt de entrada `Tú>` y el control de pantalla conservan su formato propio.
 - Se añadió `tests/unit/test_console.py`; validación local pendiente en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ### Metodología de trabajo
