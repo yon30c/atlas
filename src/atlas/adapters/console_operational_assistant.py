@@ -446,7 +446,7 @@ class ConsoleOperationalAssistant:
                     "title": item.title, "when": local_when(item.when),
                     "location": item.location,
                 } for item in result.records)
-                if self._response_formatter is not None:
+                if self._response_formatter is not None and not result.truncated:
                     try:
                         formatted = self._response_formatter.format_events(
                             question=question, period=period, timezone_name=timezone_name,
@@ -458,17 +458,20 @@ class ConsoleOperationalAssistant:
                         return formatted.strip()
                 if not records:
                     return f"No tienes eventos programados{f' para {period}' if period else ''}."
-                return "Estos son tus eventos:\\n" + "\\n".join(
+                lines = [
                     f"- {item['title']}: {item['when']}"
                     + (f" en {item['location']}" if item["location"] else "")
                     for item in records
-                )
+                ]
+                if result.truncated:
+                    lines.append("- Hay más eventos; se muestran los primeros.")
+                return "Estos son tus eventos:\\n" + "\\n".join(lines)
             records = tuple({
                 "title": item.title,
                 "when": f"vence {local_when(item.when)}" if item.when else "sin vencimiento",
                 "location": "",
             } for item in result.records)
-            if self._response_formatter is not None:
+            if self._response_formatter is not None and not result.truncated:
                 try:
                     formatted = self._response_formatter.format_tasks(
                         question=question, period=period, timezone_name=timezone_name,
@@ -480,9 +483,10 @@ class ConsoleOperationalAssistant:
                     return formatted.strip()
             if not records:
                 return f"No tienes tareas pendientes{f' para {period}' if period else ''}."
-            return "Estas son tus tareas:\\n" + "\\n".join(
-                f"- {item['title']} ({item['when']})" for item in records
-            )
+            lines = [f"- {item['title']} ({item['when']})" for item in records]
+            if result.truncated:
+                lines.append("- Hay más tareas; se muestran las primeras.")
+            return "Estas son tus tareas:\\n" + "\\n".join(lines)
 
         heading = f"Para {period}, esto es lo que tienes:" if period else "Esto es lo que tienes:"
         sections = [heading]
