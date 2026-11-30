@@ -95,7 +95,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 )
         self.assertEqual(output[0], "Atlas> Atlas está listo. Escribe '/help' para ver los comandos.")
         self.assertIn("modelo de lenguaje", "".join(written))
-        self.assertEqual(output[-1], "Atlas: hasta luego.")
+        self.assertEqual(output[-1], "Atlas> Hasta luego.")
 
     def test_main_supplies_saved_personal_memory_to_ollama(self):
         class CapturingProvider:
