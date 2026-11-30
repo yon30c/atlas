@@ -276,9 +276,7 @@ Una vez validadas estas pruebas, continuar con las siguientes funcionalidades de
 
 La validación manual del 2026-11-30 confirmó el aislamiento de categoría y la continuidad de seguimientos por día, pero detectó que «¿Qué eventos y tareas tengo para el próximo jueves?» se rechaza. La consulta combinada y la expresión «próximo [día de semana]» no están soportadas todavía.
 
-El siguiente incremento propuesto es añadir consultas naturales read-only que recuperen eventos y tareas para un mismo día, resolviendo el periodo una sola vez mediante `ATLAS_TIMEZONE` y consultando cada tipo por separado a través de `OperationalMemoryManager`. El modelo no debe decidir qué registros recuperar ni calcular el rango. La respuesta combinada puede construirse desde los hechos recuperados por Atlas, sin debilitar el contrato JSON ni las guardas de categoría del formateador individual.
-
-La cobertura debe incluir día próximo, límites locales [00:00, siguiente 00:00), ambos tipos presentes/ausentes, ninguna escritura, fallos de resolución y seguimiento contextual. La validación corresponde al propietario en Debian; no ejecutar pruebas ni workflows desde GitHub.
+Ese incremento evolucionó al contrato general `atlas-retrieval-plan/1` y a su primera integración para eventos y tareas. Gemma ahora solicita las capacidades de lectura y Atlas valida y ejecuta los managers. La resolución temporal compartida, el resultado multi-fuente y la separación de escrituras están presentes en la rama; la validación local sigue pendiente.
 
 ## Implementación inicial — Intent Planner y recuperación multi-fuente
 
