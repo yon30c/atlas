@@ -144,7 +144,9 @@ class UrllibJsonTransport:
             message = f"Ollama devolvió HTTP {exc.code}"
             if detail:
                 message = f"{message}: {detail}"
-            raise OllamaResponseError(message) from exc
+            raise OllamaResponseError(
+                message, reason_code="http_error", http_status=exc.code,
+            ) from exc
         except (URLError, TimeoutError, OSError) as exc:
             raise OllamaUnavailableError(
                 "No se pudo mantener la conexión con Ollama local"
