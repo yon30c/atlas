@@ -24,7 +24,7 @@ def _validate_arguments(arguments):
     return normalized
 
 
-def build_operational_retrieval_registry(manager, date_resolver):
+def build_operational_retrieval_registry(manager):
     if not callable(getattr(manager, "list", None)) or not callable(
         getattr(manager, "list_upcoming_events", None)
     ):
