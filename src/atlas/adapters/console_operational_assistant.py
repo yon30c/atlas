@@ -488,6 +488,30 @@ class ConsoleOperationalAssistant:
                 lines.append("- Hay más tareas; se muestran las primeras.")
             return "Estas son tus tareas:\\n" + "\\n".join(lines)
 
+        if (
+            self._response_formatter is not None
+            and event_result is not None and task_result is not None
+            and not event_result.truncated and not task_result.truncated
+        ):
+            events = tuple({
+                "title": item.title, "when": local_when(item.when),
+                "location": item.location,
+            } for item in event_result.records)
+            tasks = tuple({
+                "title": item.title,
+                "when": f"vence {local_when(item.when)}" if item.when else "sin vencimiento",
+                "location": "",
+            } for item in task_result.records)
+            try:
+                formatted = self._response_formatter.format_combined(
+                    question=question, period=period, timezone_name=timezone_name,
+                    events=events, tasks=tasks, history=self._history_for_current_turn,
+                )
+            except (AtlasError, TypeError, ValueError):
+                formatted = None
+            if isinstance(formatted, str) and formatted.strip():
+                return formatted.strip()
+
         heading = f"Para {period}, esto es lo que tienes:" if period else "Esto es lo que tienes:"
         sections = [heading]
         for label, result in (("Eventos", event_result), ("Tareas", task_result)):
