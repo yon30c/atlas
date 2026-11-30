@@ -1,8 +1,8 @@
 # Hoja de ruta general de Atlas
 
 > Fuente central del orden de implementación y del estado de las fases.
-> Rama de seguimiento: `design/verified-agent-delegation-i3-2b`.
-> Actualizado: 29 de noviembre de 2026.
+> Rama de seguimiento: `work/personal-assistant-memory-foundation`.
+> Actualizado: 30 de noviembre de 2026.
 
 Este documento registra el orden acordado para completar Atlas. Se actualiza al cerrar cada fase con evidencia verificable. El 16 de noviembre de 2026 el propietario cambió la prioridad: pausar el endurecimiento avanzado de seguridad y concentrar el trabajo inmediato en un Atlas funcional de prueba. Los estados describen el trabajo real implementado, no solamente diseños, contratos o planes.
 
@@ -305,4 +305,4 @@ Las casillas indican que el código inicial está presente en la rama; no equiva
 6. Definir autorización dinámica y scopes por actor/proyecto antes de conectar memoria, conversaciones o documentos.
 7. Retirar fast-paths solo tras paridad demostrada.
 
-**Estado de pruebas:** 21 pruebas nuevas en `test_retrieval_planning.py` y 2 nuevas pruebas de formateo combinado; pendientes de ejecución por el propietario. No ejecutar pruebas ni workflows desde GitHub.
+**Estado de pruebas:** 22 pruebas nuevas en `test_retrieval_planning.py` y 2 nuevas pruebas de formateo combinado; pendientes de ejecución por el propietario. No ejecutar pruebas ni workflows desde GitHub.
