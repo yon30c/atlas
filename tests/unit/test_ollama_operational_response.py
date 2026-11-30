@@ -174,6 +174,42 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
 
         self.assertIsNone(result)
 
+    def test_valid_category_response_is_accepted_despite_other_category_in_history(self):
+        cases = (
+            (
+                "events",
+                "No tienes eventos programados para el miércoles.",
+                "¿Qué eventos tengo el miércoles?",
+                "No tienes tareas pendientes.",
+            ),
+            (
+                "tasks",
+                "No tienes tareas pendientes para el miércoles.",
+                "¿Qué tareas tengo el miércoles?",
+                "No tienes eventos programados.",
+            ),
+        )
+
+        for category, answer, question, previous_answer in cases:
+            with self.subTest(category=category):
+                provider = FakeProvider(LLMResponse("test", "test-model", answer))
+                formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+                history = (
+                    ConversationMessage(ConversationMessageRole.USER, "Consulta anterior"),
+                    ConversationMessage(ConversationMessageRole.ASSISTANT, previous_answer),
+                )
+                kwargs = {
+                    "question": question,
+                    "period": "miércoles",
+                    "timezone_name": "America/Santo_Domingo",
+                    "history": history,
+                }
+                if category == "events":
+                    result = formatter.format_events(events=(), **kwargs)
+                else:
+                    result = formatter.format_tasks(tasks=(), **kwargs)
+                self.assertEqual(result, answer)
+
     def test_truncated_generation_uses_caller_fallback(self):
         provider = FakeProvider(
             LLMResponse(
