@@ -359,6 +359,15 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertEqual(request.max_tokens, 512)
         self.assertIn("available_capabilities", request.messages[-1].content)
 
+    def test_prompt_explicitly_places_limit_inside_arguments(self):
+        provider = FakeProvider(plan_payload([], outcome="no_retrieval"))
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        planner.plan("hola")
+        system_prompt = provider.requests[0].messages[0].content
+        self.assertIn("limit pertenece SIEMPRE dentro de arguments", system_prompt)
+        self.assertIn("Nunca pongas limit al mismo nivel", system_prompt)
+        self.assertIn('"arguments":{"time_range"', system_prompt)
+
     def test_invalid_json_logs_safe_rejection_code(self):
         provider = FakeProvider("esto no es JSON")
         planner = OllamaRetrievalPlanner(provider, "gemma-test")
@@ -386,7 +395,7 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
 
     def test_unknown_request_fields_logs_only_safe_field_names(self):
         provider = FakeProvider(plan_payload([
-            {"capability": "events.search", "arguments": {"limit": 10}, "query": "dato privado"},
+            {"capability": "events.search", "arguments": {}, "limit": 10},
         ]))
         planner = OllamaRetrievalPlanner(provider, "gemma-test")
         with self.assertLogs(
@@ -396,7 +405,7 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
                 planner.plan("consulta privada")
         output = " ".join(captured.output)
         self.assertIn("reason=request_fields_unknown", output)
-        self.assertIn("fields=query", output)
+        self.assertIn("fields=limit", output)
         self.assertNotIn("dato privado", output)
         self.assertNotIn("consulta privada", output)
 
