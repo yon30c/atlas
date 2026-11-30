@@ -540,3 +540,10 @@ Atlas conserva el historial de la conversación también cuando atiende consulta
 La redacción queda en manos de Gemma: puede expresarse con naturalidad, ingenio y humor ligero cuando encaje, sin frases especiales programadas para cada repetición. Atlas sigue controlando las consultas, las fechas, los permisos y las operaciones. Las escrituras requieren preview y confirmación explícita; el modelo no recibe acceso directo a bases de datos, repositorios ni herramientas.
 
 La implementación y las pruebas focalizadas están en PR #31. **Validación local pendiente** de ejecución por el propietario en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Diseño propuesto — planificación de intenciones y recuperación (2026-11-30)
+
+Se documentó el contrato propuesto `atlas-retrieval-plan/1` en [docs/design/intent-planning-and-retrieval-contract.md](docs/design/intent-planning-and-retrieval-contract.md). Gemma interpreta el mensaje y el historial acotado y solicita cero, una o varias capacidades de lectura mediante JSON estricto. Atlas valida el plan, permisos, parámetros, límites y capacidades; ejecuta consultas tipadas; y entrega resultados verificados a Gemma para redactar.
+
+Este documento es diseño, no implementación ni aprobación de ejecución. Las mutaciones quedan fuera del protocolo y mantienen preview, confirmación y revalidación. La rama aún conserva el intérprete operativo limitado actual. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
