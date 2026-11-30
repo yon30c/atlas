@@ -115,9 +115,7 @@ def main(*, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], N
         date_resolver = (
             RelativeDateTimeResolver(clock, timezone_name) if timezone_name else None
         )
-        retrieval_registry = build_operational_retrieval_registry(
-            operational_manager, date_resolver,
-        )
+        retrieval_registry = build_operational_retrieval_registry(operational_manager)
         retrieval_coordinator = RetrievalCoordinator(
             retrieval_registry,
             RetrievalPolicy({"operational.read"}),
