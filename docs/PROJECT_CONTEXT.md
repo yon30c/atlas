@@ -32,7 +32,7 @@
 - El runtime no streaming y las respuestas de `command_handler` pasan por el helper común. Se evita duplicar el prefijo si ya está presente.
 - El streaming escribe `Atlas>` una sola vez antes de los tokens; si termina con error, el mensaje de error también se presenta con el mismo prefijo.
 - Todos los mensajes generados por Atlas, incluida bienvenida, ayuda, respuestas, errores, cierre e interrupción, usan el prefijo `Atlas>`. Solo el prompt de entrada `Tú>` y el control de pantalla conservan su formato propio.
-- Se añadió `tests/unit/test_console.py`; validación local pendiente en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
+- Se añadió `tests/unit/test_console.py` y se ajustaron las expectativas de `tests/unit/test_local_console_composition.py`. El propietario reportó ambas ejecuciones locales como correctas: `python -m unittest discover -s tests -p 'test_console.py' -v` y `python -m unittest discover -s tests -p 'test_local_console_composition.py' -v`. No se ejecutaron pruebas ni workflows desde GitHub.
 
 ### Metodología de trabajo
 
