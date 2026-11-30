@@ -905,3 +905,14 @@ Después de configurar `think=False`, la reproducción local dejó de fallar por
 **Estado:** cambios pendientes de validación local en Debian. No se relajó el contrato `atlas-retrieval-plan/1`; ningún plan malformado puede alcanzar el coordinador.
 
 **Siguiente paso:** ejecutar `test_retrieval_planning.py` y repetir la consulta combinada para identificar el subcaso exacto. No añadir normalización automática ni aceptar campos desconocidos.
+
+
+## Diagnóstico de campos adicionales del Intent Planner — 2026-11-30
+
+El propietario ejecutó las pruebas focalizadas de recuperación en Debian: `Ran 30 tests — OK`. La consulta manual combinada «¿Qué eventos y tareas tengo para la próxima semana?» produjo `request_fields_unknown`. Por tanto, Gemma entregó JSON que llegó al parser, pero al menos un elemento de `requests` contiene campos distintos de los dos permitidos: `capability` y `arguments`. La validación lo rechazó antes del coordinador; no se ejecutaron capacidades ni hubo modificaciones.
+
+**Cambio publicado:** `RetrievalPlan.from_json` emite un error tipado que conserva solo los nombres de campos desconocidos. `OllamaRetrievalPlanner` registra hasta ocho nombres con formato ASCII y longitud acotados; los valores, el JSON completo, el prompt, el historial y el mensaje del usuario nunca se registran. Se añadió una prueba para verificar el diagnóstico de `query` sin filtrar su valor ni el contenido de la consulta. El contrato permanece estricto: no se aceptan ni descartan silenciosamente claves adicionales.
+
+**Estado:** 30 pruebas OK comunicadas por el propietario para la versión anterior a este cambio. La nueva regresión y el código de diagnóstico están pendientes de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 sigue abierto como Draft; no se integró.
+
+**Siguiente paso:** ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` tras actualizar la rama y repetir la consulta. Compartir solo `fields=...` de la línea de rechazo. No ampliar el esquema hasta identificar la clave y demostrar que es un dato legítimo del contrato.
