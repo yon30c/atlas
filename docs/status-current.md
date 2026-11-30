@@ -463,3 +463,15 @@ La prueba manual con Gemma confirmó:
 Se detectó un límite independiente: «¿Qué eventos y tareas tengo para el próximo jueves?» no se procesa. El asistente delega esa solicitud al clasificador, que devuelve una intención que no supera la validación cerrada. No se realizó ninguna escritura. La consulta combinada de categorías y la expresión «próximo [día]» quedan identificadas como capacidad pendiente; no se debilitará el contrato de validación para aceptarlas.
 
 No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Propuesta arquitectónica — planificación de intenciones y recuperación (2026-11-30)
+
+**Documento:** [intent-planning-and-retrieval-contract.md](design/intent-planning-and-retrieval-contract.md)
+
+Se propone sustituir gradualmente la clasificación local acotada de consultas por un flujo declarativo: Gemma interpreta la petición y devuelve un plan JSON con cero, una o varias capacidades read-only; Atlas valida y autoriza cada solicitud, ejecuta adaptadores tipados y devuelve resultados normalizados para la redacción de Gemma.
+
+Invariantes: catálogo de capacidades cerrado y registrado por Atlas; argumentos tipados y límites duros; identidad/scope/zona/permisos derivados de contexto confiable; fechas relativas resueltas por Atlas; historial solo como contexto; sin SQL, shell, código ni herramientas arbitrarias; aclaración ante ambigüedad; fallos cerrados; y separación total de mutaciones.
+
+**Estado:** solo diseño documentado. No está implementado ni aprobado para ejecución. El asistente operacional actual permanece vigente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Próximo paso:** revisión del contrato y aprobación de los límites; luego formalizar JSON Schema y contratos de `events.search` / `tasks.search` antes de implementar.
