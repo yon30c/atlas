@@ -11,6 +11,14 @@ MAX_JSON_DEPTH = 8
 MAX_REQUESTS = 8
 
 
+class UnknownRequestFieldsError(ContractError):
+    """Una solicitud contiene nombres de campos fuera del contrato."""
+
+    def __init__(self, fields):
+        self.fields = tuple(sorted(fields))
+        super().__init__("cada solicitud contiene campos desconocidos")
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -113,7 +121,7 @@ class RetrievalPlan:
             if not required_fields.issubset(request_fields):
                 raise ContractError("cada solicitud debe incluir capability y arguments")
             if request_fields != required_fields:
-                raise ContractError("cada solicitud contiene campos desconocidos")
+                raise UnknownRequestFieldsError(request_fields - required_fields)
             capability, arguments = raw["capability"], raw["arguments"]
             if not isinstance(capability, str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{0,79}", capability):
                 raise ContractError("capability debe ser un identificador válido")
