@@ -263,3 +263,10 @@ Se corrigen los fallos observados al consultar «¿Qué eventos tengo la próxim
 Implementado en PR #31: las consultas naturales de eventos y tareas comparten el historial persistido de la conversación. Gemma recibe el historial para continuidad y los hechos actuales recuperados por Atlas como una fuente separada y autoritativa. El modelo puede decidir libremente la redacción, incluido humor contextual, sin respuestas prefabricadas. Las operaciones de escritura conservan preview, confirmación explícita y validación determinista. Pruebas añadidas; validación local pendiente.
 
 Siguiente paso: validar en Debian; después evaluar el flujo completo de mutaciones conversacionales y la integración de otros contextos operativos sin ampliar permisos del modelo.
+
+
+### Aislamiento de categoría en respuestas operativas — 2026-11-29
+
+La prueba manual encontró contaminación semántica entre eventos y tareas en la redacción de Gemma. Se añadió un límite explícito de categoría a `OllamaOperationalResponseFormatter`: la categoría que Atlas consultó es exclusiva, el historial no puede alterarla y una respuesta que mencione la categoría opuesta se descarta para activar el fallback determinista. Se añadieron cuatro pruebas de regresión. **Pendiente de validación local en Debian.**
+
+Una vez validadas estas pruebas, continuar con las siguientes funcionalidades del asistente conversacional y operacional, manteniendo la autoridad de Atlas sobre hechos, permisos y escrituras.
