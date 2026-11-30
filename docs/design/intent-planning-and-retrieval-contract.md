@@ -1,6 +1,6 @@
 # Contrato de planificación de intenciones y recuperación — atlas-retrieval-plan/1
 
-> **Estado:** propuesta de diseño para revisión; no implementado ni aprobado para ejecución.
+> **Estado:** contrato implementado en su primera integración local; validación y pruebas locales pendientes.
 > **Ámbito:** interpretación conversacional y recuperación de información de solo lectura.
 > **Principio:** Gemma interpreta y solicita información; Atlas conserva la autoridad sobre capacidades, permisos, parámetros, ejecución y hechos.
 
@@ -325,17 +325,29 @@ Gemma devuelve no_retrieval; Atlas continúa el flujo conversacional normal sin 
 
 ## 16. Evolución e integración por fases
 
-1. **Contrato y revisión:** aprobar este documento y los límites de seguridad; concretar el JSON Schema formal y las capacidades iniciales.
-2. **Núcleo del planificador:** DTOs, parser JSON estricto, validator, errores estables y pruebas unitarias; sin acceso a datos reales.
-3. **Registro y coordinación:** catálogo cerrado, política read-only, presupuestos y coordinator con executors falsos.
-4. **Primera integración real:** adaptar events.search y tasks.search usando managers existentes; resolver rangos en Atlas; soportar consultas combinadas y seguimientos.
-5. **Redacción:** alimentar el formateador con resultados normalizados y mantener fallback determinista.
-6. **Memoria y conversaciones:** incorporar capacidades adicionales solo con subcontratos, scopes y pruebas propios.
-7. **Retirar fast-paths redundantes:** únicamente después de paridad funcional, pruebas manuales y validación local; conservar comandos explícitos.
+Los cinco primeros pasos se han implementado en la rama de trabajo:
 
-No ampliar el catálogo ni conectar una fuente nueva por el mero hecho de que el modelo la mencione.
+1. **Contrato formal:** JSON Schema `schemas/atlas-retrieval-plan-v1.schema.json` y parser estricto `RetrievalPlan`.
+2. **Planificador y validador:** `OllamaRetrievalPlanner` genera el plan local; `IntentPlanValidator` valida capacidades, argumentos normalizados, procedencia de expresiones temporales y presupuesto.
+3. **Registro y coordinación:** `CapabilityRegistry`, `RetrievalPolicy` y `RetrievalCoordinator` mantienen el catálogo cerrado y validan/autorizan todas las solicitudes antes de ejecutar la primera.
+4. **Ejecutores iniciales:** `events.search` y `tasks.search` consultan `OperationalMemoryManager`; una misma expresión temporal se resuelve una sola vez por plan y el intervalo se comparte entre fuentes.
+5. **Integración y redacción:** `ConsoleOperationalAssistant` enruta consultas de agenda al planificador; Gemma redacta resultados normalizados de una o ambas fuentes. Si la redacción falla o los resultados están truncados, se utiliza una respuesta determinista. Las escrituras continúan en el flujo heredado de preview y confirmación.
+
+### Estado real y limitaciones de esta primera integración
+
+- Solo están registradas `events.search` y `tasks.search`. Memoria personal, conversaciones y documentos todavía no son capacidades del planificador.
+- La integración se activa desde el asistente operacional cuando el mensaje coincide con sus indicadores operativos o seguimientos breves. El planificador aún no es el router universal de todo el chat.
+- La política de la consola local permite `operational.read`; el alcance efectivo sigue siendo la base local que utiliza el manager. Todavía no existe un evaluador dinámico de permisos por proyecto/actor para este coordinador.
+- La separación de escrituras es transitoria: `no_retrieval` deja que el asistente heredado interprete solicitudes de mutación reconocidas. Ninguna capacidad write puede registrarse en este protocolo.
+- No se implementaron todavía timeouts/cancelación por executor ni auditoría específica de planes. Son requisitos pendientes antes de ampliar el catálogo.
+- Las consultas combinadas se presentan con Gemma cuando ambas fuentes terminan sin truncamiento; ante error o truncamiento no se afirma que la recuperación esté completa.
+- Se añadieron pruebas unitarias nuevas, pero **no se han ejecutado**. El propietario debe validarlas en Debian. No se ejecutan tests, builds ni workflows desde GitHub.
+
+Siguientes pasos: ejecutar las pruebas locales, corregir cualquier regresión, probar conversaciones reales con Gemma y verificar los límites temporales. Después se podrá ampliar el registro con memoria/conversaciones/documentos, cada uno con su subcontrato y scope propio. No retirar fast-paths heredados hasta demostrar paridad funcional y de seguridad.
 
 ## 17. Criterios de aceptación del contrato
+
+Los checks siguen sin marcarse hasta que el propietario ejecute las pruebas y valide el comportamiento en Debian; que exista código no equivale a aceptación.
 
 - [ ] Gemma puede solicitar cero, una o varias capacidades registradas.
 - [ ] Las consultas combinadas usan una resolución temporal única y consistente.
