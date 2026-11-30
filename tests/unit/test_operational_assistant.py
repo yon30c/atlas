@@ -3,6 +3,7 @@ import unittest
 from types import SimpleNamespace
 
 from atlas.adapters.console_operational_assistant import ConsoleOperationalAssistant
+from atlas.assistant.models import ConversationMessage, ConversationMessageRole
 from atlas.personal_memory.operational_intents import OperationalIntent
 
 
@@ -516,6 +517,74 @@ class ConsoleOperationalAssistantTests(unittest.TestCase):
         self.assertEqual(interpreter.calls, [])
         self.assertEqual(resolver.expressions, ["esta semana", "la proxima semana"])
         self.assertEqual([call["kind"] for call in manager.list_calls], ["event", "event"])
+
+    def test_weekday_follow_up_and_task_switch_reuse_selected_weekday(self):
+        from datetime import datetime
+        manager = FakeManager()
+        start = datetime.fromisoformat("2026-11-30T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-12-07T00:00:00-04:00")
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(), date_resolver=resolver,
+        )
+
+        assistant.handle("¿Qué eventos tengo la próxima semana?")
+        assistant.handle("¿Y el miércoles?")
+        assistant.handle("¿Y las tareas?")
+
+        wednesday_start = datetime.fromisoformat("2026-12-02T00:00:00-04:00")
+        thursday_start = datetime.fromisoformat("2026-12-03T00:00:00-04:00")
+        self.assertEqual(
+            [(call["kind"], call["from_at"], call["until_at"]) for call in manager.list_calls],
+            [
+                ("event", start, end),
+                ("event", wednesday_start, thursday_start),
+                ("task", wednesday_start, thursday_start),
+            ],
+        )
+
+    def test_weekday_follow_up_recovers_week_context_from_persisted_history(self):
+        from datetime import datetime
+        manager = FakeManager()
+        start = datetime.fromisoformat("2026-11-30T00:00:00-04:00")
+        end = datetime.fromisoformat("2026-12-07T00:00:00-04:00")
+        resolver = FakeDateResolver(start)
+        resolver.range_value = (start, end)
+
+        class HistoryStore:
+            def get_history(self, conversation_id):
+                return (
+                    ConversationMessage(
+                        ConversationMessageRole.USER,
+                        "¿Qué eventos tengo la próxima semana?",
+                    ),
+                    ConversationMessage(
+                        ConversationMessageRole.ASSISTANT,
+                        "Tienes una cita el jueves.",
+                    ),
+                )
+
+            def append_turn(self, conversation_id, user_content, assistant_content):
+                return None
+
+        assistant = ConsoleOperationalAssistant(
+            manager, FakeInterpreter(), date_resolver=resolver,
+            conversation_history_store=HistoryStore(), conversation_id="conversation-1",
+        )
+
+        result = assistant.handle("¿Y el miércoles?")
+
+        self.assertIn("No tienes eventos programados", result)
+        self.assertEqual(manager.list_calls[0]["kind"], "event")
+        self.assertEqual(
+            manager.list_calls[0]["from_at"],
+            datetime.fromisoformat("2026-12-02T00:00:00-04:00"),
+        )
+        self.assertEqual(
+            manager.list_calls[0]["until_at"],
+            datetime.fromisoformat("2026-12-03T00:00:00-04:00"),
+        )
 
     def test_event_query_uses_natural_local_time_without_technical_ids(self):
         from datetime import datetime
