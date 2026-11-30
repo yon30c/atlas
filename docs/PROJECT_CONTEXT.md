@@ -10,7 +10,7 @@
 
 - **Repositorio:** yon30c/atlas.
 - **Rama:** work/personal-assistant-memory-foundation; PR #31 abierto como Draft. No se modifica main.
-- **Último HEAD observado de PR #31:** 1430c736a3172959211b9986a117ba70cf0ed964 (último commit de código del incremento de cancelación natural; los commits siguientes actualizan documentación). PR #31 sigue abierto, Draft y sin merge.
+- **Último HEAD observado de PR #31:** aa5af289192e6235acee0c751e07b41c0b50ecbf (incluye presentación uniforme de respuestas de consola y documentación; rama abierta como Draft). PR #31 sigue abierto, Draft y sin merge.
 - **Base conversacional:** consola local, Ollama, streaming e historial SQLite persistente.
 - **Memoria personal:** archivo SQLite separado, comandos /remember, /memories, /forget ID CONFIRM y recuperación léxica acotada conectada al contexto normal/streaming.
 - **Memoria operativa:** tabla operational_entries en el archivo privado de memoria; modelos, repositorio, manager y comandos explícitos para tareas/eventos.
@@ -25,8 +25,6 @@
 - **Validación local:** el propietario reportó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos naturales de tareas y consultas naturales por día/semana. La finalización natural de tareas fue validada localmente con 133 pruebas OK; la cancelación natural de tareas se añadió después y está pendiente de validación local. No se ejecutaron pruebas ni workflows desde GitHub.
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
-### Metodología de trabajo
-
 ### Presentación uniforme de la consola — 2026-11-29
 
 - Contrato visual: toda respuesta del asistente comienza con `Atlas>`, sin importar su origen.
@@ -35,6 +33,8 @@
 - El streaming escribe `Atlas>` una sola vez antes de los tokens; si termina con error, el mensaje de error también se presenta con el mismo prefijo.
 - Mensajes de interfaz/control —bienvenida, ayuda, prompt `Tú>`, cierre e interrupción— no son respuestas del asistente y conservan su formato.
 - Se añadió `tests/unit/test_console.py`; validación local pendiente en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
+
+### Metodología de trabajo
 
 1. Trabajar directamente en GitHub; no usar ChatGPT Work.
 2. Inspeccionar rama, archivos y documentación antes de modificar.
