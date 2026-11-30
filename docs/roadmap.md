@@ -305,4 +305,4 @@ Las casillas indican que el código inicial está presente en la rama; no equiva
 6. Definir autorización dinámica y scopes por actor/proyecto antes de conectar memoria, conversaciones o documentos.
 7. Retirar fast-paths solo tras paridad demostrada.
 
-**Estado de pruebas:** 22 pruebas nuevas en `test_retrieval_planning.py` y 2 nuevas pruebas de formateo combinado; pendientes de ejecución por el propietario. No ejecutar pruebas ni workflows desde GitHub.
+**Estado de pruebas:** 23 pruebas nuevas en `test_retrieval_planning.py` y 2 nuevas pruebas de formateo combinado; pendientes de ejecución por el propietario. No ejecutar pruebas ni workflows desde GitHub.
