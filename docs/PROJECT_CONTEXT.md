@@ -848,3 +848,10 @@ El propietario confirmó que la suite completa de PR #31 finalizó en Debian con
 La prueba conversacional manual con Ollama/Gemma para el Intent Planner sigue pendiente. El catálogo permanece limitado a `events.search` y `tasks.search`; no añadir memoria personal, conversaciones ni documentos hasta comprobar consulta combinada, aclaraciones, continuidad, comportamiento ante fallos y derivación segura de escrituras. También siguen pendientes timeout/cancelación por executor, auditoría específica de planes y autorización dinámica por actor/proyecto.
 
 No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 continúa abierto y en Draft; no integrar sin autorización explícita del propietario.
+
+
+## Diagnóstico seguro de recuperación — 2026-11-30
+
+La primera prueba conversacional real del Intent Planner falló al consultar eventos y tareas para «la próxima semana». Atlas devolvió el fallback seguro y no realizó modificaciones. El fallo ocurre dentro de planificación o coordinación; el mensaje anterior no distinguía las etapas y ocultaba la excepción.
+
+Se añadió logging mínimo en `ConsoleOperationalAssistant`: etapa (`planner`/`coordinator`), tipo de excepción y tipo de causa, sin contenido del usuario, historial, prompts, planes ni resultados. Se añadió una prueba de que el log no contiene la expresión del usuario. **Pendiente de validación local**. El siguiente paso es reproducir la consulta tras actualizar la rama y compartir únicamente la línea de diagnóstico. No relajar el contrato ni ampliar permisos antes de identificar la causa.
