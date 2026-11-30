@@ -4,6 +4,7 @@ import unittest
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
+from atlas.adapters.ollama import OllamaResponseError
 from atlas.adapters.ollama_retrieval_planner import OllamaRetrievalPlanner
 from atlas.adapters.operational_retrieval import build_operational_retrieval_registry
 from atlas.adapters.console_operational_assistant import ConsoleOperationalAssistant
@@ -353,6 +354,25 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertIn("reason=invalid_json", captured.output[0])
         self.assertNotIn("esto no es JSON", captured.output[0])
         self.assertNotIn("consulta privada", captured.output[0])
+
+    def test_ollama_response_failure_logs_safe_reason_and_status(self):
+        class FailingProvider:
+            def generate(self, _request):
+                raise OllamaResponseError(
+                    "sensitive provider detail", reason_code="http_error", http_status=500,
+                )
+
+        planner = OllamaRetrievalPlanner(FailingProvider(), "gemma-test")
+        with self.assertLogs(
+            "atlas.adapters.ollama_retrieval_planner", level="WARNING",
+        ) as captured:
+            with self.assertRaises(ContractError):
+                planner.plan("consulta privada")
+        self.assertTrue(any(
+            "reason=http_error http_status=500" in line for line in captured.output
+        ))
+        self.assertNotIn("sensitive provider detail", " ".join(captured.output))
+        self.assertNotIn("consulta privada", " ".join(captured.output))
 
     def test_rejects_truncated_model_output(self):
         provider = FakeProvider(
