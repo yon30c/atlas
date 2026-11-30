@@ -13,14 +13,14 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 
 ### Presentación de respuestas de consola
 
-- [ ] Ejecutar `python -m unittest discover -s tests -p 'test_console.py' -v` en Debian.
-- [ ] Confirmar que respuestas de command handlers y runtime no streaming empiezan con `Atlas>`.
-- [ ] Confirmar que el streaming imprime el prefijo una sola vez y conserva la emisión incremental.
-- [ ] Confirmar que los errores de streaming también usan `Atlas>` y que no se duplican prefijos preexistentes.
-- [ ] Confirmar que bienvenida, ayuda, cierre por comando/EOF e interrupción también usan `Atlas>`; `Tú>` permanece como prompt de entrada.
-- [ ] Ejecutar después las pruebas de composición local para comprobar que los comandos de memoria/agenda conservan su comportamiento funcional con la nueva presentación.
+- [x] Ejecutar `python -m unittest discover -s tests -p 'test_console.py' -v` en Debian.
+- [x] Confirmar que respuestas de command handlers y runtime no streaming empiezan con `Atlas>`.
+- [x] Confirmar que el streaming imprime el prefijo una sola vez y conserva la emisión incremental.
+- [x] Confirmar que los errores de streaming también usan `Atlas>` y que no se duplican prefijos preexistentes.
+- [x] Confirmar que bienvenida, ayuda, cierre por comando/EOF e interrupción también usan `Atlas>`; `Tú>` permanece como prompt de entrada.
+- [x] Ejecutar las pruebas de composición local para comprobar que los comandos de memoria/agenda conservan su comportamiento funcional con la nueva presentación.
 
-**Estado:** pruebas añadidas en PR #31; pendiente de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+**Estado:** ambas suites fueron ejecutadas localmente por el propietario y reportadas como correctas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 ### Base existente
 
