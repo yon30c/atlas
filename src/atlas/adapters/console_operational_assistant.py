@@ -28,12 +28,12 @@ class ConsoleOperationalAssistant:
         "semana",
     )
     _WEEK_EXPRESSION = re.compile(
-        r"(?P<period>esta\s+semana|(?:la\s+)?pr[oó]xima\s+semana|la\s+semana\s+que\s+viene)",
+        r"(?P<period>esta\s+semana|(?:la\s+)?pr[oó]xima\s+semana|la\s+semana\s+que\s+viene|la\s+semana\s+siguiente)",
         re.IGNORECASE,
     )
     _WEEK_FOLLOW_UP = re.compile(
         r"^\s*[¿¡]?\s*y\s+(?:para\s+)?"
-        r"(?P<period>esta\s+semana|(?:la\s+)?pr[oó]xima\s+semana|la\s+semana\s+que\s+viene)"
+        r"(?P<period>esta\s+semana|(?:la\s+)?pr[oó]xima\s+semana|la\s+semana\s+que\s+viene|la\s+semana\s+siguiente)"
         r"\s*[?!.]*\s*$",
         re.IGNORECASE,
     )
