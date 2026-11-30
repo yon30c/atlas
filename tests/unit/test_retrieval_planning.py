@@ -10,7 +10,6 @@ from atlas.adapters.console_operational_assistant import ConsoleOperationalAssis
 from atlas.application.retrieval_capabilities import (
     CapabilityDefinition, CapabilityRegistry, RetrievalPolicy,
 )
-from atlas.application.intent_plan_validator import IntentPlanValidator
 from atlas.application.retrieval_coordinator import (
     RetrievalCoordinator, RetrievalRecord,
 )
