@@ -37,6 +37,12 @@ class CapabilityRequest:
     capability: str
     arguments: dict
 
+    def __post_init__(self):
+        if not isinstance(self.capability, str) or not self.capability.strip() or len(self.capability) > 80:
+            raise ContractError("capability debe ser un identificador válido")
+        if not isinstance(self.arguments, dict):
+            raise ContractError("arguments debe ser un objeto")
+
 
 @dataclass(frozen=True, slots=True)
 class RetrievalPlan:
@@ -46,9 +52,9 @@ class RetrievalPlan:
     protocol: str = PROTOCOL
 
     def __post_init__(self):
-        if self.protocol != PROTOCOL:
+        if not isinstance(self.protocol, str) or self.protocol != PROTOCOL:
             raise ContractError("versión de plan de recuperación no admitida")
-        if self.outcome not in {"retrieve", "clarify", "no_retrieval"}:
+        if not isinstance(self.outcome, str) or self.outcome not in {"retrieve", "clarify", "no_retrieval"}:
             raise ContractError("outcome de recuperación no permitido")
         if not isinstance(self.requests, tuple) or any(
             not isinstance(item, CapabilityRequest) for item in self.requests
