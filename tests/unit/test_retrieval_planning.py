@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 from atlas.adapters.ollama_retrieval_planner import OllamaRetrievalPlanner
 from atlas.adapters.operational_retrieval import build_operational_retrieval_registry
+from atlas.adapters.console_operational_assistant import ConsoleOperationalAssistant
 from atlas.application.retrieval_capabilities import (
     CapabilityDefinition, CapabilityRegistry, RetrievalPolicy,
 )
@@ -14,6 +15,7 @@ from atlas.application.retrieval_coordinator import (
 )
 from atlas.core.errors import AuthorizationError, ContractError
 from atlas.personal_memory.retrieval_plans import RetrievalPlan
+from atlas.personal_memory.operational_intents import OperationalIntent
 
 
 def plan_payload(requests, outcome="retrieve", clarification=None):
@@ -231,6 +233,85 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         planner = OllamaRetrievalPlanner(provider, "gemma-test")
         with self.assertRaises(ContractError):
             planner.plan("¿Qué eventos tengo?")
+
+class ConsoleRetrievalIntegrationTests(unittest.TestCase):
+    class Manager:
+        def create_task(self, title, *, due_at=None):
+            return SimpleNamespace(title=title, due_at=due_at, starts_at=None, location="", entry_id="task-new")
+
+        def create_event(self, title, starts_at, *, location=""):
+            return SimpleNamespace(title=title, due_at=None, starts_at=starts_at, location=location, entry_id="event-new")
+
+        def list(self, *, kind=None, status=None, from_at=None, until_at=None, limit=50):
+            now = datetime(2026, 12, 3, 14, 0, tzinfo=timezone.utc)
+            return (SimpleNamespace(
+                title="Dentista" if kind == "event" else "Factura",
+                kind=kind, status="open",
+                starts_at=now if kind == "event" else None,
+                due_at=now if kind == "task" else None,
+                location="Clínica" if kind == "event" else "",
+                entry_id="entry-1",
+            ),)
+
+        def list_upcoming_events(self, *, limit=50):
+            return self.list(kind="event", status="open", limit=limit)
+
+        def complete_task(self, entry_id):
+            raise AssertionError("retrieval must not mutate tasks")
+
+        def cancel_open_task(self, entry_id):
+            raise AssertionError("retrieval must not mutate tasks")
+
+        def reschedule_event(self, entry_id, starts_at):
+            raise AssertionError("retrieval must not mutate events")
+
+    class FakeInterpreter:
+        def __init__(self, intent):
+            self.intent = intent
+            self.calls = 0
+
+        def interpret(self, text):
+            self.calls += 1
+            return self.intent
+
+    class FakePlanner:
+        def __init__(self, plan):
+            self.plan_result = plan
+
+        def plan(self, message, *, history=(), available_capabilities=()):
+            return self.plan_result
+
+    def test_combined_request_uses_planner_and_queries_both_sources(self):
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {"limit": 10}},
+            {"capability": "tasks.search", "arguments": {"limit": 10}},
+        ]))
+        manager = self.Manager()
+        registry = build_operational_retrieval_registry(manager, None)
+        coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
+        legacy = self.FakeInterpreter(OperationalIntent("none"))
+        assistant = ConsoleOperationalAssistant(
+            manager, legacy, retrieval_planner=self.FakePlanner(plan),
+            retrieval_coordinator=coordinator,
+        )
+        answer = assistant.handle("¿Qué eventos y tareas tengo?")
+        self.assertIn("Dentista", answer)
+        self.assertIn("Factura", answer)
+        self.assertEqual(legacy.calls, 0)
+
+    def test_write_request_falls_through_to_separate_legacy_confirmation_flow(self):
+        plan = RetrievalPlan.from_json(plan_payload([], outcome="no_retrieval"))
+        manager = self.Manager()
+        registry = build_operational_retrieval_registry(manager, None)
+        coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
+        legacy = self.FakeInterpreter(OperationalIntent("create_task", title="Pagar factura"))
+        assistant = ConsoleOperationalAssistant(
+            manager, legacy, retrieval_planner=self.FakePlanner(plan),
+            retrieval_coordinator=coordinator,
+        )
+        answer = assistant.handle("Recuérdame pagar factura")
+        self.assertIn("¿Confirmas?", answer)
+        self.assertEqual(legacy.calls, 1)
 
 
 if __name__ == "__main__":
