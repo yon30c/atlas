@@ -2,7 +2,7 @@
 import json
 import logging
 
-from atlas.adapters.ollama import OllamaError
+from atlas.adapters.ollama import OllamaError, OllamaResponseError
 from atlas.core.errors import ContractError
 from atlas.personal_memory.retrieval_plans import RetrievalPlan
 from atlas.ports.llm import LLMMessage, LLMMessageRole, LLMRequest, LLMResponse
@@ -94,6 +94,17 @@ class OllamaRetrievalPlanner:
                 max_tokens=512,
             ))
         except OllamaError as exc:
+            if isinstance(exc, OllamaResponseError):
+                _logger.warning(
+                    "retrieval planner provider failure reason=%s http_status=%s",
+                    exc.reason_code,
+                    exc.http_status,
+                )
+            else:
+                _logger.warning(
+                    "retrieval planner provider failure error_type=%s",
+                    type(exc).__name__,
+                )
             raise ContractError("el proveedor local no pudo generar el plan") from exc
         except ContractError:
             _logger.warning(
