@@ -166,7 +166,9 @@ class LocalConsoleCompositionTests(unittest.TestCase):
             def __init__(self):
                 self.requests = []
                 self.responses = [
+                    "{\"protocol\":\"atlas-retrieval-plan/1\",\"outcome\":\"retrieve\",\"requests\":[{\"capability\":\"events.search\",\"arguments\":{\"time_range\":{\"kind\":\"relative_expression\",\"text\":\"la próxima semana\"},\"limit\":20}}],\"clarification\":null}",
                     "La próxima semana tienes una cita con el dentista el jueves 3 de diciembre a las diez de la mañana.",
+                    "{\"protocol\":\"atlas-retrieval-plan/1\",\"outcome\":\"retrieve\",\"requests\":[{\"capability\":\"events.search\",\"arguments\":{\"time_range\":{\"kind\":\"relative_expression\",\"text\":\"la próxima semana\"},\"limit\":20}}],\"clarification\":null}",
                     "¡Sí, ya te lo había comentado! El jueves a las diez tienes tu cita con el dentista.",
                 ]
 
@@ -201,14 +203,14 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                     conversation_db_path=database_path,
                 )
 
-        self.assertEqual(len(provider.requests), 2)
+        self.assertEqual(len(provider.requests), 4)
         natural_response = next(item for item in output if "La próxima semana tienes una cita" in item)
         repeated_response = next(item for item in output if "¡Sí, ya te lo había comentado!" in item)
         self.assertNotIn("+00:00", natural_response)
         self.assertNotIn("ID:", natural_response)
         self.assertNotIn("+00:00", repeated_response)
         self.assertNotIn("ID:", repeated_response)
-        repeated_messages = provider.requests[1].messages
+        repeated_messages = provider.requests[3].messages
         self.assertTrue(any(
             message.role.value == "user"
             and "¿Qué eventos tengo la próxima semana?" in message.content
@@ -222,20 +224,22 @@ class LocalConsoleCompositionTests(unittest.TestCase):
 
     def test_main_resolves_weekly_follow_up_from_persisted_history_after_restart(self):
         class ResponseProvider:
-            def __init__(self, content):
-                self.content = content
+            def __init__(self, *contents):
+                self.contents = list(contents)
                 self.requests = []
 
             def generate(self, request):
                 self.requests.append(request)
                 return LLMResponse(
-                    provider="test", model="test-model", content=self.content,
+                    provider="test", model="test-model", content=self.contents.pop(0),
                 )
 
         first_provider = ResponseProvider(
+            "{\"protocol\":\"atlas-retrieval-plan/1\",\"outcome\":\"retrieve\",\"requests\":[{\"capability\":\"events.search\",\"arguments\":{\"time_range\":{\"kind\":\"relative_expression\",\"text\":\"la próxima semana\"},\"limit\":20}}],\"clarification\":null}",
             "Tienes una cita en el dentista el jueves 3 de diciembre a las diez.",
         )
         second_provider = ResponseProvider(
+            "{\"protocol\":\"atlas-retrieval-plan/1\",\"outcome\":\"retrieve\",\"requests\":[{\"capability\":\"events.search\",\"arguments\":{\"time_range\":{\"kind\":\"relative_expression\",\"text\":\"la próxima semana\"},\"limit\":20}}],\"clarification\":null}",
             "¡Sí! Ya te había contado lo de la cita del dentista: jueves a las diez.",
         )
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -268,8 +272,8 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                     conversation_db_path=database_path,
                 )
 
-        self.assertEqual(len(first_provider.requests), 1)
-        self.assertEqual(len(second_provider.requests), 1)
+        self.assertEqual(len(first_provider.requests), 2)
+        self.assertEqual(len(second_provider.requests), 2)
         self.assertTrue(any("¡Sí! Ya te había contado" in item for item in second_output))
         previous_turns = second_provider.requests[0].messages
         self.assertTrue(any(
@@ -369,7 +373,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                 self.requests = []
                 self.responses = [
                     '{"action":"create_task","title":"Pagar factura","starts_at":"","time_expression":"mañana","due_at":"","location":"","clarification":"","date_expression":""}',
-                    '{"action":"list_tasks","title":"","starts_at":"","time_expression":"","due_at":"","location":"","clarification":"","date_expression":"mañana"}',
+                    "{\"protocol\":\"atlas-retrieval-plan/1\",\"outcome\":\"retrieve\",\"requests\":[{\"capability\":\"tasks.search\",\"arguments\":{\"time_range\":{\"kind\":\"relative_expression\",\"text\":\"mañana\"},\"limit\":20}}],\"clarification\":null}",
                     "Tienes pendiente «Pagar factura», con vencimiento mañana a las 11:59 p. m.",
                 ]
 
