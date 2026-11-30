@@ -5,7 +5,9 @@ import re
 
 from atlas.adapters.ollama import OllamaError, OllamaResponseError
 from atlas.core.errors import ContractError
-from atlas.personal_memory.retrieval_plans import RetrievalPlan, UnknownRequestFieldsError
+from atlas.personal_memory.retrieval_plans import (
+    RetrievalPlan, TopLevelFieldsError, UnknownRequestFieldsError,
+)
 from atlas.ports.llm import LLMMessage, LLMMessageRole, LLMRequest, LLMResponse
 
 
@@ -127,7 +129,26 @@ class OllamaRetrievalPlanner:
         try:
             return RetrievalPlan.from_json(response.content)
         except ContractError as exc:
-            if isinstance(exc, UnknownRequestFieldsError):
+            if isinstance(exc, TopLevelFieldsError):
+                # Registrar solo nombres de claves con formato y longitud acotados;
+                # nunca valores, contenido JSON, prompt ni historial.
+                safe_missing = tuple(
+                    field if isinstance(field, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,63}", field)
+                    else "<invalid>"
+                    for field in exc.missing[:8]
+                )
+                safe_unknown = tuple(
+                    field if isinstance(field, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,63}", field)
+                    else "<invalid>"
+                    for field in exc.unknown[:8]
+                )
+                _logger.warning(
+                    "retrieval planner rejected plan reason=%s missing=%s unknown=%s",
+                    _plan_rejection_code(exc),
+                    ",".join(safe_missing) or "none",
+                    ",".join(safe_unknown) or "none",
+                )
+            elif isinstance(exc, UnknownRequestFieldsError):
                 # Los nombres proceden del JSON del modelo: limitar formato y longitud;
                 # nunca registrar valores, contenido del plan ni claves arbitrarias.
                 safe_fields = tuple(
