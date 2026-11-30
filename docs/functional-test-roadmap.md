@@ -22,6 +22,15 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 
 **Estado:** ambas suites fueron ejecutadas localmente por el propietario y reportadas como correctas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
+### Continuidad contextual de agenda por día — nuevo incremento (2026-11-30)
+
+- [ ] Consultar eventos de la próxima semana y preguntar «¿Y el miércoles?»: Atlas debe consultar el miércoles de esa misma semana.
+- [ ] Después de seleccionar un día, preguntar «¿Y las tareas?»: Atlas debe conservar el mismo intervalo diario y cambiar únicamente el tipo de registro.
+- [ ] Repetir el seguimiento después de reiniciar la instancia: Atlas debe recuperar el referente desde el historial persistido.
+- [ ] Comprobar que las tres consultas son read-only y que el intérprete de intenciones no recibe solicitudes para estas continuaciones deterministas.
+
+**Implementación:** añadida en PR #31 junto con dos pruebas unitarias focalizadas. **Validación local pendiente** en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
 ### Base existente
 
 - Consola local, Ollama, streaming y modo offline informativo.
