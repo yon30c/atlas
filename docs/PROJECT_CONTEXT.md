@@ -895,3 +895,13 @@ La inspección de `src/atlas/cli.py` mostró que el proveedor estructurado para 
 **Estado:** implementación y prueba publicadas en PR #31; validación local pendiente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 continúa abierto y en Draft. No ampliar capacidades ni aceptar respuestas truncadas.
 
 **Siguiente paso:** actualizar Debian y ejecutar las pruebas focalizadas `test_ollama_streaming.py` y `test_retrieval_planning.py`; después repetir la consulta real. Si persiste el truncamiento, inspeccionar la configuración efectiva y metadatos de generación sin registrar prompts ni contenido personal.
+
+## Diagnóstico de forma de solicitudes del Intent Planner — 2026-11-30
+
+Después de configurar `think=False`, la reproducción local dejó de fallar por truncamiento y el parser informó `invalid_request_shape`. El código anterior agrupaba tres causas distintas en un mismo diagnóstico: un elemento de `requests` que no era objeto, ausencia de `capability` o `arguments`, o presencia de campos adicionales.
+
+**Cambio publicado:** `RetrievalPlan.from_json` ahora distingue esos tres rechazos con mensajes internos diferentes y el planificador los transforma en códigos no sensibles: `request_not_object`, `request_fields_missing` y `request_fields_unknown`. No se registra la salida de Gemma, las claves arbitrarias, los argumentos ni el mensaje del usuario. Se añadieron pruebas para los tres rechazos y para el logging seguro del caso de campos ausentes.
+
+**Estado:** cambios pendientes de validación local en Debian. No se relajó el contrato `atlas-retrieval-plan/1`; ningún plan malformado puede alcanzar el coordinador.
+
+**Siguiente paso:** ejecutar `test_retrieval_planning.py` y repetir la consulta combinada para identificar el subcaso exacto. No añadir normalización automática ni aceptar campos desconocidos.
