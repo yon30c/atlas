@@ -1,3 +1,11 @@
+## Corrección de expectativas de consola y modelo predeterminado — 2026-11-30
+
+El propietario reportó una ejecución completa de 1,752 pruebas en Debian con ocho fallos. La inspección de los archivos versionados confirmó que seis fallos procedían de expectativas antiguas en `test_assistant_console.py`: el contrato vigente de `console.py` y las regresiones de `test_console.py` establecen `Atlas>` para bienvenida, ayuda, respuestas y cierre, no `Atlas:`. Se alinearon las expectativas de salida/cierre e interrupción con ese contrato. En `test_ollama_streaming.py` se ajustaron las aserciones de bienvenida y salida al prefijo vigente.
+
+El octavo fallo, sobre `DEFAULT_MODEL`, se resolvió en la implementación: `OllamaResponseGenerator` comparte ahora la constante `gemma4:e2b-it-q4_K_M` con la CLI y se añadió una regresión para el valor predeterminado. El checkout local reportado estaba en el commit `770f233`, anterior a esos cambios remotos; debe actualizarse con fast-forward antes de validar.
+
+**Estado:** correcciones y pruebas actualizadas en PR #31; validación local posterior pendiente. El resultado de 1,752 pruebas comunicado corresponde al estado anterior a estas correcciones y no debe presentarse como suite aprobada. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
 # Estado vigente de Atlas
 
 ## Continuidad de consultas de agenda por día de semana — 2026-11-30
