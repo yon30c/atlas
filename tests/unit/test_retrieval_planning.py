@@ -634,6 +634,12 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
         class Resolver:
             timezone_name = "America/Santo_Domingo"
 
+            def resolve(self, expression):
+                raise AssertionError("resolve() no se usa en esta prueba")
+
+            def resolve_due_date(self, expression):
+                raise AssertionError("resolve_due_date() no se usa en esta prueba")
+
             def resolve_date_range(self, expression):
                 if expression == "esta semana":
                     start = datetime(2026, 11, 30, tzinfo=timezone.utc)
