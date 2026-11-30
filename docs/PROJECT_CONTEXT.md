@@ -826,13 +826,22 @@ Las escrituras permanecen fuera del protocolo y siguen utilizando el flujo anter
 
 ### Validación
 
-Se añadieron 23 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. **No se han ejecutado.** El propietario debe correrlas localmente en Debian y compartir el resultado. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Se añadieron 23 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. El propietario reportó posteriormente la suite completa en Debian: `Ran 1753 tests in 34.501s — OK (skipped=1)`. El SHA local exacto de la ejecución no fue incluido. Esta evidencia cubre las pruebas automatizadas, pero no sustituye la prueba conversacional manual con Gemma.
 
 ### Próximo paso
 
-Validación local del nuevo conjunto y de las regresiones existentes; luego prueba manual con Gemma para consulta combinada, seguimientos contextuales, aclaraciones y separación de escrituras. No ampliar el catálogo ni retirar el intérprete heredado antes de esa validación.
+Prueba manual local con Gemma para consulta combinada, aclaraciones, seguimientos contextuales y separación de escrituras. No ampliar el catálogo ni retirar el intérprete heredado antes de validar ese comportamiento. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 
 ## Regresión de consola y modelo predeterminado — 2026-11-30
 
-La consola mantiene el contrato uniforme `Atlas>` documentado en `docs/status-current.md`; las pruebas históricas que esperaban `Atlas:` se alinearon con ese contrato. Las aserciones de bienvenida y cierre del test de streaming también se actualizaron. `OllamaResponseGenerator` y la CLI comparten `DEFAULT_MODEL = "gemma4:e2b-it-q4_K_M"`, con prueba de regresión para el valor por defecto. El propietario reportó 1,752 pruebas con ocho fallos antes de estos ajustes; no se considera una validación aprobada. El checkout local estaba en `770f233`, por lo que primero debe actualizarse al HEAD remoto de PR #31 y luego repetir las pruebas en Debian. No se ejecutaron pruebas en GitHub.
+La consola mantiene el contrato uniforme `Atlas>` documentado en `docs/status-current.md`; las pruebas históricas que esperaban `Atlas:` se alinearon con ese contrato. Las aserciones de bienvenida y cierre del test de streaming también se actualizaron. `OllamaResponseGenerator` y la CLI comparten `DEFAULT_MODEL = "gemma4:e2b-it-q4_K_M"`, con prueba de regresión para el valor por defecto. El propietario reportó inicialmente 1,752 pruebas con ocho fallos antes de estos ajustes. Después de actualizar y aplicar las correcciones, reportó la suite completa: `Ran 1753 tests in 34.501s — OK (skipped=1)` en Debian. El SHA local exacto no fue incluido. No se ejecutaron pruebas en GitHub.
+
+
+## Checkpoint de validación integral — 2026-11-30
+
+El propietario confirmó que la suite completa de PR #31 finalizó en Debian con `Ran 1753 tests in 34.501s — OK (skipped=1)`. Esto sustituye el estado anterior de validación pendiente para el conjunto automatizado, incluidas las pruebas de Intent Planner y redacción multi-fuente. No se dispone del SHA local exacto del checkout usado, así que no atribuir el resultado a un commit concreto.
+
+La prueba conversacional manual con Ollama/Gemma para el Intent Planner sigue pendiente. El catálogo permanece limitado a `events.search` y `tasks.search`; no añadir memoria personal, conversaciones ni documentos hasta comprobar consulta combinada, aclaraciones, continuidad, comportamiento ante fallos y derivación segura de escrituras. También siguen pendientes timeout/cancelación por executor, auditoría específica de planes y autorización dinámica por actor/proyecto.
+
+No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 continúa abierto y en Draft; no integrar sin autorización explícita del propietario.
