@@ -751,3 +751,7 @@ Implementación añadida en PR #31:
 - Si Ollama no está disponible o produce una salida inválida, el adaptador devuelve control al fallback determinista basado en los hechos verificados.
 
 Se añadieron pruebas de historial conversacional, presentación de hechos de tareas y repetición de consultas semanales. **Pendientes de ejecución local por el propietario en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Ajuste de perspectiva en respuestas operativas — 2026-11-29
+
+La prueba manual con Gemma mostró respuestas naturales y variadas, pero algunas describían la ausencia de tareas en primera persona («no tengo ninguna tarea»), como si la agenda perteneciera a Atlas. Se ajusta el prompt de `OllamaOperationalResponseFormatter` para fijar el referente: eventos, citas y tareas pertenecen al usuario. Gemma debe hablarle en segunda persona («tienes», «tus tareas») o usar una formulación impersonal clara, y no atribuirse compromisos propios. El ajuste no introduce frases prefabricadas ni reglas de repetición; conserva libertad de redacción, humor ligero y reconocimiento contextual. Atlas sigue siendo la fuente de verdad y el modelo solo recibe hechos actuales verificados. Se añadió una aserción de regresión sobre esta instrucción. **Pendiente de validación local en Debian**; no se ejecutaron pruebas ni workflows desde GitHub.
