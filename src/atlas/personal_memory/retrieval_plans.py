@@ -106,8 +106,14 @@ class RetrievalPlan:
             raise ContractError("requests debe ser una lista acotada")
         requests = []
         for raw in raw_requests:
-            if not isinstance(raw, dict) or set(raw) != {"capability", "arguments"}:
-                raise ContractError("cada solicitud debe contener capability y arguments")
+            if not isinstance(raw, dict):
+                raise ContractError("cada solicitud debe ser un objeto")
+            request_fields = set(raw)
+            required_fields = {"capability", "arguments"}
+            if not required_fields.issubset(request_fields):
+                raise ContractError("cada solicitud debe incluir capability y arguments")
+            if request_fields != required_fields:
+                raise ContractError("cada solicitud contiene campos desconocidos")
             capability, arguments = raw["capability"], raw["arguments"]
             if not isinstance(capability, str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{0,79}", capability):
                 raise ContractError("capability debe ser un identificador válido")
