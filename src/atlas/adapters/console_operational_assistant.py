@@ -356,6 +356,18 @@ class ConsoleOperationalAssistant:
         if self._retrieval_planner is None or self._retrieval_coordinator is None:
             return None
         normalized = content.casefold()
+        write_hints = (
+            "recuérdame", "recuerdame", "crear", "crea ", "crear ",
+            "agendar", "anota", "apunta", "añade", "agrega",
+            "completa", "completar", "marca la tarea", "marcar la tarea",
+            "termina la tarea", "finaliza la tarea", "cancela", "cancelar",
+            "anula", "reprograma", "reprogramar", "posponer",
+            "mover la cita", "cambiar la hora", "cambiar fecha",
+        )
+        if any(hint in normalized for hint in write_hints) or re.match(
+            r"^\\s*(?:agenda|programa|programar)\\s+", content, re.IGNORECASE,
+        ):
+            return None
         candidate = (
             any(hint in normalized for hint in self._OPERATIONAL_HINTS)
             or self._DAY_FOLLOW_UP.fullmatch(content) is not None
@@ -374,15 +386,6 @@ class ConsoleOperationalAssistant:
                 content, history=history, available_capabilities=available,
             )
             if plan.outcome == "no_retrieval":
-                write_hints = (
-                    "recuérdame", "recuerdame", "crear", "crea ", "crear ",
-                    "agendar", "agenda ", "anota", "apunta", "añade", "agrega",
-                    "completa", "completar", "termina la tarea", "finaliza la tarea",
-                    "cancela", "cancelar", "anula", "reprograma", "reprogramar",
-                    "posponer", "mover la cita", "cambiar la hora", "cambiar fecha",
-                )
-                if any(hint in normalized for hint in write_hints):
-                    return None
                 return "No pude identificar una consulta de lectura autorizada. No se ejecutó ninguna operación."
             if plan.outcome == "clarify":
                 return plan.clarification["question"]
