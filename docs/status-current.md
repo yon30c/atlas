@@ -705,3 +705,22 @@ No se observó `invalid_outcome` ni una contaminación entre categorías. La evi
 **Alcance:** 38 pruebas focalizadas y una secuencia manual satisfactoria comunicadas por el propietario. No equivale a validar todas las variantes de continuidad, consultas combinadas o periodos relativos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** probar el seguimiento de periodo «¿Y la semana siguiente?» después de una consulta semanal explícita, verificando que Atlas cambie el intervalo al lunes siguiente y conserve el tipo de registro cuando la pregunta no lo cambie. Después se comprobará el cambio combinado de periodo y categoría. No ampliar el catálogo de capacidades todavía.
+
+
+## Corrección de continuidad tras cambiar el periodo semanal — 2026-11-30
+
+La prueba conversacional manual confirmó una regresión encadenada:
+
+1. «¿Qué eventos tengo para esta semana?» recuperó la cita del dentista.
+2. «¿Y la semana siguiente?» respondió correctamente que no había eventos ni tareas.
+3. «¿Y tareas?» perdió el periodo recién consultado y recuperó «pagar la factura», que pertenece a esta semana.
+
+La inspección de `ConsoleOperationalAssistant` identificó la causa: al completar una recuperación mediante Intent Planner, el adaptador limpiaba el contexto temporal anterior, pero no guardaba el alcance semanal del plan validado. Por eso el seguimiento posterior de categoría ya no podía heredar «la semana siguiente».
+
+**Corrección publicada en la rama:** después de una ejecución read-only satisfactoria, Atlas conserva el alcance semanal solo si todas las solicitudes del plan usan la misma expresión semanal relativa y capacidades registradas `events.search` / `tasks.search`. Se guarda el periodo validado, no texto temporal arbitrario ni valores generados fuera del contrato. Si el plan no cumple esas condiciones, no se conserva un nuevo alcance semanal. Las escrituras siguen fuera de este flujo.
+
+**Regresión añadida:** `test_kind_follow_up_keeps_week_changed_by_retrieval_planner` modela la secuencia «eventos esta semana» → «semana siguiente» → «tareas» y verifica que la última lectura use el intervalo del 7 al 14 de diciembre de 2026, no el de la semana anterior.
+
+**Validación pendiente:** el código y la prueba están publicados, pero el propietario aún debe ejecutar la suite focalizada en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. No declarar corregido el comportamiento hasta recibir el resultado local.
+
+**Siguiente paso:** actualizar Debian y ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v`; después repetir la secuencia conversacional y comprobar que «¿Y tareas?» mantenga el periodo de la semana siguiente.
