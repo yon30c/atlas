@@ -60,6 +60,11 @@ class RelativeDateTimeResolverTests(unittest.TestCase):
                 start, end = self.resolver.resolve_date_range(expression)
                 self.assertEqual((start.isoformat(), end.isoformat()), expected)
 
+    def test_following_week_means_the_week_after_next_week(self):
+        start, end = self.resolver.resolve_date_range("la semana siguiente")
+        self.assertEqual(start.isoformat(), "2026-12-07T00:00:00-04:00")
+        self.assertEqual(end.isoformat(), "2026-12-14T00:00:00-04:00")
+
     def test_week_range_rejects_unsupported_periods(self):
         for expression in ("este mes", "las próximas dos semanas", "esta semana a las nueve"):
             with self.subTest(expression=expression):
