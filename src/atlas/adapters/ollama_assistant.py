@@ -18,6 +18,9 @@ from atlas.ports.llm import (
 )
 
 
+DEFAULT_MODEL = "gemma4:e2b-it-q4_K_M"
+
+
 ATLAS_SYSTEM_PROMPT = (
     "You are Atlas, a local conversational assistant. "
     "Respond naturally in the language used by the user and maintain continuity "
@@ -39,7 +42,7 @@ class OllamaResponseGenerator:
     def __init__(
         self,
         provider: LLMProvider,
-        model: str = "gemma4:e2b",
+        model: str = DEFAULT_MODEL,
         *,
         system_prompt: str = ATLAS_SYSTEM_PROMPT,
         temperature: float | None = 0.65,
