@@ -1,7 +1,7 @@
 """Pruebas del contrato, registro y ejecución de planes de recuperación."""
 import json
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from atlas.adapters.ollama import OllamaResponseError
@@ -641,7 +641,7 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
                     start = datetime(2026, 12, 7, tzinfo=timezone.utc)
                 else:
                     raise AssertionError(f"unexpected period: {expression}")
-                return start, start.replace(day=start.day + 7)
+                return start, start + timedelta(days=7)
 
         class SequencePlanner:
             def __init__(self):
