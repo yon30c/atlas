@@ -613,3 +613,14 @@ La reproducción manual posterior al ajuste de anidamiento de `limit` produjo `i
 **Validación:** cambio y pruebas publicados en la rama, pendientes de ejecución local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** actualizar la rama, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta combinada. Compartir la línea que ahora incluirá `missing=...` y `unknown=...`. El diagnóstico permite ajustar el prompt con evidencia sin relajar el contrato ni ejecutar planes inválidos.
+
+
+## Corrección de campo raíz obligatorio `clarification` — 2026-11-30
+
+La prueba conversacional local de «¿Qué eventos y tareas tengo para la próxima semana?» produjo `invalid_top_level_fields missing=clarification unknown=none`. Esto confirma que el JSON raíz no contiene la clave obligatoria `clarification`; no hay claves desconocidas. El parser rechazó el plan antes de la validación/ejecución de capacidades, por lo que no se ejecutaron búsquedas ni hubo modificaciones.
+
+**Cambio preparado:** reforzar el prompt de `OllamaRetrievalPlanner` para declarar explícitamente que la raíz debe incluir exactamente `protocol`, `outcome`, `requests` y `clarification`, y que `clarification` debe escribirse siempre como `null` JSON cuando no haya aclaración pendiente. Se amplía la prueba del prompt para fijar esta instrucción. El parser continúa estricto y no completa campos omitidos automáticamente.
+
+**Validación:** el propietario reportó `Ran 35 tests ... OK` en Debian antes de este ajuste. Las pruebas que cubren la nueva instrucción están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 permanece abierto como Draft.
+
+**Siguiente paso:** actualizar la rama, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta combinada con Gemma. Si el rechazo persiste, compartir la nueva línea `missing=... unknown=...`; no relajar el contrato ni auto-reparar el JSON.
