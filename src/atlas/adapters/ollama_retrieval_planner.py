@@ -35,21 +35,35 @@ class OllamaRetrievalPlanner:
     def plan(self, message, *, history=(), available_capabilities=("events.search", "tasks.search")):
         if not isinstance(message, str) or not message.strip():
             raise ContractError("message debe ser texto no vacío")
+        if not isinstance(history, (tuple, list)) or len(history) > 16:
+            raise ContractError("history debe contener como máximo 16 mensajes")
+        bounded_history = []
+        for item in history:
+            if not isinstance(item, dict) or set(item) != {"role", "content"}:
+                raise ContractError("cada mensaje histórico debe contener role y content")
+            if item["role"] not in {"user", "assistant"} or not isinstance(item["content"], str):
+                raise ContractError("mensaje histórico inválido")
+            bounded_history.append({
+                "role": item["role"], "content": item["content"][:2000],
+            })
         context = {
-            "current_message": message,
-            "conversation_history": list(history),
+            "current_message": message[:2000],
+            "conversation_history": bounded_history,
             "available_capabilities": list(available_capabilities),
             "planning_constraints": {"read_only": True, "max_requests": 8, "max_results": 20},
         }
-        response = self._provider.generate(LLMRequest(
-            model=self._model,
-            messages=(
-                LLMMessage(LLMMessageRole.SYSTEM, _PROMPT),
-                LLMMessage(LLMMessageRole.USER, json.dumps(context, ensure_ascii=False)),
-            ),
-            temperature=0.0,
-            max_tokens=512,
-        ))
+        try:
+            response = self._provider.generate(LLMRequest(
+                model=self._model,
+                messages=(
+                    LLMMessage(LLMMessageRole.SYSTEM, _PROMPT),
+                    LLMMessage(LLMMessageRole.USER, json.dumps(context, ensure_ascii=False)),
+                ),
+                temperature=0.0,
+                max_tokens=512,
+            ))
+        except OllamaError as exc:
+            raise ContractError("el proveedor local no pudo generar el plan") from exc
         if not isinstance(response, LLMResponse) or response.finish_reason == "length":
             raise ContractError("el planificador no devolvió una respuesta completa")
         return RetrievalPlan.from_json(response.content)
