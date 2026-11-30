@@ -25,7 +25,8 @@ def _emit_response(output_fn: Callable[[str], None], content: str) -> None:
 
 
 def _show_help(output_fn: Callable[[str], None]) -> None:
-    output_fn(
+    _emit_response(
+        output_fn,
         "Comandos de Atlas:\n"
         "  /help                    Muestra esta ayuda.\n"
         "  /clear                   Limpia la pantalla.\n"
