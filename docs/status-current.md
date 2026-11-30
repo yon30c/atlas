@@ -591,3 +591,14 @@ El propietario ejecutó `test_retrieval_planning.py` en Debian: 30 pruebas, `OK`
 **Validación:** las 30 pruebas comunicadas por el propietario corresponden al estado anterior a este incremento. La nueva implementación y prueba están pendientes de validación local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** actualizar Debian, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta. Compartir la línea `retrieval planner rejected plan reason=request_fields_unknown fields=...`. Con el nombre exacto se decidirá si Gemma añade una clave accidental o si el contrato/prompt necesita una corrección explícita y acotada.
+
+
+## Corrección del anidamiento de `limit` en Intent Planner — 2026-11-30
+
+El propietario validó el diagnóstico anterior con 31 pruebas focalizadas: `OK`. La consulta real identificó exactamente `fields=limit`: Gemma estaba colocando `limit` directamente en el objeto de solicitud, al mismo nivel que `capability` y `arguments`. El contrato permite `limit` únicamente dentro de `arguments`; el validador de `operational_retrieval.py` ya restringe su valor al intervalo 1–20. El parser rechazó el objeto exterior antes de ejecutar capacidades y no hubo modificaciones.
+
+**Cambio publicado:** se reforzó el prompt con una instrucción explícita que prohíbe `limit` en el nivel exterior, define la forma exacta `{capability, arguments}` y aporta un ejemplo combinado para eventos y tareas. Se mantiene intacto el contrato y la validación del límite; no se acepta ni se mueve automáticamente el campo. La prueba de diagnóstico ahora reproduce específicamente el campo exterior `limit`, y se añadió una prueba que inspecciona las instrucciones enviadas al modelo.
+
+**Validación:** las 31 pruebas reportadas corresponden al estado previo a este cambio. La modificación del prompt y las nuevas pruebas están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** actualizar Debian, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta combinada. Si vuelve a fallar, compartir las líneas de rechazo. No relajar el parser ni permitir que el modelo controle el presupuesto fuera de los argumentos validados.
