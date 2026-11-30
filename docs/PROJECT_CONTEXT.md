@@ -1,6 +1,6 @@
 # Atlas — contexto operativo del proyecto
 
-> **Última actualización:** 2026-11-29.
+> **Última actualización:** 2026-11-30.
 > **Repositorio:** [yon30c/atlas](https://github.com/yon30c/atlas)
 > **Propósito:** documento de transferencia de contexto para continuar el desarrollo sin reconstruir decisiones ni confundir código publicado, código en ramas y validación local.
 
@@ -809,7 +809,7 @@ Se implementaron los cinco pasos iniciales en esta rama:
 
 1. Contrato JSON formal y parser estricto `RetrievalPlan`.
 2. `OllamaRetrievalPlanner` para solicitar planes a Gemma y `IntentPlanValidator` para validar estructura, argumentos, procedencia temporal, permisos y presupuesto.
-3. `CapabilityRegistry`, `RetrievalPolicy` y `RetrievalCoordinator`; el coordinador valida/autorizada todas las capacidades antes de ejecutar alguna.
+3. `CapabilityRegistry`, `RetrievalPolicy` y `RetrievalCoordinator`; el coordinador valida y autoriza todas las capacidades antes de ejecutar alguna.
 4. Capacidades read-only `events.search` y `tasks.search`, adaptadas a `OperationalMemoryManager`.
 5. Composición en CLI y en `ConsoleOperationalAssistant`; consultas de agenda pasan por el planificador, soportan una o ambas fuentes y comparten una única resolución de fecha por plan. Gemma redacta los resultados normalizados; hay fallback determinista si la generación falla o los resultados se truncan.
 
@@ -826,7 +826,7 @@ Las escrituras permanecen fuera del protocolo y siguen utilizando el flujo anter
 
 ### Validación
 
-Se añadieron 21 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. **No se han ejecutado.** El propietario debe correrlas localmente en Debian y compartir el resultado. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Se añadieron 22 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. **No se han ejecutado.** El propietario debe correrlas localmente en Debian y compartir el resultado. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 ### Próximo paso
 
