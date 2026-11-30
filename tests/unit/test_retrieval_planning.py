@@ -342,6 +342,18 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertEqual(request.max_tokens, 512)
         self.assertIn("available_capabilities", request.messages[-1].content)
 
+    def test_invalid_json_logs_safe_rejection_code(self):
+        provider = FakeProvider("esto no es JSON")
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        with self.assertLogs(
+            "atlas.adapters.ollama_retrieval_planner", level="WARNING",
+        ) as captured:
+            with self.assertRaises(ContractError):
+                planner.plan("consulta privada de la próxima semana")
+        self.assertIn("reason=invalid_json", captured.output[0])
+        self.assertNotIn("esto no es JSON", captured.output[0])
+        self.assertNotIn("consulta privada", captured.output[0])
+
     def test_rejects_truncated_model_output(self):
         provider = FakeProvider(
             plan_payload([], outcome="no_retrieval"), finish_reason="length",
