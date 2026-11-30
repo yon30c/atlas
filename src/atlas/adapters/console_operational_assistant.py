@@ -1,5 +1,5 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 import re
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -34,6 +34,17 @@ class ConsoleOperationalAssistant:
         re.IGNORECASE,
     )
     _WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+    _DAY_FOLLOW_UP = re.compile(
+        r"^\\s*[¿¡]?\\s*(?:y\\s+)?(?:el\\s+)?"
+        r"(?P<weekday>lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)"
+        r"\\s*[?!.]*\\s*$",
+        re.IGNORECASE,
+    )
+    _KIND_FOLLOW_UP = re.compile(
+        r"^\\s*[¿¡]?\\s*y\\s+(?:los\\s+)?"
+        r"(?P<kind>eventos?|citas?|tareas?|pendientes?)\\s*[?!.]*\\s*$",
+        re.IGNORECASE,
+    )
     _MONTHS = (
         "enero", "febrero", "marzo", "abril", "mayo", "junio",
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
@@ -80,6 +91,8 @@ class ConsoleOperationalAssistant:
         self._pending_task_id: str | None = None
         self._pending_event_id: str | None = None
         self._last_query_kind: str | None = None
+        self._last_query_week_expression: str | None = None
+        self._last_query_date_expression: str | None = None
 
     @staticmethod
     def _format(item) -> str:
@@ -129,6 +142,63 @@ class ConsoleOperationalAssistant:
         if query_kind not in {"list_events", "list_tasks"}:
             return None
         return OperationalIntent(query_kind, date_expression=match.group("period"))
+
+    @classmethod
+    def _follow_up_kind(cls, content: str) -> str | None:
+        match = cls._KIND_FOLLOW_UP.fullmatch(content)
+        if match is None:
+            return None
+        value = match.group("kind").casefold()
+        return "list_tasks" if value.startswith(("tarea", "pendiente")) else "list_events"
+
+    def _query_context(self):
+        if (
+            self._last_query_kind in {"list_events", "list_tasks"}
+            and self._last_query_week_expression
+        ):
+            return (
+                self._last_query_kind,
+                self._last_query_week_expression,
+                self._last_query_date_expression,
+            )
+        requested_kind = None
+        weekday_expression = None
+        for message in reversed(self._history_for_current_turn):
+            if message.role is not ConversationMessageRole.USER:
+                continue
+            kind = self._follow_up_kind(message.content)
+            if kind is not None:
+                requested_kind = kind
+                continue
+            day_match = self._DAY_FOLLOW_UP.fullmatch(message.content)
+            if day_match is not None:
+                weekday_expression = day_match.group("weekday")
+                continue
+            week_intent = self._explicit_week_query(message.content)
+            if week_intent is not None:
+                return (
+                    requested_kind or week_intent.action,
+                    week_intent.date_expression,
+                    weekday_expression,
+                )
+            break
+        return None
+
+    def _weekday_range(self, week_expression: str, weekday_expression: str):
+        if self._date_resolver is None:
+            raise ContractError(
+                "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA, "
+                "por ejemplo America/Santo_Domingo."
+            )
+        week_start, _ = self._date_resolver.resolve_date_range(week_expression)
+        weekday = weekday_expression.casefold().replace("é", "e").replace("á", "a")
+        weekday_names = tuple(
+            value.replace("é", "e").replace("á", "a") for value in self._WEEKDAYS
+        )
+        target_date = week_start.date() + timedelta(days=weekday_names.index(weekday))
+        start = datetime.combine(target_date, time.min, tzinfo=week_start.tzinfo)
+        end = datetime.combine(target_date + timedelta(days=1), time.min, tzinfo=week_start.tzinfo)
+        return start, end
 
     def _event_when(self, item) -> str:
         value = item.starts_at
@@ -332,6 +402,8 @@ class ConsoleOperationalAssistant:
         needs_operational_context = (
             self._pending is not None
             or self._follow_up_week_query(content) is not None
+            or self._DAY_FOLLOW_UP.fullmatch(content) is not None
+            or self._follow_up_kind(content) is not None
             or any(hint in normalized for hint in self._OPERATIONAL_HINTS)
         )
         if history_store is not None and needs_operational_context:
@@ -352,13 +424,43 @@ class ConsoleOperationalAssistant:
             return self._confirm_pending(content)
         if content.lstrip().startswith("/"):
             return None
-        intent = self._follow_up_week_query(content)
+        query_range = None
+        query_context = self._query_context()
+        day_match = self._DAY_FOLLOW_UP.fullmatch(content)
+        kind_follow_up = self._follow_up_kind(content)
+        intent = None
+        if query_context is not None and day_match is not None:
+            query_kind, week_expression, _ = query_context
+            weekday_expression = day_match.group("weekday")
+            try:
+                query_range = self._weekday_range(week_expression, weekday_expression)
+            except (AtlasError, ValueError) as exc:
+                return f"No pude resolver ese día dentro del periodo consultado: {exc}"
+            intent = OperationalIntent(query_kind, date_expression=weekday_expression)
+            self._last_query_week_expression = week_expression
+            self._last_query_date_expression = weekday_expression
+        elif query_context is not None and kind_follow_up is not None:
+            _, week_expression, previous_date_expression = query_context
+            date_expression = previous_date_expression or week_expression
+            if date_expression != week_expression:
+                query_range = self._weekday_range(week_expression, date_expression)
+            else:
+                if self._date_resolver is None:
+                    return "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA."
+                query_range = self._date_resolver.resolve_date_range(week_expression)
+            intent = OperationalIntent(kind_follow_up, date_expression=date_expression)
+            self._last_query_week_expression = week_expression
+            self._last_query_date_expression = date_expression
+        if intent is None:
+            intent = self._follow_up_week_query(content)
         if intent is None:
             intent = self._explicit_week_query(content)
         if intent is None:
             normalized = content.casefold()
             if not any(hint in normalized for hint in self._OPERATIONAL_HINTS):
                 self._last_query_kind = None
+                self._last_query_week_expression = None
+                self._last_query_date_expression = None
                 return None
             try:
                 intent = self._interpreter.interpret(content)
@@ -376,6 +478,8 @@ class ConsoleOperationalAssistant:
             return intent.clarification
         if intent.action not in {"list_events", "list_tasks"}:
             self._last_query_kind = None
+            self._last_query_week_expression = None
+            self._last_query_date_expression = None
         if intent.action in {"complete_task", "cancel_task"}:
             operation = "Completar" if intent.action == "complete_task" else "Cancelar"
             try:
@@ -451,26 +555,32 @@ class ConsoleOperationalAssistant:
                 if intent.date_expression:
                     if self._date_resolver is None:
                         return "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA, por ejemplo America/Santo_Domingo."
-                    start, end = self._date_resolver.resolve_date_range(intent.date_expression)
+                    start, end = query_range or self._date_resolver.resolve_date_range(intent.date_expression)
                     items = self._manager.list(kind="task", status="open", from_at=start, until_at=end)
                 else:
                     items = self._manager.list(kind="task", status="open")
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar las tareas: {exc}"
             self._last_query_kind = "list_tasks"
+            if intent.date_expression and self._WEEK_EXPRESSION.fullmatch(intent.date_expression):
+                self._last_query_week_expression = intent.date_expression
+                self._last_query_date_expression = intent.date_expression
             return self._format_task_query(items, intent.date_expression, content)
         if intent.action == "list_events":
             try:
                 if intent.date_expression:
                     if self._date_resolver is None:
                         return "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA, por ejemplo America/Santo_Domingo."
-                    start, end = self._date_resolver.resolve_date_range(intent.date_expression)
+                    start, end = query_range or self._date_resolver.resolve_date_range(intent.date_expression)
                     items = self._manager.list(kind="event", status="open", from_at=start, until_at=end)
                 else:
                     items = self._manager.list_upcoming_events()
             except (AtlasError, ValueError, sqlite3.Error) as exc:
                 return f"No pude consultar los eventos: {exc}"
             self._last_query_kind = "list_events"
+            if intent.date_expression and self._WEEK_EXPRESSION.fullmatch(intent.date_expression):
+                self._last_query_week_expression = intent.date_expression
+                self._last_query_date_expression = intent.date_expression
             return self._format_event_query(items, intent.date_expression, content)
         if intent.action == "create_task":
             task_due = None
