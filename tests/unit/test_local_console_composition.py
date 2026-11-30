@@ -93,7 +93,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
                     user_id="test-user",
                     conversation_db_path=database_path,
                 )
-        self.assertEqual(output[0], "Atlas está listo. Escribe '/help' para ver los comandos.")
+        self.assertEqual(output[0], "Atlas> Atlas está listo. Escribe '/help' para ver los comandos.")
         self.assertIn("modelo de lenguaje", "".join(written))
         self.assertEqual(output[-1], "Atlas: hasta luego.")
 
