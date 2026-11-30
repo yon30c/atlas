@@ -230,4 +230,8 @@ La redacción no cambia el resultado de la consulta ni concede autoridad. La lec
 
 ### Perspectiva del asistente al informar sobre la agenda — 2026-11-29
 
-Los eventos, citas y tareas consultados por Atlas son compromisos del usuario, no del asistente. El formateador natural debe dirigirse al usuario en segunda persona o usar una formulación impersonal clara; no debe decir que Atlas «tiene» o «no tiene» tareas/eventos propios. Esta instrucción define el referente semántico, no una plantilla de respuesta. Gemma conserva libertad para variar la redacción y reconocer repeticiones, mientras Atlas conserva autoridad exclusiva sobre los hechos recuperados y las operaciones. La actualización del prompt y su aserción de regresión están pendientes de validación local en Debian.
+Los eventos, citas y tareas consultados por Atlas son compromisos del usuario, no del asistente. El formateador natural debe dirigirse al usuario en segunda persona o usar una formulación impersonal clara; no debe decir que Atlas «tiene» o «no tiene» tareas/eventos propios. Esta instrucción define el referente semántico, no una plantilla de respuesta. Gemma conserva libertad para variar la redacción y reconocer repeticiones, mientras Atlas conserva autoridad exclusiva sobre los hechos recuperados y las operaciones.
+
+El formateador solicita hasta 384 tokens (`max_tokens=384`, traducido por el adaptador Ollama a `num_predict=384`). Si `LLMResponse.finish_reason` es `length`, no acepta el texto generado porque puede estar incompleto y devuelve `None` para que la capa superior use el fallback determinista basado en los hechos verificados. Los finales normales como `stop` se conservan.
+
+**Validación local comunicada por el propietario (2026-11-29):** `test_ollama_operational_response.py` ejecutó 7 pruebas — `OK` en Debian, incluyendo perspectiva, límite de tokens y manejo de `length`/`stop`. La comprobación manual con Gemma y la configuración nueva queda pendiente.
