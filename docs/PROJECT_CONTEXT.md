@@ -26,6 +26,16 @@
 - **Fuera del MVP:** Cognee, integración avanzada Memory Engine/CAM/Gateway, audio, Telegram, calendarios externos, agentes, Skills y autonomía general.
 
 ### Metodología de trabajo
+
+### Presentación uniforme de la consola — 2026-11-29
+
+- Contrato visual: toda respuesta del asistente comienza con `Atlas>`, sin importar su origen.
+- La responsabilidad vive en `run_console()` mediante un helper común; los command handlers y adaptadores no deben añadir prefijos por su cuenta.
+- El runtime no streaming y las respuestas de `command_handler` pasan por el helper común. Se evita duplicar el prefijo si ya está presente.
+- El streaming escribe `Atlas>` una sola vez antes de los tokens; si termina con error, el mensaje de error también se presenta con el mismo prefijo.
+- Mensajes de interfaz/control —bienvenida, ayuda, prompt `Tú>`, cierre e interrupción— no son respuestas del asistente y conservan su formato.
+- Se añadió `tests/unit/test_console.py`; validación local pendiente en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
+
 1. Trabajar directamente en GitHub; no usar ChatGPT Work.
 2. Inspeccionar rama, archivos y documentación antes de modificar.
 3. No ejecutar pruebas, compilaciones ni workflows durante el trabajo remoto.
