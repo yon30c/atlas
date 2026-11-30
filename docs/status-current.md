@@ -1,5 +1,3 @@
-## Corrección de expectativas de consola y modelo predeterminado — 2026-11-30
-
 ## Diagnóstico del rechazo del planificador — 2026-11-30
 
 El propietario ejecutó en Debian la prueba focalizada de recuperación con resultado aprobado y una consulta real de «eventos y tareas para la próxima semana». El runtime registró `stage=planner`, `error_type=ContractError`, `cause_type=none`. Por tanto, el fallo ocurre antes del coordinador y de cualquier executor; no se ejecutaron capacidades ni hubo modificaciones.
@@ -14,6 +12,8 @@ Se añadió diagnóstico con códigos estáticos y no sensibles en el adaptador 
 
 ---
 
+
+## Corrección de expectativas de consola y modelo predeterminado — 2026-11-30
 
 El propietario reportó una ejecución completa de 1,752 pruebas en Debian con ocho fallos. La inspección de los archivos versionados confirmó que seis fallos procedían de expectativas antiguas en `test_assistant_console.py`: el contrato vigente de `console.py` y las regresiones de `test_console.py` establecen `Atlas>` para bienvenida, ayuda, respuestas y cierre, no `Atlas:`. Se alinearon las expectativas de salida/cierre e interrupción con ese contrato. En `test_ollama_streaming.py` se ajustaron las aserciones de bienvenida y salida al prefijo vigente.
 
