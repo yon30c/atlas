@@ -1062,7 +1062,7 @@ python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
 ### Capacidad pendiente identificada
 La consulta «¿Qué eventos y tareas tengo para el próximo jueves?» fue rechazada por la validación de intención. Aún no existe una consulta natural combinada de eventos y tareas, ni está soportada de forma local la expresión «próximo [día de semana]» como filtro diario. No debe relajarse la validación del contrato para resolverlo.
 
-Próximo escenario de desarrollo: implementar consultas combinadas read-only para eventos y tareas con un periodo diario explícito, incluyendo una interpretación inequívoca de «próximo [día]». La implementación debe consultar ambos tipos mediante el manager existente, usar un único intervalo local semiabierto y mantener separado el formateo de hechos; Gemma no debe seleccionar categorías ni calcular fechas. Añadir regresiones de ausencia de escrituras, límites temporales y continuidad conversacional. Validar en Debian; no ejecutar pruebas ni workflows desde GitHub.
+El escenario de consultas combinadas read-only fue implementado dentro de `atlas-retrieval-plan/1`: Gemma solicita eventos/tareas, Atlas valida el plan y resuelve un intervalo compartido antes de consultar ambas fuentes. Las regresiones correspondientes están en `test_retrieval_planning.py`; su ejecución local queda pendiente.
 
 ## Pruebas del Intent Planner y recuperación multi-fuente — 2026-11-30
 
