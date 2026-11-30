@@ -12,6 +12,17 @@
 El objetivo inmediato es que el Assistant existente sea útil en texto para tareas personales básicas. Se prioriza terminar algo pequeño y funcional antes de ampliar dominios o reforzar la arquitectura avanzada.
 
 ### Base existente
+
+### Presentación de respuestas de consola
+
+- [ ] Ejecutar `python -m unittest discover -s tests -p 'test_console.py' -v` en Debian.
+- [ ] Confirmar que respuestas de command handlers y runtime no streaming empiezan con `Atlas>`.
+- [ ] Confirmar que el streaming imprime el prefijo una sola vez y conserva la emisión incremental.
+- [ ] Confirmar que los errores de streaming también usan `Atlas>` y que no se duplican prefijos preexistentes.
+- [ ] Ejecutar después las pruebas de composición local para comprobar que los comandos de memoria/agenda conservan su comportamiento funcional con la nueva presentación.
+
+**Estado:** pruebas añadidas en PR #31; pendiente de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
 - Consola local, Ollama, streaming y modo offline informativo.
 - AtlasCore y AssistantService conectados en la composición local.
 - Historial de conversaciones persistido en SQLite y enviado al modelo con límites.
