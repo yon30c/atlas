@@ -352,6 +352,9 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
 
 class ConsoleRetrievalIntegrationTests(unittest.TestCase):
     class Manager:
+        def __init__(self):
+            self.calls = []
+
         def create_task(self, title, *, due_at=None):
             return SimpleNamespace(title=title, due_at=due_at, starts_at=None, location="", entry_id="task-new")
 
@@ -359,6 +362,7 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
             return SimpleNamespace(title=title, due_at=None, starts_at=starts_at, location=location, entry_id="event-new")
 
         def list(self, *, kind=None, status=None, from_at=None, until_at=None, limit=50):
+            self.calls.append((kind, status, from_at, until_at, limit))
             now = datetime(2026, 12, 3, 14, 0, tzinfo=timezone.utc)
             return (SimpleNamespace(
                 title="Dentista" if kind == "event" else "Factura",
