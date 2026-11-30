@@ -125,3 +125,19 @@ class ConsoleResponsePresentationTests(unittest.TestCase):
             "".join(written),
             "Atlas> Respuesta parcial\\nAtlas> La generación terminó con error.\\n",
         )
+
+    def test_help_and_session_messages_use_common_prefix(self):
+        output = []
+        runtime = SimpleNamespace(respond=lambda _content: self.fail("runtime no debe ejecutarse"))
+        inputs = iter(["/help", "/exit"])
+
+        run_console(
+            runtime,
+            input_fn=lambda _prompt: next(inputs),
+            output_fn=output.append,
+            write_fn=lambda _value: None,
+        )
+
+        self.assertTrue(output[0].startswith("Atlas> Atlas está listo."))
+        self.assertTrue(output[1].startswith("Atlas> Comandos de Atlas:"))
+        self.assertEqual(output[2], "Atlas> Hasta luego.")
