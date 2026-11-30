@@ -280,3 +280,47 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
                 timezone_name="UTC",
                 events=({"title": "Dentista", "when": "jueves", "location": "", "id": "secret"},),
             )
+
+    def test_formats_combined_verified_event_and_task_facts(self):
+        provider = FakeProvider(
+            LLMResponse("ollama", "test-model", "El jueves tienes dentista y también pagar la factura."),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+        result = formatter.format_combined(
+            question="¿Qué eventos y tareas tengo el jueves?",
+            period="el jueves",
+            timezone_name="America/Santo_Domingo",
+            events=({
+                "title": "Dentista",
+                "when": "jueves 3 de diciembre de 2026 a las 10:00 a. m.",
+                "location": "Clínica",
+            },),
+            tasks=({
+                "title": "Pagar factura",
+                "when": "vence jueves 3 de diciembre de 2026 a las 11:59 p. m.",
+                "location": "",
+            },),
+        )
+        self.assertEqual(result, "El jueves tienes dentista y también pagar la factura.")
+        facts = provider.requests[0].messages[-1].content
+        self.assertIn('"events"', facts)
+        self.assertIn('"tasks"', facts)
+        self.assertIn("Dentista", facts)
+        self.assertIn("Pagar factura", facts)
+
+    def test_combined_truncated_generation_uses_caller_fallback(self):
+        provider = FakeProvider(
+            LLMResponse(
+                "ollama", "test-model", "Tienes una cita y una tarea",
+                finish_reason="length",
+            ),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+        result = formatter.format_combined(
+            question="¿Qué tengo?",
+            period="",
+            timezone_name="UTC",
+            events=(),
+            tasks=(),
+        )
+        self.assertIsNone(result)
