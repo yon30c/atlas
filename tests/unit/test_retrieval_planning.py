@@ -228,6 +228,25 @@ class CapabilityCoordinatorTests(unittest.TestCase):
         self.assertEqual(manager.calls[0][2:4], manager.calls[1][2:4])
         self.assertEqual(len(result.results), 2)
 
+    def test_rejects_different_time_ranges_in_multi_source_plan(self):
+        registry = CapabilityRegistry((
+            CapabilityDefinition("events.search", "operational.read", lambda args: args, lambda args: ((), False)),
+            CapabilityDefinition("tasks.search", "operational.read", lambda args: args, lambda args: ((), False)),
+        ))
+        coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "esta semana"},
+            }},
+            {"capability": "tasks.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "la próxima semana"},
+            }},
+        ]))
+        with self.assertRaises(ContractError):
+            coordinator.execute(
+                plan, user_messages=("Quiero eventos esta semana y tareas la próxima semana",),
+            )
+
     def test_rejects_aggregate_budget_before_executor(self):
         calls = []
         definition = CapabilityDefinition(
