@@ -44,6 +44,8 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
         self.assertEqual(len(provider.requests), 1)
         request = provider.requests[0]
         self.assertEqual(request.model, "test-model")
+        self.assertEqual(request.temperature, 0.65)
+        self.assertEqual(request.max_tokens, 384)
         self.assertIn("No inventes fechas", request.messages[0].content)
         self.assertIn("los eventos, citas y tareas pertenecen al usuario", request.messages[0].content)
         self.assertIn("No digas ni insinúes que Atlas tiene tareas", request.messages[0].content)
@@ -99,6 +101,50 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
         self.assertIn('"tasks"', provider.requests[0].messages[-1].content)
         self.assertIn("Pagar factura", provider.requests[0].messages[-1].content)
 
+    def test_truncated_generation_uses_caller_fallback(self):
+        provider = FakeProvider(
+            LLMResponse(
+                "ollama",
+                "test-model",
+                "Tienes una cita el jueves 3 de diciembre a las 10",
+                finish_reason="length",
+            ),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_events(
+            question="¿Qué eventos tengo la próxima semana?",
+            period="la próxima semana",
+            timezone_name="America/Santo_Domingo",
+            events=({
+                "title": "Dentista",
+                "when": "jueves 3 de diciembre de 2026 a las 10:00 a. m.",
+                "location": "",
+            },),
+        )
+
+        self.assertIsNone(result)
+
+    def test_stop_finish_reason_keeps_generated_response(self):
+        provider = FakeProvider(
+            LLMResponse(
+                "ollama",
+                "test-model",
+                "No tienes tareas pendientes para esta semana.",
+                finish_reason="stop",
+            ),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_tasks(
+            question="¿Qué tareas tengo esta semana?",
+            period="esta semana",
+            timezone_name="America/Santo_Domingo",
+            tasks=(),
+        )
+
+        self.assertEqual(result, "No tienes tareas pendientes para esta semana.")
+
     def test_empty_or_invalid_provider_response_uses_caller_fallback(self):
         provider = FakeProvider(object())
         formatter = OllamaOperationalResponseFormatter(provider, "test-model")
@@ -125,4 +171,3 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
                 timezone_name="UTC",
                 events=({"title": "Dentista", "when": "jueves", "location": "", "id": "secret"},),
             )
-
