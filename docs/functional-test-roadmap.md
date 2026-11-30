@@ -1047,3 +1047,19 @@ python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
 ```
 
 **Estado:** cinco pruebas nuevas añadidas en GitHub; ejecución local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Validación manual — continuidad y aislamiento de categoría (2026-11-30)
+
+**Validación comunicada por el propietario:**
+- «¿Qué eventos tengo la próxima semana?» devolvió la cita esperada.
+- «¿Y las tareas?» consultó únicamente tareas.
+- «¿Y el miércoles?» conservó tareas y el día.
+- «¿Y los eventos?» cambió a eventos y conservó el miércoles.
+
+**Resultado automatizado comunicado:** `test_ollama_operational_response.py`: 12 pruebas, `OK`, ejecutadas localmente en Debian.
+
+### Capacidad pendiente identificada
+La consulta «¿Qué eventos y tareas tengo para el próximo jueves?» fue rechazada por la validación de intención. Aún no existe una consulta natural combinada de eventos y tareas, ni está soportada de forma local la expresión «próximo [día de semana]» como filtro diario. No debe relajarse la validación del contrato para resolverlo.
+
+Próximo escenario de desarrollo: implementar consultas combinadas read-only para eventos y tareas con un periodo diario explícito, incluyendo una interpretación inequívoca de «próximo [día]». La implementación debe consultar ambos tipos mediante el manager existente, usar un único intervalo local semiabierto y mantener separado el formateo de hechos; Gemma no debe seleccionar categorías ni calcular fechas. Añadir regresiones de ausencia de escrituras, límites temporales y continuidad conversacional. Validar en Debian; no ejecutar pruebas ni workflows desde GitHub.
