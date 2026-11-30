@@ -1,3 +1,16 @@
+
+## Diagnóstico del error devuelto por Ollama — 2026-11-29
+
+Tras aprobar las 25 pruebas focalizadas, el propietario repitió la consulta y el registro mostró `stage=planner`, `error_type=ContractError`, `cause_type=OllamaResponseError`. Esto confirma que la excepción nace en el adaptador de Ollama antes de validar el JSON del plan y antes de ejecutar el coordinador. No hubo modificaciones.
+
+Se inspeccionó `OllamaProvider.generate()`: una `OllamaResponseError` puede representar HTTP no exitoso, error explícito del proveedor, respuesta JSON/estructura incompatible o contenido vacío. La clase ahora conserva metadatos diagnósticos seguros (`reason_code` y, cuando aplica, `http_status`). El planificador registra únicamente esa categoría y el código HTTP; nunca registra el texto de error del proveedor, prompts, historial ni contenido generado.
+
+Se añadió una prueba que comprueba el registro de categoría/estado HTTP y la ausencia de datos sensibles. Los cambios están publicados en la rama, pero todavía requieren validación local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. No se modificaron permisos ni el contrato de recuperación.
+
+**Siguiente paso:** actualizar Debian, ejecutar las pruebas focalizadas de recuperación y adaptador Ollama, repetir la consulta y compartir las líneas `retrieval planner provider failure reason=... http_status=...` y `operational retrieval rejected ...`. La categoría permitirá distinguir un HTTP error de un error del proveedor o de una respuesta malformada.
+ 
+---
+
 ## Diagnóstico del rechazo del planificador — 2026-11-29
 
 El propietario ejecutó en Debian la prueba focalizada de recuperación con resultado aprobado y una consulta real de «eventos y tareas para la próxima semana». El runtime registró `stage=planner`, `error_type=ContractError`, `cause_type=none`. Por tanto, el fallo ocurre antes del coordinador y de cualquier executor; no se ejecutaron capacidades ni hubo modificaciones.
