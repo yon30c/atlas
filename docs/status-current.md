@@ -1,5 +1,20 @@
 ## Corrección de expectativas de consola y modelo predeterminado — 2026-11-30
 
+## Diagnóstico del rechazo del planificador — 2026-11-30
+
+El propietario ejecutó en Debian la prueba focalizada de recuperación con resultado aprobado y una consulta real de «eventos y tareas para la próxima semana». El runtime registró `stage=planner`, `error_type=ContractError`, `cause_type=none`. Por tanto, el fallo ocurre antes del coordinador y de cualquier executor; no se ejecutaron capacidades ni hubo modificaciones.
+
+La inspección de `OllamaRetrievalPlanner` confirma que la salida del proveedor se entrega a `RetrievalPlan.from_json()`, que exige JSON estricto y coherencia exacta del contrato. El registro anterior no permitía distinguir JSON malformado, estructura desconocida, incoherencia del outcome o truncamiento.
+
+Se añadió diagnóstico con códigos estáticos y no sensibles en el adaptador del planificador: tipo de respuesta inválido, salida truncada y categorías de rechazo del parser. No registra el mensaje del usuario, historial, salida de Gemma ni texto de excepciones. Se añadió una regresión para comprobar que el código `invalid_json` no expone contenido de entrada ni de respuesta.
+
+**Validación:** el propietario aprobó la prueba focalizada anterior a este incremento. Los cambios de diagnóstico recién añadidos están pendientes de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. No se flexibilizó el contrato ni se modificó la política de permisos.
+
+**Siguiente paso:** actualizar la rama en Debian, ejecutar `test_retrieval_planning.py` y repetir la consulta combinada. Compartir la nueva línea `retrieval planner rejected plan reason=...` (o `retrieval planner rejected response reason=...`) para corregir la causa exacta.
+
+---
+
+
 El propietario reportó una ejecución completa de 1,752 pruebas en Debian con ocho fallos. La inspección de los archivos versionados confirmó que seis fallos procedían de expectativas antiguas en `test_assistant_console.py`: el contrato vigente de `console.py` y las regresiones de `test_console.py` establecen `Atlas>` para bienvenida, ayuda, respuestas y cierre, no `Atlas:`. Se alinearon las expectativas de salida/cierre e interrupción con ese contrato. En `test_ollama_streaming.py` se ajustaron las aserciones de bienvenida y salida al prefijo vigente.
 
 El octavo fallo, sobre `DEFAULT_MODEL`, se resolvió en la implementación: `OllamaResponseGenerator` comparte ahora la constante `gemma4:e2b-it-q4_K_M` con la CLI y se añadió una regresión para el valor predeterminado. El checkout local reportado estaba en el commit `770f233`, anterior a esos cambios remotos; debe actualizarse con fast-forward antes de validar.
