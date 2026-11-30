@@ -800,24 +800,34 @@ También se observó que la consulta combinada «¿Qué eventos y tareas tengo p
 
 No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-## Diseño propuesto — Intent Planner y recuperación multi-fuente (2026-11-30)
+## Implementación inicial — Intent Planner y recuperación multi-fuente (2026-11-30)
 
-Se añadió `docs/design/intent-planning-and-retrieval-contract.md`, contrato propuesto `atlas-retrieval-plan/1`.
+**Contrato:** [atlas-retrieval-plan/1](design/intent-planning-and-retrieval-contract.md)  
+**JSON Schema:** [atlas-retrieval-plan-v1.schema.json](../schemas/atlas-retrieval-plan-v1.schema.json)
 
-### Decisión arquitectónica propuesta
+Se implementaron los cinco pasos iniciales en esta rama:
 
-- Gemma interpreta el mensaje actual y el historial conversacional acotado; solicita cero, una o varias capacidades de lectura mediante un plan JSON estricto.
-- Atlas valida versión, estructura exacta, capacidades registradas, esquemas de argumentos, límites, procedencia de expresiones y autorización.
-- Un Capability Registry controlado por Atlas enlaza IDs estables con puertos/ejecutores tipados. El modelo nunca recibe referencias a managers, repositorios, SQL, shell, rutas ni ejecutores.
-- Retrieval Coordinator ejecuta las consultas permitidas y normaliza resultados/procedencia. Gemma recibe únicamente proyecciones verificadas para redactar.
-- Las expresiones temporales relativas se conservan literalmente en el plan; Atlas las resuelve con reloj y zona configurada. La identidad, scope, permisos y zona nunca proceden del modelo.
-- La primera versión es exclusivamente read-only. Las escrituras requieren un contrato independiente y conservan preview, confirmación explícita, expiración/replay protection y revalidación.
-- Un plan ambiguo o inválido no ejecuta consultas por aproximación. Consultas multi-source deben preservar la semántica de completitud; los fallos por fuente no pueden ocultarse.
+1. Contrato JSON formal y parser estricto `RetrievalPlan`.
+2. `OllamaRetrievalPlanner` para solicitar planes a Gemma y `IntentPlanValidator` para validar estructura, argumentos, procedencia temporal, permisos y presupuesto.
+3. `CapabilityRegistry`, `RetrievalPolicy` y `RetrievalCoordinator`; el coordinador valida/autorizada todas las capacidades antes de ejecutar alguna.
+4. Capacidades read-only `events.search` y `tasks.search`, adaptadas a `OperationalMemoryManager`.
+5. Composición en CLI y en `ConsoleOperationalAssistant`; consultas de agenda pasan por el planificador, soportan una o ambas fuentes y comparten una única resolución de fecha por plan. Gemma redacta los resultados normalizados; hay fallback determinista si la generación falla o los resultados se truncan.
 
-### Estado
+Las escrituras permanecen fuera del protocolo y siguen utilizando el flujo anterior de preview y confirmación. No se añadieron capacidades de mutación.
 
-El contrato es una propuesta documentada para revisión. No se ha implementado el planificador, validator, registry ni coordinator, y no se han migrado las consultas operativas actuales. El intérprete y asistente limitados existentes siguen siendo el comportamiento implementado.
+### Límites pendientes
 
-### Siguiente paso
+- El catálogo solo contiene eventos y tareas; memoria personal, conversaciones y documentos aún no están conectados.
+- El planificador se activa en la ruta operacional, no como router universal de todas las conversaciones.
+- La política actual es una allowlist local `operational.read`; falta autorización dinámica por actor/proyecto antes de ampliar fuentes.
+- No hay timeout/cancelación por executor ni auditoría específica de planes todavía.
+- La ruta heredada de escritura sigue siendo transitoria y conserva parte de la clasificación por indicadores de texto.
+- El JSON Schema deja los argumentos específicos a los subcontratos de cada capability; los validadores del registro son obligatorios.
 
-Revisar y aprobar el contrato; después concretar el JSON Schema formal y los subcontratos iniciales de `events.search` y `tasks.search`. No comenzar implementación ni retirar fast-paths hasta acordar esos contratos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+### Validación
+
+Se añadieron 21 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. **No se han ejecutado.** El propietario debe correrlas localmente en Debian y compartir el resultado. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Próximo paso
+
+Validación local del nuevo conjunto y de las regresiones existentes; luego prueba manual con Gemma para consulta combinada, seguimientos contextuales, aclaraciones y separación de escrituras. No ampliar el catálogo ni retirar el intérprete heredado antes de esa validación.
