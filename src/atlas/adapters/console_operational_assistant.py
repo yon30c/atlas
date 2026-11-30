@@ -365,7 +365,7 @@ class ConsoleOperationalAssistant:
             "mover la cita", "cambiar la hora", "cambiar fecha",
         )
         if any(hint in normalized for hint in write_hints) or re.match(
-            r"^\\s*(?:agenda|programa|programar)\\s+", content, re.IGNORECASE,
+            r"^\s*(?:agenda|programa|programar)\s+", content, re.IGNORECASE,
         ):
             return None
         candidate = (
