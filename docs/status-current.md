@@ -15,7 +15,7 @@
 
 Se centraliza en `src/atlas/adapters/console.py` el prefijo `Atlas>` para todas las respuestas del asistente, independientemente de si proceden del runtime conversacional, del asistente operacional o de los command handlers (memoria, agenda y otros comandos). El helper evita duplicar el prefijo cuando una respuesta ya lo contiene.
 
-El streaming conserva su salida incremental y escribe el prefijo una sola vez. Los errores emitidos por el flujo streaming también mantienen el mismo prefijo. Los mensajes de bienvenida, ayuda, prompt del usuario y cierre de sesión se consideran interfaz de control de la consola, no respuestas del asistente, y conservan su presentación propia.
+El streaming conserva su salida incremental y escribe el prefijo una sola vez. Los errores emitidos por el flujo streaming también mantienen el mismo prefijo. El mismo contrato se aplica a los mensajes generados por Atlas al iniciar, mostrar la ayuda, finalizar por comando/EOF o recibir una interrupción. El prompt del usuario (`Tú>`) conserva su formato propio.
 
 Se añadió `tests/unit/test_console.py` para cubrir respuestas de command handler, runtime no streaming, streaming normal, errores streaming y prevención de prefijos duplicados.
 
