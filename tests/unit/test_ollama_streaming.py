@@ -137,8 +137,8 @@ class OllamaStreamingTests(unittest.TestCase):
 
         self.assertEqual(provider.request.model, DEFAULT_MODEL)
         self.assertEqual("".join(written), "Atlas> Hola, Atlas.\n")
-        self.assertIn("Atlas está listo. Escribe '/help' para ver los comandos.", output)
-        self.assertEqual(output[-1], "Atlas: hasta luego.")
+        self.assertIn("Atlas> Atlas está listo. Escribe '/help' para ver los comandos.", output)
+        self.assertEqual(output[-1], "Atlas> Hasta luego.")
 
     def test_cli_includes_previous_turn_in_the_next_model_request(self):
         provider = FakeStreamingProvider()
