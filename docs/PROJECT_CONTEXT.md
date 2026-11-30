@@ -1,6 +1,6 @@
 # Atlas — contexto operativo del proyecto
 
-## Diagnóstico del rechazo del planificador — 2026-11-30
+## Diagnóstico del rechazo del planificador — 2026-11-29
 
 El propietario ejecutó en Debian la prueba focalizada de recuperación con resultado aprobado y una consulta real de «eventos y tareas para la próxima semana». El runtime registró `stage=planner`, `error_type=ContractError`, `cause_type=none`. Por tanto, el fallo ocurre antes del coordinador y de cualquier executor; no se ejecutaron capacidades ni hubo modificaciones.
 
