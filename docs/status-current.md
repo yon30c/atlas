@@ -11,8 +11,6 @@
 > **Estado de transporte:** ninguno aprobado para producción. Listener propio en filesystem privado: candidato para probe aislado; socket activation systemd sobre filesystem: suspendida por colisión destructiva observada; AF_UNIX abstracto: alternativa experimental con riesgos de preclaim/DoS y sin DAC.
 > **Este documento diferencia** implementación publicada, cambios en PR, validación local reportada y capacidades conectadas al runtime.
 
-## Prioridad de producto vigente — 2026-11-29
-
 ## Presentación uniforme de respuestas de consola — 2026-11-29
 
 Se centraliza en `src/atlas/adapters/console.py` el prefijo `Atlas>` para todas las respuestas del asistente, independientemente de si proceden del runtime conversacional, del asistente operacional o de los command handlers (memoria, agenda y otros comandos). El helper evita duplicar el prefijo cuando una respuesta ya lo contiene.
@@ -22,6 +20,8 @@ El streaming conserva su salida incremental y escribe el prefijo una sola vez. L
 Se añadió `tests/unit/test_console.py` para cubrir respuestas de command handler, runtime no streaming, streaming normal, errores streaming y prevención de prefijos duplicados.
 
 **Estado:** implementación y pruebas añadidas en PR #31. **Validación local pendiente**; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Prioridad de producto vigente — 2026-11-29
 
 
 **Prioridad:** entregar primero un asistente personal local, básico y utilizable. No completar la arquitectura avanzada antes de tener valor funcional.
