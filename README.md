@@ -542,8 +542,15 @@ La redacción queda en manos de Gemma: puede expresarse con naturalidad, ingenio
 La implementación y las pruebas focalizadas están en PR #31. **Validación local pendiente** de ejecución por el propietario en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
 
 
-## Diseño propuesto — planificación de intenciones y recuperación (2026-11-30)
+## Intent Planner y recuperación multi-fuente (2026-11-30)
 
-Se documentó el contrato propuesto `atlas-retrieval-plan/1` en [docs/design/intent-planning-and-retrieval-contract.md](docs/design/intent-planning-and-retrieval-contract.md). Gemma interpreta el mensaje y el historial acotado y solicita cero, una o varias capacidades de lectura mediante JSON estricto. Atlas valida el plan, permisos, parámetros, límites y capacidades; ejecuta consultas tipadas; y entrega resultados verificados a Gemma para redactar.
+Se implementó una primera integración del contrato `atlas-retrieval-plan/1`:
 
-Este documento es diseño, no implementación ni aprobación de ejecución. Las mutaciones quedan fuera del protocolo y mantienen preview, confirmación y revalidación. La rama aún conserva el intérprete operativo limitado actual. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+- [Contrato y arquitectura](docs/design/intent-planning-and-retrieval-contract.md)
+- [JSON Schema](schemas/atlas-retrieval-plan-v1.schema.json)
+
+Gemma interpreta consultas de agenda y solicita capacidades de lectura mediante JSON. Atlas valida el plan con `IntentPlanValidator`, resuelve IDs mediante un registro cerrado, aplica la política `operational.read` y ejecuta `events.search` / `tasks.search` mediante adaptadores tipados. Una expresión temporal compartida se resuelve una sola vez por plan. Los resultados normalizados se entregan al formateador local; si falla o hay truncamiento, se utiliza fallback determinista.
+
+Las mutaciones siguen separadas en el flujo de preview y confirmación existente. No se ha habilitado ejecución genérica ni acceso del modelo a managers, repositorios, SQL o shell.
+
+**Estado:** implementación inicial presente en la rama; pruebas y validación manual pendientes en Debian. El catálogo aún no incluye memoria personal, conversaciones ni documentos; tampoco se han añadido timeouts/cancelación ni auditoría específica de planes. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
