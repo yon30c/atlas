@@ -422,6 +422,34 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertNotIn("dato privado", output)
         self.assertNotIn("consulta privada", output)
 
+    def test_invalid_outcome_logs_only_bounded_protocol_token(self):
+        payload = json.loads(plan_payload([], outcome="retrieve_tasks"))
+        provider = FakeProvider(json.dumps(payload))
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        with self.assertLogs(
+            "atlas.adapters.ollama_retrieval_planner", level="WARNING",
+        ) as captured:
+            with self.assertRaises(ContractError):
+                planner.plan("consulta privada de tareas")
+        output = " ".join(captured.output)
+        self.assertIn("reason=invalid_outcome", output)
+        self.assertIn("outcome=retrieve_tasks", output)
+        self.assertNotIn("consulta privada", output)
+
+    def test_invalid_free_text_outcome_is_not_logged(self):
+        payload = json.loads(plan_payload([], outcome="retrieve my private task"))
+        provider = FakeProvider(json.dumps(payload))
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        with self.assertLogs(
+            "atlas.adapters.ollama_retrieval_planner", level="WARNING",
+        ) as captured:
+            with self.assertRaises(ContractError):
+                planner.plan("consulta privada")
+        output = " ".join(captured.output)
+        self.assertIn("outcome=<noncanonical>", output)
+        self.assertNotIn("private task", output)
+        self.assertNotIn("consulta privada", output)
+
     def test_invalid_request_shape_logs_specific_safe_reason(self):
         provider = FakeProvider(plan_payload([
             {"capability": "events.search"},
