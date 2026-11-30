@@ -682,3 +682,26 @@ En esta ejecución no apareció el rechazo `invalid_outcome`; por tanto, la ruta
 **Alcance de la validación:** se confirma una consulta conversacional satisfactoria y 38 pruebas focalizadas aprobadas. No se considera todavía demostrada la estabilidad ante todas las variaciones de consulta ni se declara ejecutada la suite completa. No se ejecutaron pruebas desde GitHub.
 
 **Siguiente paso recomendado:** verificar continuidad entre consultas de categoría y periodo con «¿Qué eventos tengo para esta semana?» y después «¿Y tareas?», comprobando que ambas mantengan el mismo intervalo temporal.
+
+
+## Validación local de continuidad entre categorías — 2026-11-30
+
+El propietario reportó en Debian que la suite focalizada de recuperación terminó con:
+
+```
+Ran 38 tests in 0.006s
+
+OK
+```
+
+A continuación ejecutó Atlas con `ATLAS_TIMEZONE=America/Santo_Domingo` y realizó esta secuencia conversacional:
+
+1. «¿Qué tareas tengo para esta semana?» → Atlas recuperó «pagar la factura», con vencimiento el martes 1 de diciembre de 2026 a las 11:59 p. m.
+2. «¿Qué eventos tengo para esta semana?» → Atlas recuperó la cita en el dentista del jueves 3 de diciembre de 2026 a las 10:00 a. m.
+3. «¿Y tareas?» → Atlas volvió a recuperar «pagar la factura», manteniendo el periodo de esta semana.
+
+No se observó `invalid_outcome` ni una contaminación entre categorías. La evidencia confirma esta secuencia concreta de consultas y el seguimiento que cambia únicamente el tipo de registro, conservando el intervalo semanal.
+
+**Alcance:** 38 pruebas focalizadas y una secuencia manual satisfactoria comunicadas por el propietario. No equivale a validar todas las variantes de continuidad, consultas combinadas o periodos relativos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** probar el seguimiento de periodo «¿Y la semana siguiente?» después de una consulta semanal explícita, verificando que Atlas cambie el intervalo al lunes siguiente y conserve el tipo de registro cuando la pregunta no lo cambie. Después se comprobará el cambio combinado de periodo y categoría. No ampliar el catálogo de capacidades todavía.
