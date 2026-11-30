@@ -376,8 +376,10 @@ class ConsoleOperationalAssistant:
             if plan.outcome == "no_retrieval":
                 write_hints = (
                     "recuérdame", "recuerdame", "crear", "crea ", "crear ",
-                    "agendar", "agenda ", "completa", "completar", "cancela",
-                    "cancelar", "reprograma", "reprogramar", "posponer",
+                    "agendar", "agenda ", "anota", "apunta", "añade", "agrega",
+                    "completa", "completar", "termina la tarea", "finaliza la tarea",
+                    "cancela", "cancelar", "anula", "reprograma", "reprogramar",
+                    "posponer", "mover la cita", "cambiar la hora", "cambiar fecha",
                 )
                 if any(hint in normalized for hint in write_hints):
                     return None
