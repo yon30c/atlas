@@ -227,3 +227,7 @@ La aplicación convierte las horas a `ATLAS_TIMEZONE` antes de enviarlas al reda
 La redacción no cambia el resultado de la consulta ni concede autoridad. La lectura sigue siendo read-only; las escrituras mantienen su flujo existente de preview, confirmación explícita y manager.
 
 **Validación:** se añadieron pruebas unitarias para el reconocimiento determinista de semanas, continuidad de seguimiento, presentación local y formateador Ollama. Pendiente de ejecución por el propietario en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
+
+### Perspectiva del asistente al informar sobre la agenda — 2026-11-29
+
+Los eventos, citas y tareas consultados por Atlas son compromisos del usuario, no del asistente. El formateador natural debe dirigirse al usuario en segunda persona o usar una formulación impersonal clara; no debe decir que Atlas «tiene» o «no tiene» tareas/eventos propios. Esta instrucción define el referente semántico, no una plantilla de respuesta. Gemma conserva libertad para variar la redacción y reconocer repeticiones, mientras Atlas conserva autoridad exclusiva sobre los hechos recuperados y las operaciones. La actualización del prompt y su aserción de regresión están pendientes de validación local en Debian.
