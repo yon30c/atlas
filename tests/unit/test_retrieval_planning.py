@@ -1,0 +1,237 @@
+"""Pruebas del contrato, registro y ejecución de planes de recuperación."""
+import json
+import unittest
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from atlas.adapters.ollama_retrieval_planner import OllamaRetrievalPlanner
+from atlas.adapters.operational_retrieval import build_operational_retrieval_registry
+from atlas.application.retrieval_capabilities import (
+    CapabilityDefinition, CapabilityRegistry, RetrievalPolicy,
+)
+from atlas.application.retrieval_coordinator import (
+    RetrievalCoordinator, RetrievalRecord,
+)
+from atlas.core.errors import AuthorizationError, ContractError
+from atlas.personal_memory.retrieval_plans import RetrievalPlan
+
+
+def plan_payload(requests, outcome="retrieve", clarification=None):
+    return json.dumps({
+        "protocol": "atlas-retrieval-plan/1",
+        "outcome": outcome,
+        "requests": requests,
+        "clarification": clarification,
+    })
+
+
+class FakeProvider:
+    def __init__(self, content, finish_reason="stop"):
+        self.content = content
+        self.finish_reason = finish_reason
+        self.requests = []
+
+    def generate(self, request):
+        from atlas.ports.llm import LLMResponse
+        self.requests.append(request)
+        return LLMResponse("test", "test-model", self.content, self.finish_reason)
+
+
+class RetrievalPlanContractTests(unittest.TestCase):
+    def test_accepts_multiple_read_capability_requests(self):
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {"limit": 10}},
+            {"capability": "tasks.search", "arguments": {"limit": 10}},
+        ]))
+        self.assertEqual(plan.outcome, "retrieve")
+        self.assertEqual(
+            tuple(item.capability for item in plan.requests),
+            ("events.search", "tasks.search"),
+        )
+
+    def test_accepts_clarification_without_executable_requests(self):
+        plan = RetrievalPlan.from_json(plan_payload(
+            [], outcome="clarify",
+            clarification={"question": "¿Qué jueves?", "missing": ["time_range.disambiguation"]},
+        ))
+        self.assertEqual(plan.clarification["question"], "¿Qué jueves?")
+
+    def test_accepts_no_retrieval(self):
+        plan = RetrievalPlan.from_json(plan_payload([], outcome="no_retrieval"))
+        self.assertEqual(plan.outcome, "no_retrieval")
+
+    def test_rejects_duplicate_json_keys(self):
+        content = '{"protocol":"atlas-retrieval-plan/1","protocol":"atlas-retrieval-plan/1","outcome":"no_retrieval","requests":[],"clarification":null}'
+        with self.assertRaises(ContractError):
+            RetrievalPlan.from_json(content)
+
+    def test_rejects_unknown_top_level_fields(self):
+        payload = json.loads(plan_payload([], outcome="no_retrieval"))
+        payload["execute"] = True
+        with self.assertRaises(ContractError):
+            RetrievalPlan.from_json(json.dumps(payload))
+
+    def test_rejects_write_capability_only_at_registry_boundary(self):
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "tasks.delete", "arguments": {}},
+        ]))
+        registry = CapabilityRegistry(())
+        coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
+        with self.assertRaises(ContractError):
+            coordinator.execute(plan)
+
+    def test_rejects_incoherent_outcome(self):
+        with self.assertRaises(ContractError):
+            RetrievalPlan.from_json(plan_payload([
+                {"capability": "events.search", "arguments": {}},
+            ], outcome="clarify",
+               clarification={"question": "¿Qué día?", "missing": []}))
+
+    def test_rejects_too_many_requests(self):
+        requests = [
+            {"capability": "events.search", "arguments": {}}
+            for _ in range(9)
+        ]
+        with self.assertRaises(ContractError):
+            RetrievalPlan.from_json(plan_payload(requests))
+
+
+class CapabilityCoordinatorTests(unittest.TestCase):
+    def test_validates_and_authorizes_every_capability_before_first_execution(self):
+        calls = []
+        first = CapabilityDefinition(
+            "events.search", "allowed.read", lambda args: args,
+            lambda args: (calls.append("events") or (), False),
+        )
+        second = CapabilityDefinition(
+            "tasks.search", "denied.read", lambda args: args,
+            lambda args: (calls.append("tasks") or (), False),
+        )
+        coordinator = RetrievalCoordinator(
+            CapabilityRegistry((first, second)),
+            RetrievalPolicy({"allowed.read"}),
+        )
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {}},
+            {"capability": "tasks.search", "arguments": {}},
+        ]))
+        with self.assertRaises(AuthorizationError):
+            coordinator.execute(plan)
+        self.assertEqual(calls, [])
+
+    def test_executes_multi_source_plan_and_returns_normalized_records(self):
+        def execute(title):
+            return lambda _args: ((RetrievalRecord(title, "", ""),), False)
+        registry = CapabilityRegistry((
+            CapabilityDefinition("events.search", "operational.read", lambda args: args, execute("Dentista")),
+            CapabilityDefinition("tasks.search", "operational.read", lambda args: args, execute("Factura")),
+        ))
+        coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {"limit": 10}},
+            {"capability": "tasks.search", "arguments": {"limit": 10}},
+        ]))
+        result = coordinator.execute(plan)
+        self.assertEqual(len(result.results), 2)
+        self.assertEqual(result.results[0].records[0].title, "Dentista")
+        self.assertEqual(result.results[1].records[0].title, "Factura")
+
+    def test_rejects_aggregate_budget_before_executor(self):
+        calls = []
+        definition = CapabilityDefinition(
+            "events.search", "operational.read", lambda args: args,
+            lambda args: (calls.append(True) or (), False),
+        )
+        coordinator = RetrievalCoordinator(
+            CapabilityRegistry((definition,)),
+            RetrievalPolicy({"operational.read"}),
+        )
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {"limit": 20}},
+            {"capability": "events.search", "arguments": {"limit": 20}},
+            {"capability": "events.search", "arguments": {"limit": 20}},
+        ]))
+        with self.assertRaises(ContractError):
+            coordinator.execute(plan)
+        self.assertEqual(calls, [])
+
+
+class OperationalCapabilityTests(unittest.TestCase):
+    class Manager:
+        def __init__(self):
+            self.calls = []
+
+        def list(self, *, kind=None, status=None, from_at=None, until_at=None, limit=50):
+            self.calls.append((kind, status, from_at, until_at, limit))
+            now = datetime(2026, 12, 3, 14, 0, tzinfo=timezone.utc)
+            item = SimpleNamespace(
+                title="Dentista" if kind == "event" else "Factura",
+                starts_at=now if kind == "event" else None,
+                due_at=now if kind == "task" else None,
+                location="Clínica" if kind == "event" else "",
+            )
+            return (item,)
+
+        def list_upcoming_events(self, *, limit=50):
+            return self.list(kind="event", status="open", limit=limit)
+
+    def test_registry_exposes_only_events_and_tasks_search(self):
+        registry = build_operational_retrieval_registry(self.Manager(), None)
+        self.assertEqual(registry.capability_ids, ("events.search", "tasks.search"))
+
+    def test_rejects_unknown_arguments_and_unbounded_limits(self):
+        registry = build_operational_retrieval_registry(self.Manager(), None)
+        with self.assertRaises(ContractError):
+            registry.validate(SimpleNamespace(
+                capability="events.search", arguments={"sql": "select *"},
+            ))
+        with self.assertRaises(ContractError):
+            registry.validate(SimpleNamespace(
+                capability="tasks.search", arguments={"limit": 100000},
+            ))
+
+    def test_searches_both_sources_without_mutation(self):
+        manager = self.Manager()
+        registry = build_operational_retrieval_registry(manager, None)
+        coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {"limit": 5}},
+            {"capability": "tasks.search", "arguments": {"limit": 5}},
+        ]))
+        result = coordinator.execute(plan)
+        self.assertEqual(
+            tuple(item.records[0].title for item in result.results),
+            ("Dentista", "Factura"),
+        )
+        self.assertEqual(len(manager.calls), 2)
+        self.assertTrue(all(call[1] == "open" for call in manager.calls))
+
+
+class OllamaRetrievalPlannerTests(unittest.TestCase):
+    def test_sends_bounded_context_and_parses_plan(self):
+        response = plan_payload([
+            {"capability": "events.search", "arguments": {"limit": 10}},
+        ])
+        provider = FakeProvider(response)
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        result = planner.plan(
+            "¿Qué eventos tengo?",
+            history=({"role": "user", "content": "Hola"},),
+        )
+        self.assertEqual(result.requests[0].capability, "events.search")
+        request = provider.requests[0]
+        self.assertEqual(request.temperature, 0.0)
+        self.assertEqual(request.max_tokens, 512)
+        self.assertIn("available_capabilities", request.messages[-1].content)
+
+    def test_rejects_truncated_model_output(self):
+        provider = FakeProvider(
+            plan_payload([], outcome="no_retrieval"), finish_reason="length",
+        )
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        with self.assertRaises(ContractError):
+            planner.plan("¿Qué eventos tengo?")
+
+
+if __name__ == "__main__":
+    unittest.main()
