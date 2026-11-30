@@ -1,5 +1,20 @@
 # Atlas — contexto operativo del proyecto
 
+## Diagnóstico del rechazo del planificador — 2026-11-30
+
+El propietario ejecutó en Debian la prueba focalizada de recuperación con resultado aprobado y una consulta real de «eventos y tareas para la próxima semana». El runtime registró `stage=planner`, `error_type=ContractError`, `cause_type=none`. Por tanto, el fallo ocurre antes del coordinador y de cualquier executor; no se ejecutaron capacidades ni hubo modificaciones.
+
+La inspección de `OllamaRetrievalPlanner` confirma que la salida del proveedor se entrega a `RetrievalPlan.from_json()`, que exige JSON estricto y coherencia exacta del contrato. El registro anterior no permitía distinguir JSON malformado, estructura desconocida, incoherencia del outcome o truncamiento.
+
+Se añadió diagnóstico con códigos estáticos y no sensibles en el adaptador del planificador: tipo de respuesta inválido, salida truncada y categorías de rechazo del parser. No registra el mensaje del usuario, historial, salida de Gemma ni texto de excepciones. Se añadió una regresión para comprobar que el código `invalid_json` no expone contenido de entrada ni de respuesta.
+
+**Validación:** el propietario aprobó la prueba focalizada anterior a este incremento. Los cambios de diagnóstico recién añadidos están pendientes de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. No se flexibilizó el contrato ni se modificó la política de permisos.
+
+**Siguiente paso:** actualizar la rama en Debian, ejecutar `test_retrieval_planning.py` y repetir la consulta combinada. Compartir la nueva línea `retrieval planner rejected plan reason=...` (o `retrieval planner rejected response reason=...`) para corregir la causa exacta.
+
+---
+
+
 > **Última actualización:** 2026-11-30.
 > **Repositorio:** [yon30c/atlas](https://github.com/yon30c/atlas)
 > **Propósito:** documento de transferencia de contexto para continuar el desarrollo sin reconstruir decisiones ni confundir código publicado, código en ramas y validación local.
