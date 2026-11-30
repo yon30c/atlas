@@ -161,6 +161,22 @@ class OllamaRetrievalPlanner:
                     "retrieval planner rejected plan reason=%s fields=%s",
                     _plan_rejection_code(exc), ",".join(safe_fields),
                 )
+            elif str(exc) == "outcome de recuperación no permitido":
+                # outcome es un campo de protocolo generado por el modelo. Solo
+                # registrar tokens ASCII breves; nunca texto libre ni el plan.
+                safe_outcome = None
+                try:
+                    payload = json.loads(response.content)
+                    candidate = payload.get("outcome") if isinstance(payload, dict) else None
+                    if isinstance(candidate, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,31}", candidate):
+                        safe_outcome = candidate
+                except (json.JSONDecodeError, TypeError, ValueError):
+                    pass
+                _logger.warning(
+                    "retrieval planner rejected plan reason=%s outcome=%s",
+                    _plan_rejection_code(exc),
+                    safe_outcome if safe_outcome is not None else "<noncanonical>",
+                )
             else:
                 _logger.warning(
                     "retrieval planner rejected plan reason=%s",
