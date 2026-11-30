@@ -35,7 +35,7 @@ class ConsoleOperationalAssistant:
     )
     _WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
     _DAY_FOLLOW_UP = re.compile(
-        r"^\s*[¿¡]?\s*(?:y\s+)?(?:el\s+)?"
+        r"^\s*[¿¡]?\s*(?:y\s+)?(?:para\s+)?(?:el\s+)?"
         r"(?P<weekday>lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)"
         r"\s*[?!.]*\s*$",
         re.IGNORECASE,
