@@ -525,3 +525,12 @@ La suite completa pasó después de las correcciones de expectativas de consola 
 - No ampliar todavía a memoria personal, conversaciones o documentos. Antes deben validarse las conversaciones reales y resolverse los límites pendientes de timeout/cancelación, auditoría específica y autorización dinámica por actor/proyecto.
 
 **Siguiente paso único:** ejecutar la prueba manual de Gemma en Debian con `ATLAS_TIMEZONE=America/Santo_Domingo`, usando consultas combinadas, seguimientos y una solicitud de escritura que requiera preview/confirmación. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Diagnóstico seguro del fallo de recuperación — 2026-11-30
+
+El propietario probó en Debian la consulta «¿Qué eventos y tareas tengo para la próxima semana?» y recibió el fallback «No pude validar o ejecutar la consulta. No se realizó ninguna modificación.» No se reportó ninguna mutación. La causa todavía no está identificada: el manejador anterior ocultaba la etapa y el tipo de excepción.
+
+Se añadió diagnóstico local mínimo en `ConsoleOperationalAssistant`: registra únicamente la etapa (`planner` o `coordinator`), la clase de excepción y la clase de su causa, sin registrar el mensaje del usuario, prompt, historial, plan ni resultados personales. Se añadió una prueba que verifica la ausencia de contenido del usuario en el log. La modificación aún no está validada localmente; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** actualizar Debian, repetir la consulta y compartir la línea `operational retrieval rejected ...` que aparezca en la terminal. Esa señal permitirá corregir la causa real sin relajar validaciones ni permisos.
