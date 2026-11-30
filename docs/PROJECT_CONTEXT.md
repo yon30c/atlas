@@ -1,3 +1,21 @@
+## Resultados locales y seguimiento de conversación — 2026-11-30
+
+El propietario ejecutó cuatro pruebas focalizadas y reportó `OK`. En la sesión interactiva:
+- La consulta de eventos y tareas para la próxima semana respondió sin registros.
+- «¿Y la semana siguiente?» también respondió sin registros y ya no produjo el rechazo temporal anterior.
+- «¿Qué tareas tengo para esta semana?» respondió correctamente.
+- «¿Y eventos?» respondió usando «la semana siguiente» en lugar de conservar «esta semana». Este es un fallo de continuidad temporal: el seguimiento que solo cambia el tipo de registro debe heredar el último periodo explícito.
+- Una consulta posterior de tareas produjo `invalid_outcome`, rechazo seguro del plan antes de ejecutar capacidades.
+- La creación «Agrega una tarea para mañana: pagar la factura» sí completó el flujo esperado: preview, confirmación explícita y creación posterior. El instante mostrado en UTC equivale al 1 de diciembre a las 23:59 en America/Santo_Domingo; no hay desplazamiento de fecha.
+
+Corrección añadida: los seguimientos breves que solo cambian el tipo («¿y eventos?», «¿y tareas?») se resuelven determinísticamente en Atlas cuando existe contexto temporal previo; no se delegan a Gemma para reinterpretar el periodo. Se añadió una regresión de integración que verifica que «¿y eventos?» hereda el rango de «esta semana» y no invoca el planificador. También se reforzó el prompt para exigir literalmente uno de los tres valores permitidos de `outcome`, sin sinónimos ni variaciones.
+
+**Pendiente de validación local:** las pruebas nuevas y el refuerzo del prompt no se han ejecutado todavía. El propietario solo reportó cuatro pruebas OK; no asumir que ejecutó las suites de recuperación o del intérprete operativo. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** actualizar la rama y ejecutar `test_retrieval_planning.py` completa. Después repetir «¿Qué tareas tengo para esta semana?» seguido inmediatamente de «¿Y eventos?». La segunda respuesta debe mantener el mismo rango temporal. Repetir varias veces la consulta de tareas para comprobar si desaparece `invalid_outcome`. La creación de tareas ya mostró preview y confirmación correctos; no es necesario volver a crear la misma tarea.
+
+---
+
 # Atlas — contexto operativo del proyecto
 
 ## Estado de la validación conversacional del Intent Planner y correcciones — 2026-11-30
