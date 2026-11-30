@@ -74,6 +74,22 @@ class RetrievalPlanContractTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             RetrievalPlan.from_json(json.dumps(payload))
 
+    def test_rejects_request_item_that_is_not_an_object(self):
+        with self.assertRaisesRegex(ContractError, "cada solicitud debe ser un objeto"):
+            RetrievalPlan.from_json(plan_payload(["events.search"]))
+
+    def test_rejects_request_with_missing_fields(self):
+        with self.assertRaisesRegex(ContractError, "debe incluir capability y arguments"):
+            RetrievalPlan.from_json(plan_payload([
+                {"capability": "events.search"},
+            ]))
+
+    def test_rejects_request_with_unknown_fields(self):
+        with self.assertRaisesRegex(ContractError, "contiene campos desconocidos"):
+            RetrievalPlan.from_json(plan_payload([
+                {"capability": "events.search", "arguments": {}, "query": "events"},
+            ]))
+
     def test_rejects_write_capability_only_at_registry_boundary(self):
         plan = RetrievalPlan.from_json(plan_payload([
             {"capability": "tasks.delete", "arguments": {}},
@@ -353,6 +369,19 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
                 planner.plan("consulta privada de la próxima semana")
         self.assertIn("reason=invalid_json", captured.output[0])
         self.assertNotIn("esto no es JSON", captured.output[0])
+        self.assertNotIn("consulta privada", captured.output[0])
+
+    def test_invalid_request_shape_logs_specific_safe_reason(self):
+        provider = FakeProvider(plan_payload([
+            {"capability": "events.search"},
+        ]))
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        with self.assertLogs(
+            "atlas.adapters.ollama_retrieval_planner", level="WARNING",
+        ) as captured:
+            with self.assertRaises(ContractError):
+                planner.plan("consulta privada")
+        self.assertIn("reason=request_fields_missing", captured.output[0])
         self.assertNotIn("consulta privada", captured.output[0])
 
     def test_ollama_response_failure_logs_safe_reason_and_status(self):
