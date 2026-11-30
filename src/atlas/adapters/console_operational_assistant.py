@@ -1,5 +1,6 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
 from datetime import datetime, time, timedelta, timezone
+import logging
 import re
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -8,6 +9,9 @@ from atlas.application.operational_memory_manager import OperationalMemoryManage
 from atlas.assistant.models import ConversationMessageRole
 from atlas.core.errors import AtlasError, ContractError
 from atlas.personal_memory.operational_intents import OperationalIntent
+
+
+_logger = logging.getLogger(__name__)
 
 
 class ConsoleOperationalAssistant:
@@ -381,6 +385,7 @@ class ConsoleOperationalAssistant:
             for message in self._history_for_current_turn
         )
         available = getattr(self._retrieval_coordinator, "capability_ids", ("events.search", "tasks.search"))
+        stage = "planner"
         try:
             plan = self._retrieval_planner.plan(
                 content, history=history, available_capabilities=available,
@@ -397,10 +402,18 @@ class ConsoleOperationalAssistant:
                 for message in self._history_for_current_turn
                 if message.role is ConversationMessageRole.USER
             )
+            stage = "coordinator"
             execution = self._retrieval_coordinator.execute(
                 plan, user_messages=user_texts,
             )
-        except (AtlasError, ValueError, TypeError, sqlite3.Error):
+        except (AtlasError, ValueError, TypeError, sqlite3.Error) as exc:
+            cause = exc.__cause__
+            _logger.warning(
+                "operational retrieval rejected stage=%s error_type=%s cause_type=%s",
+                stage,
+                type(exc).__name__,
+                type(cause).__name__ if cause is not None else "none",
+            )
             self._last_query_kind = None
             self._last_query_week_expression = None
             self._last_query_date_expression = None
