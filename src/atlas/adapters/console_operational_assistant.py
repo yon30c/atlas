@@ -1,6 +1,5 @@
 """Puente conversacional para propuestas seguras de tareas y eventos."""
 from datetime import datetime, time, timedelta, timezone
-from types import SimpleNamespace
 import re
 import sqlite3
 from zoneinfo import ZoneInfo
@@ -369,14 +368,20 @@ class ConsoleOperationalAssistant:
             {"role": message.role.value, "content": message.content}
             for message in self._history_for_current_turn
         )
-        registry = getattr(self._retrieval_coordinator, "_registry", None)
-        available = getattr(registry, "capability_ids", ("events.search", "tasks.search"))
+        available = getattr(self._retrieval_coordinator, "capability_ids", ("events.search", "tasks.search"))
         try:
             plan = self._retrieval_planner.plan(
                 content, history=history, available_capabilities=available,
             )
             if plan.outcome == "no_retrieval":
-                return None
+                write_hints = (
+                    "recuérdame", "recuerdame", "crear", "crea ", "crear ",
+                    "agendar", "agenda ", "completa", "completar", "cancela",
+                    "cancelar", "reprograma", "reprogramar", "posponer",
+                )
+                if any(hint in normalized for hint in write_hints):
+                    return None
+                return "No pude identificar una consulta de lectura autorizada. No se ejecutó ninguna operación."
             if plan.outcome == "clarify":
                 return plan.clarification["question"]
             # A relative expression must be traceable to the current request
@@ -394,11 +399,11 @@ class ConsoleOperationalAssistant:
                 ):
                     raise ContractError("la expresión temporal no procede del mensaje ni del historial del usuario")
             execution = self._retrieval_coordinator.execute(plan)
-        except (AtlasError, ValueError, TypeError) as exc:
+        except (AtlasError, ValueError, TypeError, sqlite3.Error):
             self._last_query_kind = None
             self._last_query_week_expression = None
             self._last_query_date_expression = None
-            return f"No pude validar o ejecutar la consulta. No se realizó ninguna modificación. {exc}"
+            return "No pude validar o ejecutar la consulta. No se realizó ninguna modificación."
         self._last_query_kind = None
         self._last_query_week_expression = None
         self._last_query_date_expression = None
