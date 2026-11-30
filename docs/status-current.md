@@ -464,14 +464,34 @@ Se detectó un límite independiente: «¿Qué eventos y tareas tengo para el pr
 
 No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-## Propuesta arquitectónica — planificación de intenciones y recuperación (2026-11-30)
+## Implementación inicial — Intent Planner y recuperación multi-fuente (2026-11-30)
 
-**Documento:** [intent-planning-and-retrieval-contract.md](design/intent-planning-and-retrieval-contract.md)
+**Contrato:** [atlas-retrieval-plan/1](design/intent-planning-and-retrieval-contract.md)  
+**JSON Schema:** [atlas-retrieval-plan-v1.schema.json](../schemas/atlas-retrieval-plan-v1.schema.json)
 
-Se propone sustituir gradualmente la clasificación local acotada de consultas por un flujo declarativo: Gemma interpreta la petición y devuelve un plan JSON con cero, una o varias capacidades read-only; Atlas valida y autoriza cada solicitud, ejecuta adaptadores tipados y devuelve resultados normalizados para la redacción de Gemma.
+Se implementaron los cinco pasos iniciales en esta rama:
 
-Invariantes: catálogo de capacidades cerrado y registrado por Atlas; argumentos tipados y límites duros; identidad/scope/zona/permisos derivados de contexto confiable; fechas relativas resueltas por Atlas; historial solo como contexto; sin SQL, shell, código ni herramientas arbitrarias; aclaración ante ambigüedad; fallos cerrados; y separación total de mutaciones.
+1. Contrato JSON formal y parser estricto `RetrievalPlan`.
+2. `OllamaRetrievalPlanner` para solicitar planes a Gemma y `IntentPlanValidator` para validar estructura, argumentos, procedencia temporal, permisos y presupuesto.
+3. `CapabilityRegistry`, `RetrievalPolicy` y `RetrievalCoordinator`; el coordinador valida/autorizada todas las capacidades antes de ejecutar alguna.
+4. Capacidades read-only `events.search` y `tasks.search`, adaptadas a `OperationalMemoryManager`.
+5. Composición en CLI y en `ConsoleOperationalAssistant`; consultas de agenda pasan por el planificador, soportan una o ambas fuentes y comparten una única resolución de fecha por plan. Gemma redacta los resultados normalizados; hay fallback determinista si la generación falla o los resultados se truncan.
 
-**Estado:** solo diseño documentado. No está implementado ni aprobado para ejecución. El asistente operacional actual permanece vigente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Las escrituras permanecen fuera del protocolo y siguen utilizando el flujo anterior de preview y confirmación. No se añadieron capacidades de mutación.
 
-**Próximo paso:** revisión del contrato y aprobación de los límites; luego formalizar JSON Schema y contratos de `events.search` / `tasks.search` antes de implementar.
+### Límites pendientes
+
+- El catálogo solo contiene eventos y tareas; memoria personal, conversaciones y documentos aún no están conectados.
+- El planificador se activa en la ruta operacional, no como router universal de todas las conversaciones.
+- La política actual es una allowlist local `operational.read`; falta autorización dinámica por actor/proyecto antes de ampliar fuentes.
+- No hay timeout/cancelación por executor ni auditoría específica de planes todavía.
+- La ruta heredada de escritura sigue siendo transitoria y conserva parte de la clasificación por indicadores de texto.
+- El JSON Schema deja los argumentos específicos a los subcontratos de cada capability; los validadores del registro son obligatorios.
+
+### Validación
+
+Se añadieron 21 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. **No se han ejecutado.** El propietario debe correrlas localmente en Debian y compartir el resultado. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Próximo paso
+
+Validación local del nuevo conjunto y de las regresiones existentes; luego prueba manual con Gemma para consulta combinada, seguimientos contextuales, aclaraciones y separación de escrituras. No ampliar el catálogo ni retirar el intérprete heredado antes de esa validación.
