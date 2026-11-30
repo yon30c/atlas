@@ -275,7 +275,7 @@ class LocalConsoleCompositionTests(unittest.TestCase):
         self.assertEqual(len(first_provider.requests), 2)
         self.assertEqual(len(second_provider.requests), 2)
         self.assertTrue(any("¡Sí! Ya te había contado" in item for item in second_output))
-        previous_turns = second_provider.requests[0].messages
+        previous_turns = second_provider.requests[1].messages
         self.assertTrue(any(
             message.role.value == "user"
             and "¿Qué eventos tengo la próxima semana?" in message.content
