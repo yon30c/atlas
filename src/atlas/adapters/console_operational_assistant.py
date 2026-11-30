@@ -426,7 +426,37 @@ class ConsoleOperationalAssistant:
         self._last_query_kind = None
         self._last_query_week_expression = None
         self._last_query_date_expression = None
+        self._remember_retrieval_week_scope(plan)
         return self._format_retrieval_execution(execution, plan, content)
+
+    def _remember_retrieval_week_scope(self, plan) -> None:
+        """Conserva el último alcance semanal validado por Atlas tras una lectura."""
+        requests = tuple(plan.requests)
+        if not requests:
+            return
+        expressions = []
+        capabilities = []
+        for request in requests:
+            capabilities.append(request.capability)
+            time_range = request.arguments.get("time_range")
+            if not isinstance(time_range, dict):
+                return
+            if time_range.get("kind") != "relative_expression":
+                return
+            expression = time_range.get("text")
+            if not isinstance(expression, str) or self._WEEK_EXPRESSION.fullmatch(expression) is None:
+                return
+            expressions.append(expression)
+        if not expressions or len(set(expressions)) != 1:
+            return
+        supported = {"events.search", "tasks.search"}
+        if any(capability not in supported for capability in capabilities):
+            return
+        self._last_query_kind = (
+            "list_events" if "events.search" in capabilities else "list_tasks"
+        )
+        self._last_query_week_expression = expressions[0]
+        self._last_query_date_expression = expressions[0]
 
     def _format_retrieval_execution(self, execution, plan, question: str) -> str:
         """Presenta resultados normalizados; no entrega objetos internos al modelo."""
