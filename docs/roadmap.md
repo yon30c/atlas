@@ -280,19 +280,29 @@ El siguiente incremento propuesto es añadir consultas naturales read-only que r
 
 La cobertura debe incluir día próximo, límites locales [00:00, siguiente 00:00), ambos tipos presentes/ausentes, ninguna escritura, fallos de resolución y seguimiento contextual. La validación corresponde al propietario en Debian; no ejecutar pruebas ni workflows desde GitHub.
 
-## Nuevo frente propuesto — Intent Planner y recuperación multi-fuente
+## Implementación inicial — Intent Planner y recuperación multi-fuente
 
-Diseño: [docs/design/intent-planning-and-retrieval-contract.md](design/intent-planning-and-retrieval-contract.md).
+Documento de contrato: [intent-planning-and-retrieval-contract.md](design/intent-planning-and-retrieval-contract.md).  
+JSON Schema: [atlas-retrieval-plan-v1.schema.json](../schemas/atlas-retrieval-plan-v1.schema.json).
 
-Objetivo: permitir que Gemma interprete peticiones abiertas y solicite múltiples fuentes de lectura en un plan declarativo, manteniendo toda la autoridad en Atlas.
+### Estado de los cinco pasos
 
-Secuencia propuesta:
-1. Revisar/aprobar `atlas-retrieval-plan/1`.
-2. Formalizar JSON Schema, errores y límites.
-3. Definir capacidades read-only iniciales `events.search` y `tasks.search` con argumentos y DTOs específicos.
-4. Implementar parser/validator sin acceso a datos.
-5. Implementar registry/coordinator con executors falsos y política.
-6. Integrar managers actuales y validar consultas combinadas/seguimientos.
-7. Migrar gradualmente y retirar reglas locales redundantes solo después de paridad.
+- [x] Contrato JSON formal y parser estricto.
+- [x] Planificador local Ollama/Gemma y `IntentPlanValidator`.
+- [x] Registro cerrado de capacidades, política read-only y coordinador.
+- [x] Ejecutores iniciales `events.search` y `tasks.search`.
+- [x] Integración con consola, consulta multi-fuente, resolución temporal compartida y redacción/fallback.
 
-No se autoriza todavía la implementación, la eliminación del intérprete existente ni la habilitación de capacidades de escritura. Validación local en Debian; no ejecutar pruebas/workflows desde GitHub.
+Las casillas indican que el código inicial está presente en la rama; no equivalen a validación local ni aceptación de seguridad.
+
+### Pendiente de validación y endurecimiento
+
+1. Ejecutar las nuevas pruebas y la suite existente localmente en Debian.
+2. Probar con Gemma consultas simples, combinadas, seguimientos por categoría/día y aclaraciones.
+3. Verificar fallos de proveedor, JSON truncado, límites, ausencia de zona horaria y resultados truncados.
+4. Revisar la ruta de escritura heredada; mantener preview/confirmación y no permitir que el plan read-only autorice mutaciones.
+5. Añadir timeout/cancelación y auditoría de planes antes de ampliar el catálogo.
+6. Definir autorización dinámica y scopes por actor/proyecto antes de conectar memoria, conversaciones o documentos.
+7. Retirar fast-paths solo tras paridad demostrada.
+
+**Estado de pruebas:** 21 pruebas nuevas en `test_retrieval_planning.py` y 2 nuevas pruebas de formateo combinado; pendientes de ejecución por el propietario. No ejecutar pruebas ni workflows desde GitHub.
