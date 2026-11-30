@@ -781,3 +781,10 @@ La prueba manual con Gemma mostró respuestas naturales y variadas, pero algunas
 Para evitar presentar respuestas incompletas, el formateador aumenta `max_tokens` de 256 a 384 y comprueba `LLMResponse.finish_reason`: si Ollama informa `length` (límite `num_predict`), devuelve `None` y deja que Atlas utilice el fallback determinista. Los motivos normales como `stop` conservan la respuesta generada. Se añadieron regresiones para el límite configurado, el rechazo de `length` y la aceptación de `stop`.
 
 **Validación local comunicada por el propietario (2026-11-29):** `test_ollama_operational_response.py` ejecutó 7 pruebas — `OK` en Debian. Esto valida el contrato del formateador, la perspectiva y el manejo de respuestas truncadas en pruebas unitarias; no demuestra todavía el comportamiento de generación real de Gemma con el nuevo límite. La prueba manual de respuestas reales con Ollama queda pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+### Aislamiento de categoría en redacción operacional — 2026-11-29
+
+La prueba conversacional manual mostró que Gemma podía mezclar «eventos» y «tareas» en una respuesta aunque Atlas hubiera consultado una sola categoría. `OllamaOperationalResponseFormatter` ahora incluye en la consulta actual una categoría exclusiva («eventos y citas» o «tareas y pendientes»); el prompt establece que el historial solo sirve para continuidad y nunca puede cambiar esa categoría. Como defensa adicional, se rechaza una respuesta generada que mencione términos de la categoría contraria y se devuelve `None` para activar el fallback determinista del asistente. Así, el texto final no puede ampliar la consulta ni atribuir a Atlas una búsqueda que no realizó.
+
+Se añadieron cuatro regresiones: ambas direcciones de contaminación cruzada y ambas categorías con historial de la categoría opuesta. **Pendiente de validación local por el propietario en Debian.** No se ejecutaron pruebas ni workflows desde GitHub.
