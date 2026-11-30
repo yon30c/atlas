@@ -788,3 +788,14 @@ Para evitar presentar respuestas incompletas, el formateador aumenta `max_tokens
 La prueba conversacional manual mostró que Gemma podía mezclar «eventos» y «tareas» en una respuesta aunque Atlas hubiera consultado una sola categoría. `OllamaOperationalResponseFormatter` ahora incluye en la consulta actual una categoría exclusiva («eventos y citas» o «tareas y pendientes»); el prompt establece que el historial solo sirve para continuidad y nunca puede cambiar esa categoría. Como defensa adicional, se rechaza una respuesta generada que mencione términos de la categoría contraria y se devuelve `None` para activar el fallback determinista del asistente. Así, el texto final no puede ampliar la consulta ni atribuir a Atlas una búsqueda que no realizó.
 
 Se añadieron cinco regresiones: ambas direcciones de contaminación cruzada y ambas categorías con historial de la categoría opuesta. **Pendiente de validación local por el propietario en Debian.** No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Evidencia local — respuestas operativas (2026-11-30)
+
+El propietario comunicó que `python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v` terminó con `Ran 12 tests ... OK` en Debian.
+
+La prueba manual con `gemma4:e2b-it-q4_K_M` confirmó el aislamiento de categoría y la continuidad del día entre seguimientos: eventos → tareas → miércoles → eventos. Cada respuesta se mantuvo dentro de la categoría solicitada y el día seleccionado se conservó.
+
+También se observó que la consulta combinada «¿Qué eventos y tareas tengo para el próximo jueves?» fue rechazada por la validación de intención; no hubo modificación de datos. Esto confirma que la consulta combinada y la expresión «próximo [día de semana]» todavía no están implementadas. El rechazo es el comportamiento seguro actual, no una validación positiva de esa capacidad.
+
+No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
