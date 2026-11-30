@@ -17,6 +17,7 @@ El objetivo inmediato es que el Assistant existente sea útil en texto para tare
 - [ ] Confirmar que respuestas de command handlers y runtime no streaming empiezan con `Atlas>`.
 - [ ] Confirmar que el streaming imprime el prefijo una sola vez y conserva la emisión incremental.
 - [ ] Confirmar que los errores de streaming también usan `Atlas>` y que no se duplican prefijos preexistentes.
+- [ ] Confirmar que bienvenida, ayuda, cierre por comando/EOF e interrupción también usan `Atlas>`; `Tú>` permanece como prompt de entrada.
 - [ ] Ejecutar después las pruebas de composición local para comprobar que los comandos de memoria/agenda conservan su comportamiento funcional con la nueva presentación.
 
 **Estado:** pruebas añadidas en PR #31; pendiente de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
