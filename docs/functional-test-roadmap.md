@@ -1046,4 +1046,4 @@ Ejecutar en Debian:
 python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
 ```
 
-**Estado:** cuatro pruebas nuevas añadidas en GitHub; ejecución local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
+**Estado:** cinco pruebas nuevas añadidas en GitHub; ejecución local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
