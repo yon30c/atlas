@@ -1,5 +1,6 @@
 """Valida, autoriza y ejecuta planes de recuperación sin ejecución genérica."""
 from dataclasses import dataclass
+from datetime import datetime
 
 from atlas.core.errors import ContractError
 from atlas.application.intent_plan_validator import IntentPlanValidator
@@ -45,14 +46,19 @@ class RetrievalExecution:
 
 
 class RetrievalCoordinator:
-    def __init__(self, registry, policy):
+    def __init__(self, registry, policy, date_resolver=None):
         if not callable(getattr(registry, "validate", None)):
             raise ContractError("registry inválido")
         if not callable(getattr(policy, "authorize", None)):
             raise ContractError("policy inválida")
+        if date_resolver is not None and not callable(
+            getattr(date_resolver, "resolve_date_range", None)
+        ):
+            raise ContractError("date_resolver debe implementar resolve_date_range(expression)")
         self._registry = registry
         self._policy = policy
         self._validator = IntentPlanValidator(registry, policy)
+        self._date_resolver = date_resolver
 
     @property
     def capability_ids(self):
@@ -60,10 +66,31 @@ class RetrievalCoordinator:
 
     def execute(self, plan, *, user_messages=()):
         prepared = self._validator.validate(plan, user_messages=user_messages)
+        # Resolve each literal expression once per plan, then share the exact
+        # interval across every capability that requested it.
+        resolved_ranges = {}
+        for validated in prepared:
+            expression = validated.arguments.get("time_range")
+            if expression is None or expression in resolved_ranges:
+                continue
+            if self._date_resolver is None:
+                raise ContractError("se requiere resolver temporal Atlas para este plan")
+            interval = self._date_resolver.resolve_date_range(expression)
+            if (
+                not isinstance(interval, tuple) or len(interval) != 2
+                or any(not isinstance(value, datetime) or value.tzinfo is None
+                       or value.utcoffset() is None for value in interval)
+                or interval[1] <= interval[0]
+            ):
+                raise ContractError("Atlas devolvió un intervalo temporal inválido")
+            resolved_ranges[expression] = interval
         results = []
         for validated in prepared:
             definition = validated.definition
-            arguments = validated.arguments
+            arguments = dict(validated.arguments)
+            expression = arguments.get("time_range")
+            if expression is not None:
+                arguments["resolved_range"] = resolved_ranges[expression]
             records, truncated = definition.execute(arguments)
             if not isinstance(records, tuple) or any(
                 not isinstance(item, RetrievalRecord) for item in records
