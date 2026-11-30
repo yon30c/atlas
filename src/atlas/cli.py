@@ -10,7 +10,7 @@ from atlas.adapters.console_personal_memory import PersonalMemoryConsoleCommands
 from atlas.adapters.console_operational_assistant import ConsoleOperationalAssistant
 from atlas.adapters.console_operational_memory import OperationalMemoryConsoleCommands
 from atlas.adapters.ollama import OllamaProvider
-from atlas.adapters.ollama_assistant import OllamaResponseGenerator
+from atlas.adapters.ollama_assistant import DEFAULT_MODEL, OllamaResponseGenerator
 from atlas.adapters.ollama_operational_intent import OllamaOperationalIntentInterpreter
 from atlas.adapters.ollama_retrieval_planner import OllamaRetrievalPlanner
 from atlas.adapters.operational_retrieval import build_operational_retrieval_registry
@@ -36,7 +36,6 @@ from atlas.assistant.local_console import LocalConsoleRequestFactory, LocalModeR
 from atlas.assistant.service import AssistantService
 from atlas.ports.llm import LLMProvider
 
-DEFAULT_MODEL = "gemma4:e2b-it-q4_K_M"
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 DEFAULT_CONVERSATION_HISTORY_TURNS = 8
 DEFAULT_CONVERSATION_MESSAGE_CHARS = 2000
