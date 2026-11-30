@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from atlas.core.errors import ContractError
 from atlas.personal_memory.retrieval_plans import RetrievalPlan
+from atlas.application.intent_plan_validator import IntentPlanValidator
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,26 +35,18 @@ class RetrievalCoordinator:
             raise ContractError("policy inválida")
         self._registry = registry
         self._policy = policy
+        self._validator = IntentPlanValidator(registry, policy)
 
     @property
     def capability_ids(self):
         return self._registry.capability_ids
 
-    def execute(self, plan):
-        if not isinstance(plan, RetrievalPlan) or plan.outcome != "retrieve":
-            raise ContractError("solo se pueden ejecutar planes retrieve válidos")
-        prepared = []
-        requested_budget = 0
-        # Validar y autorizar todo el plan antes de ejecutar la primera fuente.
-        for request in plan.requests:
-            definition, arguments = self._registry.validate(request)
-            self._policy.authorize(definition)
-            requested_budget += arguments.get("limit", 20)
-            prepared.append((definition, arguments))
-        if len(prepared) > 8 or requested_budget > 50:
-            raise ContractError("presupuesto de solicitudes o resultados excedido")
+    def execute(self, plan, *, user_messages=()):
+        prepared = self._validator.validate(plan, user_messages=user_messages)
         results = []
-        for definition, arguments in prepared:
+        for validated in prepared:
+            definition = validated.definition
+            arguments = validated.arguments
             records, truncated = definition.execute(arguments)
             if not isinstance(records, tuple) or any(
                 not isinstance(item, RetrievalRecord) for item in records
@@ -67,6 +60,4 @@ class RetrievalCoordinator:
                 records=records,
                 truncated=bool(truncated),
             ))
-        if sum(len(item.records) for item in results) > requested_budget:
-            raise ContractError("executor devolvió más resultados de los solicitados")
         return RetrievalExecution(tuple(results))
