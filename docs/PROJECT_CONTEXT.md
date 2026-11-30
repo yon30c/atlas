@@ -916,3 +916,14 @@ El propietario ejecutó las pruebas focalizadas de recuperación en Debian: `Ran
 **Estado:** 30 pruebas OK comunicadas por el propietario para la versión anterior a este cambio. La nueva regresión y el código de diagnóstico están pendientes de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 sigue abierto como Draft; no se integró.
 
 **Siguiente paso:** ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` tras actualizar la rama y repetir la consulta. Compartir solo `fields=...` de la línea de rechazo. No ampliar el esquema hasta identificar la clave y demostrar que es un dato legítimo del contrato.
+
+
+## Corrección del anidamiento de `limit` en Intent Planner — 2026-11-30
+
+La reproducción local tras el diagnóstico de campos desconocidos identificó `request_fields_unknown fields=limit`. Gemma emitía `limit` en el objeto exterior de una solicitud, en lugar de anidarlo en `arguments`. El contrato `atlas-retrieval-plan/1` exige exactamente las claves `capability` y `arguments` en ese nivel. El límite está permitido dentro de `arguments`, donde `operational_retrieval.py` lo valida como entero entre 1 y 20. El rechazo ocurrió antes del coordinador y no se ejecutaron capacidades ni hubo modificaciones.
+
+**Cambio publicado:** el prompt de `OllamaRetrievalPlanner` ahora recalca que `limit` pertenece siempre dentro de `arguments`, prohíbe explícitamente colocarlo junto a `capability` y `arguments`, y ofrece un ejemplo de consulta combinada de eventos y tareas. Se conserva el esquema cerrado, la validación de rango y el rechazo de campos extra. La prueba de logging seguro ahora usa el caso real `limit`; se añadió una regresión que comprueba el texto de las instrucciones.
+
+**Estado:** el propietario reportó 31 pruebas OK antes de este cambio. La nueva implementación y las pruebas añadidas están pendientes de validación local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 sigue abierto como Draft.
+
+**Siguiente paso:** actualizar la rama y ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v`; después repetir la consulta combinada con Gemma. No aceptar campos adicionales ni corregirlos automáticamente en el parser.
