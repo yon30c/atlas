@@ -2,7 +2,6 @@
 from dataclasses import dataclass
 
 from atlas.core.errors import ContractError
-from atlas.personal_memory.retrieval_plans import RetrievalPlan
 from atlas.application.intent_plan_validator import IntentPlanValidator
 
 
