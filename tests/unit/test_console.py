@@ -123,7 +123,7 @@ class ConsoleResponsePresentationTests(unittest.TestCase):
 
         self.assertEqual(
             "".join(written),
-            "Atlas> Respuesta parcial\\nAtlas> La generación terminó con error.\\n",
+            "Atlas> Respuesta parcial\nAtlas> La generación terminó con error.\n",
         )
 
     def test_help_and_session_messages_use_common_prefix(self):
