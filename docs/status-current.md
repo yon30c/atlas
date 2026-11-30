@@ -1,5 +1,19 @@
 # Estado vigente de Atlas
 
+## Continuidad de consultas de agenda por día de semana — 2026-11-30
+
+Se amplía `ConsoleOperationalAssistant` para resolver seguimientos breves dentro de una semana consultada previamente:
+
+- Después de consultar eventos o tareas de «esta semana» o «la próxima semana», expresiones como «¿Y el miércoles?» se resuelven como el día correspondiente dentro de esa semana, no como el próximo miércoles relativo al reloj actual.
+- «¿Y las tareas?» o «¿Y los eventos?» conserva el día seleccionado y cambia únicamente el tipo de registro consultado.
+- El contexto se recupera de los últimos mensajes de usuario persistidos cuando se crea una nueva instancia del asistente. El historial solo aporta el referente; Atlas vuelve a calcular el intervalo y consulta el manager.
+- El intervalo diario usa medianoche local como inicio y la medianoche siguiente como límite exclusivo, con la zona entregada por `RelativeDateTimeResolver`.
+- La interpretación es determinista y local. No se amplía el JSON de intención ni se otorga autoridad adicional a Ollama. Las consultas siguen siendo read-only.
+
+Se añadieron regresiones para el seguimiento por día, el cambio de eventos a tareas y la recuperación del periodo desde el historial persistido.
+
+**Estado:** implementación y pruebas añadidas en la rama de PR #31; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
  > **HEAD de main observado al iniciar este incremento:** `7614457b4a0c7437249b2d0379aff68812c789dd`.
 > **Corte documental:** 29 de noviembre de 2026.
 > **Main actual:** PR #29 integrado mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b` (21-11-2026). La suite comunicada fue ejecutada sobre el HEAD de PR `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`, antes de los commits documentales y del merge; no se ha reportado una nueva ejecución sobre el merge commit.
