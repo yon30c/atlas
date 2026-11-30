@@ -121,6 +121,7 @@ def main(*, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], N
         retrieval_coordinator = RetrievalCoordinator(
             retrieval_registry,
             RetrievalPolicy({"operational.read"}),
+            date_resolver=date_resolver,
         )
         retrieval_planner = OllamaRetrievalPlanner(intent_provider, selected_model)
         operational_assistant = ConsoleOperationalAssistant(
