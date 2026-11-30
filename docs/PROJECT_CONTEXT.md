@@ -989,3 +989,16 @@ La prueba conversacional local de «¿Qué eventos y tareas tengo para la próxi
 **Validación:** el propietario reportó `Ran 35 tests ... OK` en Debian antes de este ajuste. Las pruebas que cubren la nueva instrucción están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 permanece abierto como Draft.
 
 **Siguiente paso:** actualizar la rama, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta combinada con Gemma. Si el rechazo persiste, compartir la nueva línea `missing=... unknown=...`; no relajar el contrato ni auto-reparar el JSON.
+
+
+## Diagnóstico de outcome no canónico en Intent Planner — 2026-11-30
+
+El propietario repitió en Debian la consulta «¿Qué tareas tengo para esta semana?» dos veces. En ambas, Gemma produjo un plan rechazado con `reason=invalid_outcome`; no se ejecutó ninguna búsqueda ni se realizó modificación. El seguimiento «¿Y eventos?» sí funcionó mediante la resolución determinista de categoría y recuperó la cita del dentista del jueves 3 de diciembre de 2026 a las 10:00 a. m. Esto confirma que la continuidad de categoría funciona, mientras el plan generado para consultas de tareas todavía no satisface el campo `outcome` del contrato.
+
+**Cambio diagnóstico publicado:** `OllamaRetrievalPlanner` registra ahora el valor de `outcome` únicamente cuando es un token ASCII breve y acotado. Si el valor contiene texto libre o caracteres no admitidos, registra `<noncanonical>`. Nunca registra el plan, el mensaje del usuario, el historial ni valores de campos arbitrarios. Se añadieron dos pruebas para verificar el diagnóstico seguro y evitar exposición de texto libre.
+
+**Contrato sin cambios:** los únicos valores admitidos siguen siendo `retrieve`, `clarify` y `no_retrieval`. No se normalizan, traducen ni corrigen valores generados por Gemma; cualquier otro valor continúa rechazándose antes de ejecutar capacidades.
+
+**Validación:** los cambios están publicados, pero pendientes de ejecución local por el propietario. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** actualizar la rama, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir una sola vez «¿Qué tareas tengo para esta semana?». Compartir la nueva línea `retrieval planner rejected plan reason=invalid_outcome outcome=...`. Ese token permitirá decidir si basta con corregir la instrucción del prompt o si el modelo está emitiendo una intención semántica incorrecta.
