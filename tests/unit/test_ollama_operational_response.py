@@ -101,6 +101,79 @@ class OllamaOperationalResponseFormatterTests(unittest.TestCase):
         self.assertIn('"tasks"', provider.requests[0].messages[-1].content)
         self.assertIn("Pagar factura", provider.requests[0].messages[-1].content)
 
+    def test_event_response_is_scoped_to_events_even_when_history_mentions_tasks(self):
+        provider = FakeProvider(
+            LLMResponse("test", "test-model", "No tienes ningún evento o tarea programada."),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_events(
+            question="¿Y el miércoles?",
+            period="miércoles",
+            timezone_name="America/Santo_Domingo",
+            events=(),
+            history=(
+                ConversationMessage(ConversationMessageRole.USER, "¿Y las tareas?"),
+                ConversationMessage(ConversationMessageRole.ASSISTANT, "No tienes tareas pendientes."),
+            ),
+        )
+
+        self.assertIsNone(result)
+        request = provider.requests[0]
+        self.assertIn("Categoría actual y exclusiva: eventos y citas", request.messages[-1].content)
+        self.assertIn("No menciones, niegues, mezcles", request.messages[0].content)
+
+    def test_task_response_is_scoped_to_tasks_even_when_history_mentions_events(self):
+        provider = FakeProvider(
+            LLMResponse("test", "test-model", "No tienes tareas ni eventos pendientes."),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_tasks(
+            question="¿Y las tareas?",
+            period="miércoles",
+            timezone_name="America/Santo_Domingo",
+            tasks=(),
+            history=(
+                ConversationMessage(ConversationMessageRole.USER, "¿Qué eventos tengo el jueves?"),
+                ConversationMessage(ConversationMessageRole.ASSISTANT, "Tienes una cita el jueves."),
+            ),
+        )
+
+        self.assertIsNone(result)
+        request = provider.requests[0]
+        self.assertIn("Categoría actual y exclusiva: tareas y pendientes", request.messages[-1].content)
+
+    def test_event_response_rejects_task_category_leakage(self):
+        provider = FakeProvider(
+            LLMResponse("test", "test-model", "No tienes tareas pendientes."),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_events(
+            question="¿Qué eventos tengo?",
+            period="",
+            timezone_name="UTC",
+            events=(),
+        )
+
+        self.assertIsNone(result)
+
+    def test_task_response_rejects_event_category_leakage(self):
+        provider = FakeProvider(
+            LLMResponse("test", "test-model", "No tienes eventos programados."),
+        )
+        formatter = OllamaOperationalResponseFormatter(provider, "test-model")
+
+        result = formatter.format_tasks(
+            question="¿Qué tareas tengo?",
+            period="",
+            timezone_name="UTC",
+            tasks=(),
+        )
+
+        self.assertIsNone(result)
+
     def test_truncated_generation_uses_caller_fallback(self):
         provider = FakeProvider(
             LLMResponse(
