@@ -381,6 +381,10 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertIn("limit pertenece SIEMPRE dentro de arguments", system_prompt)
         self.assertIn("Nunca pongas limit al mismo nivel", system_prompt)
         self.assertIn('"arguments":{"time_range"', system_prompt)
+        self.assertIn("El objeto raíz DEBE contener SIEMPRE exactamente estas cuatro claves", system_prompt)
+        self.assertIn("clarification es obligatoria", system_prompt)
+        self.assertIn("null JSON", system_prompt)
+        self.assertIn('"clarification":null', system_prompt)
 
     def test_invalid_json_logs_safe_rejection_code(self):
         provider = FakeProvider("esto no es JSON")
