@@ -384,6 +384,22 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertIn("reason=request_fields_missing", captured.output[0])
         self.assertNotIn("consulta privada", captured.output[0])
 
+    def test_unknown_request_fields_logs_only_safe_field_names(self):
+        provider = FakeProvider(plan_payload([
+            {"capability": "events.search", "arguments": {"limit": 10}, "query": "dato privado"},
+        ]))
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        with self.assertLogs(
+            "atlas.adapters.ollama_retrieval_planner", level="WARNING",
+        ) as captured:
+            with self.assertRaises(ContractError):
+                planner.plan("consulta privada")
+        output = " ".join(captured.output)
+        self.assertIn("reason=request_fields_unknown", output)
+        self.assertIn("fields=query", output)
+        self.assertNotIn("dato privado", output)
+        self.assertNotIn("consulta privada", output)
+
     def test_ollama_response_failure_logs_safe_reason_and_status(self):
         class FailingProvider:
             def generate(self, _request):
