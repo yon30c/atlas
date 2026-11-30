@@ -435,12 +435,15 @@ class ConsoleOperationalAssistant:
         elif query_context is not None and kind_follow_up is not None:
             _, week_expression, previous_date_expression = query_context
             date_expression = previous_date_expression or week_expression
-            if date_expression != week_expression:
-                query_range = self._weekday_range(week_expression, date_expression)
-            else:
-                if self._date_resolver is None:
-                    return "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA."
-                query_range = self._date_resolver.resolve_date_range(week_expression)
+            try:
+                if date_expression != week_expression:
+                    query_range = self._weekday_range(week_expression, date_expression)
+                else:
+                    if self._date_resolver is None:
+                        return "Para consultar fechas relativas configura ATLAS_TIMEZONE con una zona IANA."
+                    query_range = self._date_resolver.resolve_date_range(week_expression)
+            except (AtlasError, ValueError) as exc:
+                return f"No pude recuperar el periodo de la consulta anterior: {exc}"
             intent = OperationalIntent(kind_follow_up, date_expression=date_expression)
             self._last_query_week_expression = week_expression
             self._last_query_date_expression = date_expression
