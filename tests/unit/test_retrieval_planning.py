@@ -630,6 +630,88 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
         self.assertEqual(start, datetime(2026, 11, 30, tzinfo=timezone.utc))
         self.assertEqual(end, datetime(2026, 12, 7, tzinfo=timezone.utc))
 
+    def test_kind_follow_up_keeps_week_changed_by_retrieval_planner(self):
+        class Resolver:
+            timezone_name = "America/Santo_Domingo"
+
+            def resolve_date_range(self, expression):
+                if expression == "esta semana":
+                    start = datetime(2026, 11, 30, tzinfo=timezone.utc)
+                elif expression == "la semana siguiente":
+                    start = datetime(2026, 12, 7, tzinfo=timezone.utc)
+                else:
+                    raise AssertionError(f"unexpected period: {expression}")
+                return start, start.replace(day=start.day + 7)
+
+        class SequencePlanner:
+            def __init__(self):
+                self.plans = iter((
+                    RetrievalPlan.from_json(plan_payload([{
+                        "capability": "events.search",
+                        "arguments": {
+                            "time_range": {
+                                "kind": "relative_expression",
+                                "text": "esta semana",
+                            },
+                        },
+                    }])),
+                    RetrievalPlan.from_json(plan_payload([{
+                        "capability": "events.search",
+                        "arguments": {
+                            "time_range": {
+                                "kind": "relative_expression",
+                                "text": "la semana siguiente",
+                            },
+                        },
+                    }])),
+                ))
+                self.calls = 0
+
+            def plan(self, message, *, history=(), available_capabilities=()):
+                self.calls += 1
+                return next(self.plans)
+
+        manager = self.Manager()
+        resolver = Resolver()
+        registry = build_operational_retrieval_registry(manager)
+        coordinator = RetrievalCoordinator(
+            registry, RetrievalPolicy({"operational.read"}), date_resolver=resolver,
+        )
+        planner = SequencePlanner()
+        assistant = ConsoleOperationalAssistant(
+            manager, self.FakeInterpreter(OperationalIntent("none")),
+            date_resolver=resolver,
+            retrieval_planner=planner,
+            retrieval_coordinator=coordinator,
+        )
+
+        assistant.handle("¿Qué eventos tengo para esta semana?")
+        assistant.handle("¿Y la semana siguiente?")
+        answer = assistant.handle("¿Y tareas?")
+
+        self.assertIn("Factura", answer)
+        self.assertEqual(planner.calls, 2)
+        self.assertEqual(
+            [(call[0], call[2], call[3]) for call in manager.calls],
+            [
+                (
+                    "event",
+                    datetime(2026, 11, 30, tzinfo=timezone.utc),
+                    datetime(2026, 12, 7, tzinfo=timezone.utc),
+                ),
+                (
+                    "event",
+                    datetime(2026, 12, 7, tzinfo=timezone.utc),
+                    datetime(2026, 12, 14, tzinfo=timezone.utc),
+                ),
+                (
+                    "task",
+                    datetime(2026, 12, 7, tzinfo=timezone.utc),
+                    datetime(2026, 12, 14, tzinfo=timezone.utc),
+                ),
+            ],
+        )
+
     def test_planner_failure_logs_stage_and_error_type_without_user_content(self):
         class FailingPlanner:
             def plan(self, message, *, history=(), available_capabilities=()):
