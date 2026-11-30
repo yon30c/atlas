@@ -229,9 +229,16 @@ class CapabilityCoordinatorTests(unittest.TestCase):
         self.assertEqual(len(result.results), 2)
 
     def test_rejects_different_time_ranges_in_multi_source_plan(self):
+        def normalize(arguments):
+            time_range = arguments.get("time_range")
+            return {
+                "limit": arguments.get("limit", 20),
+                "time_range": None if time_range is None else time_range["text"],
+            }
+
         registry = CapabilityRegistry((
-            CapabilityDefinition("events.search", "operational.read", lambda args: args, lambda args: ((), False)),
-            CapabilityDefinition("tasks.search", "operational.read", lambda args: args, lambda args: ((), False)),
+            CapabilityDefinition("events.search", "operational.read", normalize, lambda args: ((), False)),
+            CapabilityDefinition("tasks.search", "operational.read", normalize, lambda args: ((), False)),
         ))
         coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
         plan = RetrievalPlan.from_json(plan_payload([
