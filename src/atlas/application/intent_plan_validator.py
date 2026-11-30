@@ -32,7 +32,11 @@ class IntentPlanValidator:
         sources = tuple(item.casefold() for item in user_messages)
         prepared = []
         requested_budget = 0
+        seen_capabilities = set()
         for request in plan.requests:
+            if request.capability in seen_capabilities:
+                raise ContractError("una capacidad no puede repetirse dentro del mismo plan")
+            seen_capabilities.add(request.capability)
             definition, arguments = self._registry.validate(request)
             self._policy.authorize(definition)
             if not isinstance(arguments, dict):
@@ -48,6 +52,10 @@ class IntentPlanValidator:
                 raise ContractError("el límite normalizado debe estar entre 1 y 20")
             requested_budget += limit
             prepared.append(ValidatedCapabilityRequest(definition, arguments))
+        if len(prepared) > 1:
+            time_ranges = tuple(item.arguments.get("time_range") for item in prepared)
+            if any(value != time_ranges[0] for value in time_ranges[1:]):
+                raise ContractError("un plan multi-fuente debe compartir el mismo intervalo temporal")
         if len(prepared) > 8 or requested_budget > 50:
             raise ContractError("presupuesto de solicitudes o resultados excedido")
         return tuple(prepared)
