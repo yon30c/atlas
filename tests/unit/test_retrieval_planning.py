@@ -415,6 +415,29 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
         self.assertIn("Factura", answer)
         self.assertEqual(legacy.calls, 0)
 
+    def test_planner_failure_logs_stage_and_error_type_without_user_content(self):
+        class FailingPlanner:
+            def plan(self, message, *, history=(), available_capabilities=()):
+                raise ContractError("respuesta de plan no válida")
+
+        manager = self.Manager()
+        registry = build_operational_retrieval_registry(manager)
+        coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
+        assistant = ConsoleOperationalAssistant(
+            manager, self.FakeInterpreter(OperationalIntent("none")),
+            retrieval_planner=FailingPlanner(),
+            retrieval_coordinator=coordinator,
+        )
+        with self.assertLogs(
+            "atlas.adapters.console_operational_assistant", level="WARNING",
+        ) as captured:
+            answer = assistant.handle("¿Qué eventos y tareas tengo para la próxima semana?")
+        self.assertIn("No pude validar o ejecutar la consulta", answer)
+        self.assertIn("stage=planner", captured.output[0])
+        self.assertIn("error_type=ContractError", captured.output[0])
+        self.assertNotIn("próxima semana", captured.output[0])
+        self.assertEqual(manager.calls, [])
+
     def test_write_request_falls_through_to_separate_legacy_confirmation_flow(self):
         plan = RetrievalPlan.from_json(plan_payload([], outcome="no_retrieval"))
         manager = self.Manager()
