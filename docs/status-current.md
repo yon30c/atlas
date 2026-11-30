@@ -572,3 +572,11 @@ La prueba conversacional del propietario identificó `retrieval planner rejected
 **Validación:** el cambio de implementación y la nueva prueba están publicados, pero pendientes de ejecución local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. La detección de `finish_reason="length"` y el rechazo seguro permanecen intactos.
 
 **Siguiente paso:** actualizar la rama, ejecutar `test_ollama_streaming.py` y `test_retrieval_planning.py`, y repetir la consulta combinada con Gemma. Si vuelve a fallar, compartir `retrieval planner rejected response reason=...`; no desactivar la detección de truncamiento ni aceptar JSON parcial.
+
+## Diagnóstico específico de `invalid_request_shape` — 2026-11-30
+
+Tras configurar `think=False` en el proveedor estructurado, la prueba manual dejó de reportar `response_truncated` y pasó a `invalid_request_shape`. La inspección del parser mostró que este código agrupaba tres casos distintos: elemento de `requests` que no es objeto, ausencia de `capability`/`arguments`, o campos adicionales.
+
+Se dividió el rechazo en códigos seguros (`request_not_object`, `request_fields_missing`, `request_fields_unknown`) sin registrar la salida del modelo ni contenido del usuario. Se añadieron pruebas de contrato para los tres casos y una prueba de logging seguro para campos ausentes. La validación local de estos cambios queda pendiente.
+
+**Siguiente paso:** actualizar Debian, ejecutar `test_retrieval_planning.py` y repetir la consulta. El nuevo código indicará cuál de las tres formas emitió Gemma; no se flexibiliza el contrato ni se ejecuta ningún plan malformado.
