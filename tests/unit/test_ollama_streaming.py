@@ -118,6 +118,34 @@ class OllamaStreamingTests(unittest.TestCase):
         self.assertEqual(response.request_id, self.request.request_id)
         self.assertEqual(provider.request.model, DEFAULT_MODEL)
 
+    def test_cli_disables_thinking_for_structured_intent_provider(self):
+        provider = FakeStreamingProvider()
+        inputs = iter(["salir"])
+        output = []
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch.dict("os.environ", {"ATLAS_MODE": "", "ATLAS_MODEL": ""}):
+                with patch(
+                    "atlas.cli.OllamaProvider",
+                    side_effect=[provider, provider],
+                ) as provider_factory:
+                    main(
+                        input_fn=lambda _prompt: next(inputs),
+                        output_fn=output.append,
+                        user_id="structured-provider-test",
+                        conversation_db_path=Path(temp_dir) / "conversations.sqlite3",
+                    )
+
+        self.assertEqual(provider_factory.call_count, 2)
+        self.assertEqual(
+            provider_factory.call_args_list[1].kwargs,
+            {
+                "base_url": "http://127.0.0.1:11434",
+                "response_format": "json",
+                "think": False,
+            },
+        )
+
     def test_cli_defaults_to_gemma_and_streams_to_terminal_writer(self):
         provider = FakeStreamingProvider()
         inputs = iter(["Hola, Atlas", "salir"])
