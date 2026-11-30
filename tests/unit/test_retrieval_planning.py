@@ -170,9 +170,16 @@ class CapabilityCoordinatorTests(unittest.TestCase):
             },
             lambda args: (calls.append(args["time_range"]) or (), False),
         )
+        class Resolver:
+            def resolve_date_range(self, expression):
+                return (
+                    datetime(2026, 12, 1, tzinfo=timezone.utc),
+                    datetime(2026, 12, 8, tzinfo=timezone.utc),
+                )
         coordinator = RetrievalCoordinator(
             CapabilityRegistry((definition,)),
             RetrievalPolicy({"operational.read"}),
+            date_resolver=Resolver(),
         )
         plan = RetrievalPlan.from_json(plan_payload([
             {"capability": "events.search", "arguments": {
@@ -188,6 +195,39 @@ class CapabilityCoordinatorTests(unittest.TestCase):
                 "tasks.delete", "operational.write", lambda args: args,
                 lambda args: ((), False), access_mode="write",
             )
+
+    def test_shared_temporal_expression_is_resolved_once_for_both_sources(self):
+        class Resolver:
+            def __init__(self):
+                self.calls = []
+
+            def resolve_date_range(self, expression):
+                self.calls.append(expression)
+                return (
+                    datetime(2026, 12, 1, tzinfo=timezone.utc),
+                    datetime(2026, 12, 8, tzinfo=timezone.utc),
+                )
+
+        manager = OperationalCapabilityTests.Manager()
+        resolver = Resolver()
+        registry = build_operational_retrieval_registry(manager, resolver)
+        coordinator = RetrievalCoordinator(
+            registry, RetrievalPolicy({"operational.read"}), date_resolver=resolver,
+        )
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "la próxima semana"},
+            }},
+            {"capability": "tasks.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "la próxima semana"},
+            }},
+        ]))
+        result = coordinator.execute(
+            plan, user_messages=("¿Qué eventos y tareas tengo la próxima semana?",),
+        )
+        self.assertEqual(resolver.calls, ["la próxima semana"])
+        self.assertEqual(manager.calls[0][2:4], manager.calls[1][2:4])
+        self.assertEqual(len(result.results), 2)
 
     def test_rejects_aggregate_budget_before_executor(self):
         calls = []
