@@ -4,7 +4,19 @@
 > **Repositorio:** [yon30c/atlas](https://github.com/yon30c/atlas)
 > **Propósito:** documento de transferencia de contexto para continuar el desarrollo sin reconstruir decisiones ni confundir código publicado, código en ramas y validación local.
 
-## Estado operativo vigente — 2026-11-29
+## Estado operativo vigente — 2026-11-30
+
+## Incremento más reciente — continuidad de agenda por día (2026-11-30)
+
+La rama activa añade seguimiento contextual para consultas semanales de tareas y eventos:
+
+- «¿Y el miércoles?» selecciona ese día dentro de la semana consultada previamente.
+- «¿Y las tareas?» / «¿Y los eventos?» cambia el tipo de registro sin perder el día ya seleccionado.
+- El asistente mantiene el contexto durante la instancia y puede reconstruirlo desde los mensajes de usuario del historial persistido después de reiniciar.
+- Atlas calcula los límites diarios locales y recupera los registros mediante `OperationalMemoryManager`; Gemma no calcula fechas ni decide qué registros existen.
+- La operación es de solo lectura. No cambia el contrato JSON, las mutaciones, los permisos ni el flujo de confirmación.
+
+Se añadieron dos pruebas focalizadas en `tests/unit/test_operational_assistant.py`. **Pendiente de validación local en Debian**; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 > Esta sección prevalece sobre snapshots históricos. La prioridad es un asistente personal local utilizable. PR #31 contiene memoria personal contextual, agenda SQLite e interpretación natural limitada.
 
