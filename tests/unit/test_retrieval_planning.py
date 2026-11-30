@@ -10,6 +10,7 @@ from atlas.adapters.console_operational_assistant import ConsoleOperationalAssis
 from atlas.application.retrieval_capabilities import (
     CapabilityDefinition, CapabilityRegistry, RetrievalPolicy,
 )
+from atlas.application.intent_plan_validator import IntentPlanValidator
 from atlas.application.retrieval_coordinator import (
     RetrievalCoordinator, RetrievalRecord,
 )
@@ -137,6 +138,56 @@ class CapabilityCoordinatorTests(unittest.TestCase):
         self.assertEqual(len(result.results), 2)
         self.assertEqual(result.results[0].records[0].title, "Dentista")
         self.assertEqual(result.results[1].records[0].title, "Factura")
+
+    def test_rejects_temporal_expression_not_found_in_user_context(self):
+        calls = []
+        definition = CapabilityDefinition(
+            "events.search", "operational.read", lambda args: {
+                "limit": args.get("limit", 20),
+                "time_range": args["time_range"]["text"],
+            },
+            lambda args: (calls.append(True) or (), False),
+        )
+        coordinator = RetrievalCoordinator(
+            CapabilityRegistry((definition,)),
+            RetrievalPolicy({"operational.read"}),
+        )
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "la próxima semana"},
+            }},
+        ]))
+        with self.assertRaises(ContractError):
+            coordinator.execute(plan, user_messages=("¿Qué eventos tengo mañana?",))
+        self.assertEqual(calls, [])
+
+    def test_accepts_temporal_expression_from_previous_user_turn(self):
+        calls = []
+        definition = CapabilityDefinition(
+            "events.search", "operational.read", lambda args: {
+                "limit": args.get("limit", 20),
+                "time_range": args["time_range"]["text"],
+            },
+            lambda args: (calls.append(args["time_range"]) or (), False),
+        )
+        coordinator = RetrievalCoordinator(
+            CapabilityRegistry((definition,)),
+            RetrievalPolicy({"operational.read"}),
+        )
+        plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "la próxima semana"},
+            }},
+        ]))
+        coordinator.execute(plan, user_messages=("¿Qué eventos tengo la próxima semana?",))
+        self.assertEqual(calls, ["la próxima semana"])
+
+    def test_rejects_write_capability_definition(self):
+        with self.assertRaises(ContractError):
+            CapabilityDefinition(
+                "tasks.delete", "operational.write", lambda args: args,
+                lambda args: ((), False), access_mode="write",
+            )
 
     def test_rejects_aggregate_budget_before_executor(self):
         calls = []
