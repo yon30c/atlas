@@ -799,3 +799,25 @@ La prueba manual con `gemma4:e2b-it-q4_K_M` confirmó el aislamiento de categor�
 También se observó que la consulta combinada «¿Qué eventos y tareas tengo para el próximo jueves?» fue rechazada por la validación de intención; no hubo modificación de datos. Esto confirma que la consulta combinada y la expresión «próximo [día de semana]» todavía no están implementadas. El rechazo es el comportamiento seguro actual, no una validación positiva de esa capacidad.
 
 No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Diseño propuesto — Intent Planner y recuperación multi-fuente (2026-11-30)
+
+Se añadió `docs/design/intent-planning-and-retrieval-contract.md`, contrato propuesto `atlas-retrieval-plan/1`.
+
+### Decisión arquitectónica propuesta
+
+- Gemma interpreta el mensaje actual y el historial conversacional acotado; solicita cero, una o varias capacidades de lectura mediante un plan JSON estricto.
+- Atlas valida versión, estructura exacta, capacidades registradas, esquemas de argumentos, límites, procedencia de expresiones y autorización.
+- Un Capability Registry controlado por Atlas enlaza IDs estables con puertos/ejecutores tipados. El modelo nunca recibe referencias a managers, repositorios, SQL, shell, rutas ni ejecutores.
+- Retrieval Coordinator ejecuta las consultas permitidas y normaliza resultados/procedencia. Gemma recibe únicamente proyecciones verificadas para redactar.
+- Las expresiones temporales relativas se conservan literalmente en el plan; Atlas las resuelve con reloj y zona configurada. La identidad, scope, permisos y zona nunca proceden del modelo.
+- La primera versión es exclusivamente read-only. Las escrituras requieren un contrato independiente y conservan preview, confirmación explícita, expiración/replay protection y revalidación.
+- Un plan ambiguo o inválido no ejecuta consultas por aproximación. Consultas multi-source deben preservar la semántica de completitud; los fallos por fuente no pueden ocultarse.
+
+### Estado
+
+El contrato es una propuesta documentada para revisión. No se ha implementado el planificador, validator, registry ni coordinator, y no se han migrado las consultas operativas actuales. El intérprete y asistente limitados existentes siguen siendo el comportamiento implementado.
+
+### Siguiente paso
+
+Revisar y aprobar el contrato; después concretar el JSON Schema formal y los subcontratos iniciales de `events.search` y `tasks.search`. No comenzar implementación ni retirar fast-paths hasta acordar esos contratos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
