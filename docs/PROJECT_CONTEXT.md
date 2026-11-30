@@ -883,3 +883,15 @@ No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 contin
 La primera prueba conversacional real del Intent Planner falló al consultar eventos y tareas para «la próxima semana». Atlas devolvió el fallback seguro y no realizó modificaciones. El fallo ocurre dentro de planificación o coordinación; el mensaje anterior no distinguía las etapas y ocultaba la excepción.
 
 Se añadió logging mínimo en `ConsoleOperationalAssistant`: etapa (`planner`/`coordinator`), tipo de excepción y tipo de causa, sin contenido del usuario, historial, prompts, planes ni resultados. Se añadió una prueba de que el log no contiene la expresión del usuario. **Pendiente de validación local**. El siguiente paso es reproducir la consulta tras actualizar la rama y compartir únicamente la línea de diagnóstico. No relajar el contrato ni ampliar permisos antes de identificar la causa.
+
+## Diagnóstico y corrección del truncamiento de Intent Planner — 2026-11-30
+
+El propietario repitió la consulta combinada «¿Qué eventos y tareas tengo para la próxima semana?» y el runtime registró `retrieval planner rejected response reason=response_truncated`. Esto confirma que Ollama terminó la generación por límite (`finish_reason="length"`); el parser estricto no recibió un plan completo. No se ejecutó el coordinador ni hubo modificaciones.
+
+La inspección de `src/atlas/cli.py` mostró que el proveedor estructurado para `OllamaOperationalIntentInterpreter` y `OllamaRetrievalPlanner` se configuraba con `response_format="json"`, pero omitía `think`. Ollama usa el valor predeterminado del modelo cuando el campo se omite; en modelos con razonamiento, esos tokens consumen el mismo presupuesto `num_predict` y pueden dejar incompleto el JSON. La API de Ollama documenta el parámetro `think` para controlar ese comportamiento.
+
+**Corrección publicada:** el proveedor estructurado se construye con `think=False` y `response_format="json"`. La configuración del proveedor conversacional (`selected_provider`) y del formateador natural permanece sin cambios. Se conserva `max_tokens=512`, la comprobación de `finish_reason="length"` y el parser estricto. Se añadió una prueba de composición que verifica que solo el proveedor estructurado recibe `think=False`.
+
+**Estado:** implementación y prueba publicadas en PR #31; validación local pendiente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 continúa abierto y en Draft. No ampliar capacidades ni aceptar respuestas truncadas.
+
+**Siguiente paso:** actualizar Debian y ejecutar las pruebas focalizadas `test_ollama_streaming.py` y `test_retrieval_planning.py`; después repetir la consulta real. Si persiste el truncamiento, inspeccionar la configuración efectiva y metadatos de generación sin registrar prompts ni contenido personal.
