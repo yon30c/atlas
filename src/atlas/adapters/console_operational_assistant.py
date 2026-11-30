@@ -490,6 +490,7 @@ class ConsoleOperationalAssistant:
 
         if (
             self._response_formatter is not None
+            and callable(getattr(self._response_formatter, "format_combined", None))
             and event_result is not None and task_result is not None
             and not event_result.truncated and not task_result.truncated
         ):
