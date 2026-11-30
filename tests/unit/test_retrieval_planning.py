@@ -71,8 +71,22 @@ class RetrievalPlanContractTests(unittest.TestCase):
     def test_rejects_unknown_top_level_fields(self):
         payload = json.loads(plan_payload([], outcome="no_retrieval"))
         payload["execute"] = True
-        with self.assertRaises(ContractError):
+        with self.assertRaises(ContractError) as caught:
             RetrievalPlan.from_json(json.dumps(payload))
+        self.assertEqual(caught.exception.missing, ())
+        self.assertEqual(caught.exception.unknown, ("execute",))
+
+    def test_rejects_missing_top_level_fields(self):
+        payload = json.loads(plan_payload([], outcome="no_retrieval"))
+        del payload["clarification"]
+        with self.assertRaises(ContractError) as caught:
+            RetrievalPlan.from_json(json.dumps(payload))
+        self.assertEqual(caught.exception.missing, ("clarification",))
+        self.assertEqual(caught.exception.unknown, ())
+
+    def test_rejects_non_object_top_level_payload(self):
+        with self.assertRaisesRegex(ContractError, "debe ser un objeto JSON"):
+            RetrievalPlan.from_json("[]")
 
     def test_rejects_request_item_that_is_not_an_object(self):
         with self.assertRaisesRegex(ContractError, "cada solicitud debe ser un objeto"):
@@ -379,6 +393,24 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         self.assertIn("reason=invalid_json", captured.output[0])
         self.assertNotIn("esto no es JSON", captured.output[0])
         self.assertNotIn("consulta privada", captured.output[0])
+
+    def test_invalid_top_level_fields_logs_names_without_values(self):
+        payload = json.loads(plan_payload([], outcome="no_retrieval"))
+        payload["reasoning"] = "dato privado que no debe registrarse"
+        del payload["clarification"]
+        provider = FakeProvider(json.dumps(payload))
+        planner = OllamaRetrievalPlanner(provider, "gemma-test")
+        with self.assertLogs(
+            "atlas.adapters.ollama_retrieval_planner", level="WARNING",
+        ) as captured:
+            with self.assertRaises(ContractError):
+                planner.plan("consulta privada")
+        output = " ".join(captured.output)
+        self.assertIn("reason=invalid_top_level_fields", output)
+        self.assertIn("missing=clarification", output)
+        self.assertIn("unknown=reasoning", output)
+        self.assertNotIn("dato privado", output)
+        self.assertNotIn("consulta privada", output)
 
     def test_invalid_request_shape_logs_specific_safe_reason(self):
         provider = FakeProvider(plan_payload([
