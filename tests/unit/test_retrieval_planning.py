@@ -210,7 +210,7 @@ class CapabilityCoordinatorTests(unittest.TestCase):
 
         manager = OperationalCapabilityTests.Manager()
         resolver = Resolver()
-        registry = build_operational_retrieval_registry(manager, resolver)
+        registry = build_operational_retrieval_registry(manager)
         coordinator = RetrievalCoordinator(
             registry, RetrievalPolicy({"operational.read"}), date_resolver=resolver,
         )
@@ -269,7 +269,7 @@ class OperationalCapabilityTests(unittest.TestCase):
             return self.list(kind="event", status="open", limit=limit)
 
     def test_registry_exposes_only_events_and_tasks_search(self):
-        registry = build_operational_retrieval_registry(self.Manager(), None)
+        registry = build_operational_retrieval_registry(self.Manager())
         self.assertEqual(registry.capability_ids, ("events.search", "tasks.search"))
 
     def test_rejects_unknown_arguments_and_unbounded_limits(self):
@@ -285,7 +285,7 @@ class OperationalCapabilityTests(unittest.TestCase):
 
     def test_searches_both_sources_without_mutation(self):
         manager = self.Manager()
-        registry = build_operational_retrieval_registry(manager, None)
+        registry = build_operational_retrieval_registry(manager)
         coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
         plan = RetrievalPlan.from_json(plan_payload([
             {"capability": "events.search", "arguments": {"limit": 5}},
