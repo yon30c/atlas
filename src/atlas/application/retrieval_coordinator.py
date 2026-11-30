@@ -11,6 +11,12 @@ class RetrievalRecord:
     when: str
     location: str = ""
 
+    def __post_init__(self):
+        if not isinstance(self.title, str) or not self.title.strip():
+            raise ContractError("record.title debe ser texto no vacío")
+        if not isinstance(self.when, str) or not isinstance(self.location, str):
+            raise ContractError("record.when y record.location deben ser texto")
+
 
 @dataclass(frozen=True, slots=True)
 class CapabilityResult:
@@ -19,6 +25,18 @@ class CapabilityResult:
     records: tuple[RetrievalRecord, ...]
     truncated: bool = False
     provenance: str = "local-operational-memory"
+
+    def __post_init__(self):
+        if not isinstance(self.capability, str) or not self.capability.strip():
+            raise ContractError("result.capability inválido")
+        if self.status not in {"completed", "empty", "denied", "unavailable", "failed"}:
+            raise ContractError("result.status inválido")
+        if not isinstance(self.records, tuple) or any(
+            not isinstance(item, RetrievalRecord) for item in self.records
+        ):
+            raise ContractError("result.records inválido")
+        if not isinstance(self.truncated, bool):
+            raise ContractError("result.truncated debe ser booleano")
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,8 +69,8 @@ class RetrievalCoordinator:
                 not isinstance(item, RetrievalRecord) for item in records
             ):
                 raise ContractError("executor devolvió registros fuera del contrato")
-            if len(records) > 20:
-                raise ContractError("executor superó el límite de resultados")
+            if len(records) > min(20, arguments.get("limit", 20)):
+                raise ContractError("executor superó el límite de resultados solicitado")
             results.append(CapabilityResult(
                 capability=definition.capability_id,
                 status="completed" if records else "empty",
