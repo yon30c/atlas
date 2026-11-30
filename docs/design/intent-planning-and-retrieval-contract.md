@@ -341,9 +341,9 @@ Los cinco primeros pasos se han implementado en la rama de trabajo:
 - La separación de escrituras es transitoria: indicadores explícitos de mutación derivan la solicitud al intérprete heredado antes de invocar el planificador de lecturas. Ninguna capacidad write puede registrarse en este protocolo.
 - No se implementaron todavía timeouts/cancelación por executor ni auditoría específica de planes. Son requisitos pendientes antes de ampliar el catálogo.
 - Las consultas combinadas se presentan con Gemma cuando ambas fuentes terminan sin truncamiento; ante error o truncamiento no se afirma que la recuperación esté completa.
-- Se añadieron pruebas unitarias nuevas, pero **no se han ejecutado**. El propietario debe validarlas en Debian. No se ejecutan tests, builds ni workflows desde GitHub.
+- Se añadieron pruebas unitarias nuevas. El propietario reportó posteriormente la suite completa en Debian: `Ran 1753 tests in 34.501s — OK (skipped=1)`. El SHA local exacto no fue incluido. La prueba unitaria está validada por ese reporte; la conversación manual con Gemma sigue pendiente. No se ejecutan tests, builds ni workflows desde GitHub.
 
-Siguientes pasos: ejecutar las pruebas locales, corregir cualquier regresión, probar conversaciones reales con Gemma y verificar los límites temporales. Después se podrá ampliar el registro con memoria/conversaciones/documentos, cada uno con su subcontrato y scope propio. No retirar fast-paths heredados hasta demostrar paridad funcional y de seguridad.
+Siguientes pasos: probar conversaciones reales con Gemma y verificar los límites temporales, la aclaración y la separación de escrituras. Solo después se podrá ampliar el registro con memoria/conversaciones/documentos, cada uno con su subcontrato y scope propio. Antes de ampliar fuentes, resolver timeout/cancelación por executor, auditoría específica de planes y autorización dinámica por actor/proyecto. No retirar fast-paths heredados hasta demostrar paridad funcional y de seguridad.
 
 ## 17. Criterios de aceptación del contrato
 
