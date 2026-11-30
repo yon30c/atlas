@@ -11,12 +11,15 @@ class CapabilityDefinition:
     permission: str
     validate_arguments: object
     execute: object
+    access_mode: str = "read"
 
     def __post_init__(self):
         if not isinstance(self.capability_id, str) or not self.capability_id.strip():
             raise ContractError("capability_id inválido")
         if not isinstance(self.permission, str) or not self.permission.strip():
             raise ContractError("permission inválido")
+        if self.access_mode != "read":
+            raise ContractError("atlas-retrieval-plan/1 solo admite capacidades read")
         if not callable(self.validate_arguments) or not callable(self.execute):
             raise ContractError("la capacidad requiere validador y executor")
 
