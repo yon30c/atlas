@@ -1063,3 +1063,21 @@ python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
 La consulta «¿Qué eventos y tareas tengo para el próximo jueves?» fue rechazada por la validación de intención. Aún no existe una consulta natural combinada de eventos y tareas, ni está soportada de forma local la expresión «próximo [día de semana]» como filtro diario. No debe relajarse la validación del contrato para resolverlo.
 
 Próximo escenario de desarrollo: implementar consultas combinadas read-only para eventos y tareas con un periodo diario explícito, incluyendo una interpretación inequívoca de «próximo [día]». La implementación debe consultar ambos tipos mediante el manager existente, usar un único intervalo local semiabierto y mantener separado el formateo de hechos; Gemma no debe seleccionar categorías ni calcular fechas. Añadir regresiones de ausencia de escrituras, límites temporales y continuidad conversacional. Validar en Debian; no ejecutar pruebas ni workflows desde GitHub.
+
+## Diseño de contrato — Intent Planner / Retrieval Plan (2026-11-30)
+
+Documento: `docs/design/intent-planning-and-retrieval-contract.md`.
+
+### Casos de prueba que deberán cubrir la futura implementación
+
+- Salidas válidas: `retrieve` con una solicitud, varias solicitudes y capacidades distintas; `clarify`; `no_retrieval`.
+- Rechazo estructural: JSON malformado/truncado, claves duplicadas/desconocidas, campos faltantes, tipos erróneos, profundidad/tamaño/solicitudes excedidos y combinaciones incoherentes de outcome.
+- Rechazo de autoridad: capability desconocida/no disponible, capacidad write, scope/actor aportado por el modelo, argumentos fuera del esquema, filtros no permitidos o límites elevados.
+- Temporalidad: expresión literal conservada, zona tomada de Atlas, resolución determinista, rango ambiguo/no soportado rechazado, límites semiabiertos y un único rango compartido entre fuentes combinadas.
+- Continuidad: «¿y las tareas?», «¿y el miércoles?», cambios de fuente conservando periodo solo si es inequívoco; historial contradictorio no reemplaza hechos actuales; reinicio sin reinterpretar silenciosamente fechas históricas.
+- Ejecución: cada capability llega solo a su executor tipado; ningún acceso del modelo a managers/repositorios/SQL; timeouts, fallos, resultados vacíos y truncamiento identificados por fuente.
+- Redacción: Gemma solo recibe DTOs allowlisted; no inventa resultados ni afirma consultar fuentes fallidas; fallback determinista ante fallo/truncamiento/contradicción.
+- Seguridad multi-source: por defecto no presentar resultados parciales como completos; ningún plan inválido ejecuta parcialmente ni activa una capacidad alternativa.
+- Mutaciones: cualquier intento de create/update/complete/cancel/delete/move se rechaza en este protocolo; confirmación de escritura no se deriva de un plan de recuperación.
+
+**Estado:** matriz de aceptación de diseño; todavía no hay implementación ni pruebas añadidas para este contrato. Las pruebas se ejecutarán localmente en Debian cuando se apruebe e implemente el incremento. No ejecutar pruebas ni workflows desde GitHub.
