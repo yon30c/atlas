@@ -1,6 +1,6 @@
 # Contrato de planificación de intenciones y recuperación — atlas-retrieval-plan/1
 
-> **Estado:** contrato implementado en su primera integración local; validación y pruebas locales pendientes.
+> **Estado:** contrato implementado en su primera integración en la rama; validación y pruebas locales pendientes.
 > **Ámbito:** interpretación conversacional y recuperación de información de solo lectura.
 > **Principio:** Gemma interpreta y solicita información; Atlas conserva la autoridad sobre capacidades, permisos, parámetros, ejecución y hechos.
 
@@ -338,7 +338,7 @@ Los cinco primeros pasos se han implementado en la rama de trabajo:
 - Solo están registradas `events.search` y `tasks.search`. Memoria personal, conversaciones y documentos todavía no son capacidades del planificador.
 - La integración se activa desde el asistente operacional cuando el mensaje coincide con sus indicadores operativos o seguimientos breves. El planificador aún no es el router universal de todo el chat.
 - La política de la consola local permite `operational.read`; el alcance efectivo sigue siendo la base local que utiliza el manager. Todavía no existe un evaluador dinámico de permisos por proyecto/actor para este coordinador.
-- La separación de escrituras es transitoria: `no_retrieval` deja que el asistente heredado interprete solicitudes de mutación reconocidas. Ninguna capacidad write puede registrarse en este protocolo.
+- La separación de escrituras es transitoria: indicadores explícitos de mutación derivan la solicitud al intérprete heredado antes de invocar el planificador de lecturas. Ninguna capacidad write puede registrarse en este protocolo.
 - No se implementaron todavía timeouts/cancelación por executor ni auditoría específica de planes. Son requisitos pendientes antes de ampliar el catálogo.
 - Las consultas combinadas se presentan con Gemma cuando ambas fuentes terminan sin truncamiento; ante error o truncamiento no se afirma que la recuperación esté completa.
 - Se añadieron pruebas unitarias nuevas, pero **no se han ejecutado**. El propietario debe validarlas en Debian. No se ejecutan tests, builds ni workflows desde GitHub.
