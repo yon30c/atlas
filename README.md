@@ -554,3 +554,18 @@ Gemma interpreta consultas de agenda y solicita capacidades de lectura mediante 
 Las mutaciones siguen separadas en el flujo de preview y confirmación existente. No se ha habilitado ejecución genérica ni acceso del modelo a managers, repositorios, SQL o shell.
 
 **Estado:** implementación inicial presente en la rama; pruebas y validación manual pendientes en Debian. El catálogo aún no incluye memoria personal, conversaciones ni documentos; tampoco se han añadido timeouts/cancelación ni auditoría específica de planes. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Validación integral de PR #31 — 2026-11-30
+
+El propietario ejecutó en Debian la suite completa después de incorporar las correcciones de expectativas de consola y del modelo predeterminado:
+
+~~~
+Ran 1753 tests in 34.501s
+
+OK (skipped=1)
+~~~
+
+Este resultado valida la suite unitaria/integración automatizada presente en el checkout probado. No sustituye la prueba conversacional manual con Ollama/Gemma del Intent Planner, que sigue pendiente. El SHA local exacto de esa ejecución no fue incluido en el reporte. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** prueba manual local de consultas combinadas de eventos/tareas, aclaraciones, seguimientos y separación de escrituras. No ampliar todavía el catálogo de capacidades.
