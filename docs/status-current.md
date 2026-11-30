@@ -447,4 +447,4 @@ El límite de generación del formateador operativo se elevó de 256 a 384 token
 
 La prueba manual de continuidad detectó que Gemma podía responder «no tienes ningún evento o tarea» aunque Atlas hubiera consultado únicamente eventos (o tareas). Se refuerza el contrato del formateador `OllamaOperationalResponseFormatter`: la categoría actual enviada por Atlas es exclusiva, el historial no puede cambiarla y el prompt prohíbe mencionar la categoría contraria. Además, el formateador rechaza respuestas que mezclen ambas categorías; al devolver `None`, el asistente conserva su fallback determinista basado en la consulta que Atlas realmente ejecutó.
 
-Se añadieron cuatro pruebas de regresión para contaminación cruzada y aislamiento de categoría con historiales que mencionan la categoría opuesta. **Pendiente de ejecución local en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Se añadieron cinco pruebas de regresión para contaminación cruzada y aislamiento de categoría con historiales que mencionan la categoría opuesta. **Pendiente de ejecución local en Debian.** No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
