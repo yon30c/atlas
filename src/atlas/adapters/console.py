@@ -16,6 +16,14 @@ def _write_stdout(content: str) -> None:
     sys.stdout.flush()
 
 
+def _emit_response(output_fn: Callable[[str], None], content: str) -> None:
+    """Presenta cualquier respuesta del asistente con un único prefijo común."""
+    if content.startswith("Atlas> "):
+        output_fn(content)
+    else:
+        output_fn(f"Atlas> {content}")
+
+
 def _show_help(output_fn: Callable[[str], None]) -> None:
     output_fn(
         "Comandos de Atlas:\n"
@@ -77,7 +85,7 @@ def run_console(
             if command_handler is not None:
                 result = command_handler(normalized)
                 if result is not None:
-                    output_fn(result)
+                    _emit_response(output_fn, result)
                     continue
             streaming_responder = getattr(runtime, "respond_streaming", None)
             if callable(streaming_responder):
@@ -98,7 +106,7 @@ def run_console(
                     write_fn("\n")
             else:
                 response = runtime.respond(content)
-                output_fn(f"Atlas> {response.content}")
+                _emit_response(output_fn, response.content)
     except KeyboardInterrupt:
         write_fn("\n")
         output_fn("Atlas: interrupción recibida. Sesión finalizada.")
