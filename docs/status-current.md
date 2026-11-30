@@ -580,3 +580,14 @@ Tras configurar `think=False` en el proveedor estructurado, la prueba manual dej
 Se dividió el rechazo en códigos seguros (`request_not_object`, `request_fields_missing`, `request_fields_unknown`) sin registrar la salida del modelo ni contenido del usuario. Se añadieron pruebas de contrato para los tres casos y una prueba de logging seguro para campos ausentes. La validación local de estos cambios queda pendiente.
 
 **Siguiente paso:** actualizar Debian, ejecutar `test_retrieval_planning.py` y repetir la consulta. El nuevo código indicará cuál de las tres formas emitió Gemma; no se flexibiliza el contrato ni se ejecuta ningún plan malformado.
+
+
+## Diagnóstico de campos adicionales del Intent Planner — 2026-11-30
+
+El propietario ejecutó `test_retrieval_planning.py` en Debian: 30 pruebas, `OK`. Al repetir la consulta combinada, el planificador registró `request_fields_unknown`. Esto demuestra que al menos un objeto dentro de `requests` contiene una clave que no pertenece al contrato exacto `{capability, arguments}`. El rechazo ocurre antes del coordinador y de cualquier executor; Atlas no realizó modificaciones.
+
+**Cambio publicado en la rama:** el parser ahora conserva los nombres de campos desconocidos en un error tipado. El adaptador registra únicamente nombres que pasan una allowlist de formato ASCII y longitud, con máximo de ocho; nunca registra valores, contenido JSON, prompts ni historial. Se añadió una regresión que comprueba que el campo `query` puede diagnosticarse sin exponer su valor ni el mensaje del usuario. El contrato no se amplía ni se normalizan campos desconocidos.
+
+**Validación:** las 30 pruebas comunicadas por el propietario corresponden al estado anterior a este incremento. La nueva implementación y prueba están pendientes de validación local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** actualizar Debian, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta. Compartir la línea `retrieval planner rejected plan reason=request_fields_unknown fields=...`. Con el nombre exacto se decidirá si Gemma añade una clave accidental o si el contrato/prompt necesita una corrección explícita y acotada.
