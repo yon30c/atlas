@@ -8,6 +8,7 @@ from atlas.adapters.ollama import OllamaResponseError
 from atlas.adapters.ollama_retrieval_planner import OllamaRetrievalPlanner
 from atlas.adapters.operational_retrieval import build_operational_retrieval_registry
 from atlas.adapters.console_operational_assistant import ConsoleOperationalAssistant
+from atlas.assistant.models import ConversationMessage, ConversationMessageRole
 from atlas.application.retrieval_capabilities import (
     CapabilityDefinition, CapabilityRegistry, RetrievalPolicy,
 )
@@ -543,6 +544,61 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
         self.assertIn("Dentista", answer)
         self.assertIn("Factura", answer)
         self.assertEqual(legacy.calls, 0)
+
+    def test_kind_only_follow_up_inherits_last_explicit_week_without_planner(self):
+        class History:
+            def get_history(self, conversation_id):
+                return (
+                    ConversationMessage(
+                        ConversationMessageRole.USER,
+                        "¿Qué tareas tengo para esta semana?",
+                    ),
+                )
+
+            def append_turn(self, conversation_id, user_content, assistant_content):
+                pass
+
+        class Resolver:
+            timezone_name = "America/Santo_Domingo"
+
+            def resolve(self, expression):
+                raise AssertionError("not used")
+
+            def resolve_due_date(self, expression):
+                raise AssertionError("not used")
+
+            def resolve_date_range(self, expression):
+                return (
+                    datetime(2026, 11, 30, tzinfo=timezone.utc),
+                    datetime(2026, 12, 7, tzinfo=timezone.utc),
+                )
+
+        class NeverPlanner:
+            def plan(self, *args, **kwargs):
+                raise AssertionError("kind-only follow-up must be resolved deterministically")
+
+        manager = self.Manager()
+        registry = build_operational_retrieval_registry(manager)
+        coordinator = RetrievalCoordinator(
+            registry, RetrievalPolicy({"operational.read"}), date_resolver=Resolver(),
+        )
+        assistant = ConsoleOperationalAssistant(
+            manager, self.FakeInterpreter(OperationalIntent("none")),
+            date_resolver=Resolver(),
+            conversation_history_store=History(),
+            conversation_id="test-conversation",
+            retrieval_planner=NeverPlanner(),
+            retrieval_coordinator=coordinator,
+        )
+
+        answer = assistant.handle("¿Y eventos?")
+
+        self.assertIn("Dentista", answer)
+        self.assertEqual(len(manager.calls), 1)
+        kind, status, start, end, _limit = manager.calls[0]
+        self.assertEqual((kind, status), ("event", "open"))
+        self.assertEqual(start, datetime(2026, 11, 30, tzinfo=timezone.utc))
+        self.assertEqual(end, datetime(2026, 12, 7, tzinfo=timezone.utc))
 
     def test_planner_failure_logs_stage_and_error_type_without_user_content(self):
         class FailingPlanner:
