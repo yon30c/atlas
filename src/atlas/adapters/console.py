@@ -59,13 +59,13 @@ def run_console(
     output_fn: Callable[[str], None] = print, write_fn: Callable[[str], None] = _write_stdout,
     command_handler: Callable[[str], str | None] | None = None,
 ) -> None:
-    output_fn("Atlas está listo. Escribe '/help' para ver los comandos.")
+    _emit_response(output_fn, "Atlas está listo. Escribe '/help' para ver los comandos.")
     try:
         while True:
             try:
                 content = input_fn("Tú> ")
             except EOFError:
-                output_fn("Atlas: sesión finalizada.")
+                _emit_response(output_fn, "Sesión finalizada.")
                 return
             if not isinstance(content, str):
                 raise TypeError("input_fn debe devolver texto")
@@ -80,7 +80,7 @@ def run_console(
                 write_fn("\033[2J\033[H")
                 continue
             if command == "/exit" or command in {"salir", "exit", "quit"}:
-                output_fn("Atlas: hasta luego.")
+                _emit_response(output_fn, "Hasta luego.")
                 return
             if command_handler is not None:
                 result = command_handler(normalized)
@@ -109,4 +109,4 @@ def run_console(
                 _emit_response(output_fn, response.content)
     except KeyboardInterrupt:
         write_fn("\n")
-        output_fn("Atlas: interrupción recibida. Sesión finalizada.")
+        _emit_response(output_fn, "Interrupción recibida. Sesión finalizada.")
