@@ -99,3 +99,29 @@ class ConsoleResponsePresentationTests(unittest.TestCase):
         )
 
         self.assertEqual("".join(written), "Atlas> No se pudo completar la solicitud.\n")
+
+    def test_streaming_error_after_partial_tokens_gets_prefixed_error_line(self):
+        output = []
+        written = []
+
+        def respond_streaming(_content, on_token):
+            on_token("Respuesta parcial")
+            return SimpleNamespace(
+                kind=AssistantResponseKind.ERROR,
+                content="La generación terminó con error.",
+            )
+
+        runtime = SimpleNamespace(respond_streaming=respond_streaming)
+        inputs = iter(["hola", "/exit"])
+
+        run_console(
+            runtime,
+            input_fn=lambda _prompt: next(inputs),
+            output_fn=output.append,
+            write_fn=written.append,
+        )
+
+        self.assertEqual(
+            "".join(written),
+            "Atlas> Respuesta parcial\\nAtlas> La generación terminó con error.\\n",
+        )
