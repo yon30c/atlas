@@ -602,3 +602,14 @@ El propietario validó el diagnóstico anterior con 31 pruebas focalizadas: `OK`
 **Validación:** las 31 pruebas reportadas corresponden al estado previo a este cambio. La modificación del prompt y las nuevas pruebas están pendientes de ejecución local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** actualizar Debian, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta combinada. Si vuelve a fallar, compartir las líneas de rechazo. No relajar el parser ni permitir que el modelo controle el presupuesto fuera de los argumentos validados.
+
+
+## Diagnóstico de campos raíz del Intent Planner — 2026-11-30
+
+La reproducción manual posterior al ajuste de anidamiento de `limit` produjo `invalid_top_level_fields`. El rechazo ocurre al validar el objeto raíz del protocolo `atlas-retrieval-plan/1`, antes de validar o ejecutar solicitudes. El contrato sigue exigiendo exactamente `protocol`, `outcome`, `requests` y `clarification`; no se amplía ni se normaliza.
+
+**Cambio publicado:** el parser distingue un JSON raíz que no es objeto de un objeto con claves raíz ausentes o desconocidas. Para este último caso, un error tipado conserva únicamente los nombres de claves ausentes/desconocidas. El planificador registra hasta ocho nombres por categoría, limitados a formato ASCII y 64 caracteres; no registra valores, JSON, prompts ni historial. Se añadieron pruebas para campos raíz adicionales, ausentes, raíz no objeto y logging sin valores sensibles.
+
+**Validación:** cambio y pruebas publicados en la rama, pendientes de ejecución local en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** actualizar la rama, ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v` y repetir la consulta combinada. Compartir la línea que ahora incluirá `missing=...` y `unknown=...`. El diagnóstico permite ajustar el prompt con evidencia sin relajar el contrato ni ejecutar planes inválidos.
