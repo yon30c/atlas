@@ -831,3 +831,8 @@ Se añadieron 23 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas 
 ### Próximo paso
 
 Validación local del nuevo conjunto y de las regresiones existentes; luego prueba manual con Gemma para consulta combinada, seguimientos contextuales, aclaraciones y separación de escrituras. No ampliar el catálogo ni retirar el intérprete heredado antes de esa validación.
+
+
+## Regresión de consola y modelo predeterminado — 2026-11-30
+
+La consola mantiene el contrato uniforme `Atlas>` documentado en `docs/status-current.md`; las pruebas históricas que esperaban `Atlas:` se alinearon con ese contrato. Las aserciones de bienvenida y cierre del test de streaming también se actualizaron. `OllamaResponseGenerator` y la CLI comparten `DEFAULT_MODEL = "gemma4:e2b-it-q4_K_M"`, con prueba de regresión para el valor por defecto. El propietario reportó 1,752 pruebas con ocho fallos antes de estos ajustes; no se considera una validación aprobada. El checkout local estaba en `770f233`, por lo que primero debe actualizarse al HEAD remoto de PR #31 y luego repetir las pruebas en Debian. No se ejecutaron pruebas en GitHub.
