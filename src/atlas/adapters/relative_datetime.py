@@ -22,7 +22,7 @@ _DATE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _WEEK_RANGE_PATTERN = re.compile(
-    r"^(?:esta\s+semana|(?:la\s+)?(?:próxima|proxima)\s+semana|la\s+semana\s+que\s+viene)$",
+    r"^(?:esta\s+semana|(?:la\s+)?(?:próxima|proxima)\s+semana|la\s+semana\s+que\s+viene|la\s+semana\s+siguiente)$",
     re.IGNORECASE,
 )
 _DATE_ONLY_PATTERN = re.compile(
@@ -65,7 +65,10 @@ class RelativeDateTimeResolver:
         local_now = now.astimezone(self._timezone)
         if _WEEK_RANGE_PATTERN.fullmatch(normalized):
             monday = local_now.date() - timedelta(days=local_now.weekday())
-            if normalized.casefold() != "esta semana":
+            folded = normalized.casefold()
+            if folded == "la semana siguiente":
+                monday += timedelta(days=14)
+            elif folded != "esta semana":
                 monday += timedelta(days=7)
             start = datetime.combine(monday, time.min, tzinfo=self._timezone)
             end = datetime.combine(monday + timedelta(days=7), time.min, tzinfo=self._timezone)
