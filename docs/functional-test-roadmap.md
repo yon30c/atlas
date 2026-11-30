@@ -1068,12 +1068,12 @@ Próximo escenario de desarrollo: implementar consultas combinadas read-only par
 
 Implementación bajo validación local:
 
-- `tests/unit/test_retrieval_planning.py`: 21 pruebas añadidas para contrato JSON, claves duplicadas, outcomes, múltiples capacidades, límites, autorización previa, capacidades read-only, procedencia de expresiones temporales, resolución compartida, executors operacionales, planificador Ollama y composición de consola.
+- `tests/unit/test_retrieval_planning.py`: 22 pruebas añadidas para contrato JSON, claves duplicadas, outcomes, múltiples capacidades, límites, autorización previa, capacidades read-only, procedencia de expresiones temporales, resolución compartida, executors operacionales, planificador Ollama y composición de consola.
 - `tests/unit/test_ollama_operational_response.py`: 2 pruebas añadidas para redacción combinada y fallback ante generación truncada.
 
 ### Casos que debe ejecutar el propietario en Debian
 
-1. `python -m unittest tests.unit.test_retrieval_planning -v` (ajustar al modo de descubrimiento del repositorio si `tests` no es paquete).
+1. `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v`.
 2. `python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v`.
 3. Suite completa con el comando habitual del proyecto.
 4. Prueba manual con Gemma:
