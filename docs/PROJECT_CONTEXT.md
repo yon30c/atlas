@@ -1,3 +1,5 @@
+# Atlas — contexto operativo del proyecto
+
 ## Estado de la validación conversacional del Intent Planner y correcciones — 2026-11-30
 
 El propietario reportó que las 35 pruebas focalizadas de recuperación finalizaron con `OK` y que la consulta real «¿Qué eventos y tareas tengo para la próxima semana?» ya recuperó un evento (cita en el dentista, jueves 3 de diciembre de 2026 a las 10:00 a. m.) y ninguna tarea. Esto valida el flujo combinado básico en ese checkout; no demuestra todavía los seguimientos ni la derivación de escrituras.
@@ -14,7 +16,6 @@ Se añadieron regresiones para la semana posterior, las nuevas instrucciones del
 
 ---
 
-# Atlas — contexto operativo del proyecto
 
 ## Diagnóstico del error devuelto por Ollama — 2026-11-29
 
