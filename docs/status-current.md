@@ -17,9 +17,9 @@ Se centraliza en `src/atlas/adapters/console.py` el prefijo `Atlas>` para todas 
 
 El streaming conserva su salida incremental y escribe el prefijo una sola vez. Los errores emitidos por el flujo streaming también mantienen el mismo prefijo. El mismo contrato se aplica a los mensajes generados por Atlas al iniciar, mostrar la ayuda, finalizar por comando/EOF o recibir una interrupción. El prompt del usuario (`Tú>`) conserva su formato propio.
 
-Se añadió `tests/unit/test_console.py` para cubrir respuestas de command handler, runtime no streaming, streaming normal, errores streaming y prevención de prefijos duplicados.
+Se añadió `tests/unit/test_console.py` para cubrir respuestas de command handler, runtime no streaming, streaming normal, errores streaming y prevención de prefijos duplicados. También se actualizaron las expectativas de `tests/unit/test_local_console_composition.py` para el nuevo prefijo de bienvenida y cierre.
 
-**Estado:** implementación y pruebas añadidas en PR #31. **Validación local pendiente**; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+**Validación local reportada por el propietario:** ambas ejecuciones indicadas finalizaron correctamente: `python -m unittest discover -s tests -p 'test_console.py' -v` y `python -m unittest discover -s tests -p 'test_local_console_composition.py' -v`. La validación cubre el contrato de presentación y la composición local correspondiente. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 ## Prioridad de producto vigente — 2026-11-29
 
