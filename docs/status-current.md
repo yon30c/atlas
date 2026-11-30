@@ -503,3 +503,25 @@ Se añadieron 23 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas 
 ### Próximo paso
 
 Validación local del nuevo conjunto y de las regresiones existentes; luego prueba manual con Gemma para consulta combinada, seguimientos contextuales, aclaraciones y separación de escrituras. No ampliar el catálogo ni retirar el intérprete heredado antes de esa validación.
+
+
+## Validación integral de PR #31 — 2026-11-30
+
+**Resultado comunicado por el propietario en Debian:**
+
+~~~
+Ran 1753 tests in 34.501s
+
+OK (skipped=1)
+~~~
+
+La suite completa pasó después de las correcciones de expectativas de consola (`Atlas>`) y del modelo predeterminado compartido (`gemma4:e2b-it-q4_K_M`). El resultado cubre el conjunto automatizado presente en el checkout probado. El propietario no incluyó el SHA local exacto en el reporte, por lo que no se atribuye a un commit concreto.
+
+### Estado de Intent Planner
+
+- La implementación inicial de `atlas-retrieval-plan/1` y sus 23 pruebas de contrato/coordinación, más 2 pruebas de redacción multi-fuente, están incluidas en la suite completa aprobada.
+- El catálogo sigue limitado a `events.search` y `tasks.search`; la política es una allowlist local `operational.read`.
+- La validación unitaria no demuestra todavía la calidad de interpretación de Gemma en conversaciones reales. Sigue pendiente una prueba manual local de consulta combinada, aclaración, continuidad contextual y derivación de escrituras al flujo de confirmación separado.
+- No ampliar todavía a memoria personal, conversaciones o documentos. Antes deben validarse las conversaciones reales y resolverse los límites pendientes de timeout/cancelación, auditoría específica y autorización dinámica por actor/proyecto.
+
+**Siguiente paso único:** ejecutar la prueba manual de Gemma en Debian con `ATLAS_TIMEZONE=America/Santo_Domingo`, usando consultas combinadas, seguimientos y una solicitud de escritura que requiera preview/confirmación. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
