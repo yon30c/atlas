@@ -1,3 +1,19 @@
+## Estado de la validación conversacional del Intent Planner y correcciones — 2026-11-30
+
+El propietario reportó que las 35 pruebas focalizadas de recuperación finalizaron con `OK` y que la consulta real «¿Qué eventos y tareas tengo para la próxima semana?» ya recuperó un evento (cita en el dentista, jueves 3 de diciembre de 2026 a las 10:00 a. m.) y ninguna tarea. Esto valida el flujo combinado básico en ese checkout; no demuestra todavía los seguimientos ni la derivación de escrituras.
+
+La misma sesión reveló tres fallos independientes:
+
+1. «¿Y la semana siguiente?» llegó al coordinador y fue rechazada. La inspección confirmó que `RelativeDateTimeResolver` no reconocía esa expresión. Se añadió soporte explícito: «la semana siguiente» es el periodo posterior a «la próxima semana» (lunes de la semana actual + 14 días).
+2. «¿Qué tareas tengo para esta semana?» fue rechazada por `request_fields_unknown fields=limit`. El contrato no se relajó ni se añadieron reparaciones genéricas: el prompt ahora pide omitir `limit` y usar el valor seguro predeterminado de Atlas (20), evitando el patrón que Gemma interpretaba mal. El parser continúa rechazando campos externos desconocidos.
+3. «Agrega una tarea para mañana: pagar la factura» fue rechazada por el intérprete heredado antes de crear una propuesta. No hubo escritura. Se añadió un ejemplo JSON literal de `create_task` al prompt y logging de rechazo con códigos estáticos, sin registrar texto del usuario ni salida del modelo.
+
+Se añadieron regresiones para la semana posterior, las nuevas instrucciones del planificador, la extracción de creación de tareas y el logging seguro del intérprete. **Estas nuevas pruebas y correcciones están pendientes de ejecución local.** El resultado previo de 35 pruebas OK y la consulta combinada exitosa corresponden al código anterior a estas correcciones; no atribuirles validación de los cambios nuevos. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso local:** ejecutar `test_relative_datetime.py`, `test_retrieval_planning.py` y `test_ollama_operational_intent.py`; después repetir la consulta combinada, «¿Y la semana siguiente?», «¿Qué tareas tengo para esta semana?» y la propuesta de crear tarea. La creación debe mostrar preview y pedir confirmación; no debe escribir antes de «sí». Si el intérprete vuelve a rechazar, compartir la línea segura `operational intent rejected reason=...`.
+
+---
+
 # Atlas — contexto operativo del proyecto
 
 ## Diagnóstico del error devuelto por Ollama — 2026-11-29
