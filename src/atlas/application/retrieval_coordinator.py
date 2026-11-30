@@ -30,7 +30,7 @@ class CapabilityResult:
     def __post_init__(self):
         if not isinstance(self.capability, str) or not self.capability.strip():
             raise ContractError("result.capability inválido")
-        if self.status not in {"completed", "empty", "denied", "unavailable", "failed"}:
+        if not isinstance(self.status, str) or self.status not in {"completed", "empty", "denied", "unavailable", "failed"}:
             raise ContractError("result.status inválido")
         if not isinstance(self.records, tuple) or any(
             not isinstance(item, RetrievalRecord) for item in self.records
@@ -38,11 +38,19 @@ class CapabilityResult:
             raise ContractError("result.records inválido")
         if not isinstance(self.truncated, bool):
             raise ContractError("result.truncated debe ser booleano")
+        if not isinstance(self.provenance, str) or not self.provenance.strip():
+            raise ContractError("result.provenance debe ser texto no vacío")
 
 
 @dataclass(frozen=True, slots=True)
 class RetrievalExecution:
     results: tuple[CapabilityResult, ...]
+
+    def __post_init__(self):
+        if not isinstance(self.results, tuple) or any(
+            not isinstance(item, CapabilityResult) for item in self.results
+        ):
+            raise ContractError("execution.results inválido")
 
 
 class RetrievalCoordinator:
