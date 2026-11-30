@@ -39,6 +39,12 @@ La prioridad inmediata es disponer de un asistente de texto local útil para tar
 ### Validación local comunicada
 El propietario informó 127 pruebas OK en Debian para fechas relativas de eventos, vencimientos de tareas y consultas naturales por día y semana. No se ejecutaron pruebas ni workflows desde GitHub.
 
+## Incremento — continuidad semanal por día de la semana (2026-11-30)
+
+PR #31 amplía la conversación de agenda para que el usuario pueda profundizar en una semana sin repetir el periodo en cada pregunta. Atlas resuelve el día dentro de los límites de la semana previamente consultada, permite cambiar de eventos a tareas conservando ese día y reconstruye el contexto desde el historial conversacional persistido. El manager sigue siendo la fuente de los registros; el modelo solo redacta respuestas y no obtiene autoridad de consulta o escritura.
+
+Se añadieron dos pruebas focalizadas. La implementación está pendiente de validación local en Debian; no se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
 ## Reglas de seguimiento
 
 Una fase solo puede marcarse **Completada** cuando:
