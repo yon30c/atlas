@@ -1031,3 +1031,19 @@ La ejecución local de `test_ollama_operational_response.py` valida las regresio
 5. Verificar que las respuestas reales no terminan a mitad de una frase con `max_tokens=384`; si ocurre un corte, comprobar si el fallback determinista entra en acción.
 
 Las pruebas unitarias no demuestran por sí solas que el modelo real ya no alcance el límite de generación.
+
+
+## Aislamiento de categoría en respuestas operativas — 2026-11-29
+
+Se añadieron pruebas para verificar que la categoría de la consulta actual prevalece sobre el historial:
+- Una respuesta de eventos no puede mencionar tareas ni pendientes.
+- Una respuesta de tareas no puede mencionar eventos ni citas.
+- Un historial que contenga la categoría contraria no modifica el alcance de la consulta actual.
+- Si Gemma mezcla categorías, el formateador devuelve `None` y Atlas debe usar el fallback determinista de la categoría realmente consultada.
+
+Ejecutar en Debian:
+```bash
+python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
+```
+
+**Estado:** cuatro pruebas nuevas añadidas en GitHub; ejecución local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
