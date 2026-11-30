@@ -1,7 +1,27 @@
 """Interpretación JSON local y limitada de solicitudes de agenda."""
+import logging
+
 from atlas.adapters.ollama import OllamaError
 from atlas.personal_memory.operational_intents import OperationalIntent
 from atlas.ports.llm import LLMMessage, LLMMessageRole, LLMRequest, LLMResponse
+
+
+_logger = logging.getLogger(__name__)
+
+_INTENT_REJECTION_CODES = {
+    "el modelo no devolvió JSON válido y sin claves duplicadas": "invalid_json",
+    "la intención debe usar exactamente los campos permitidos": "invalid_fields",
+    "acción operativa no permitida": "invalid_action",
+    "la tarea requiere título": "task_title_missing",
+    "la tarea contiene campos no aplicables o dos vencimientos": "invalid_task_fields",
+    "vencimiento de tarea inválido": "invalid_task_due_at",
+    "el vencimiento debe incluir zona u offset explícito": "task_due_offset_missing",
+    "la expresión de vencimiento debe aparecer literalmente en el mensaje del usuario": "nonliteral_task_date",
+}
+
+
+def _intent_rejection_code(exc):
+    return _INTENT_REJECTION_CODES.get(str(exc), "contract_rejected")
 
 
 _OPERATIONAL_INTENT_PROMPT = """Eres un clasificador de intención para Atlas.
@@ -80,7 +100,11 @@ class OllamaOperationalIntentInterpreter:
             )
         try:
             return OperationalIntent.from_json(response.content, user_text=user_text)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as exc:
+            _logger.warning(
+                "operational intent rejected reason=%s error_type=%s",
+                _intent_rejection_code(exc), type(exc).__name__,
+            )
             return OperationalIntent(
                 "clarification",
                 clarification="No pude validar la intención devuelta por el modelo. No se realizó ningún cambio; intenta expresarlo de otra manera.",
