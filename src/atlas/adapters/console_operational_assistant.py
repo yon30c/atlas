@@ -35,14 +35,14 @@ class ConsoleOperationalAssistant:
     )
     _WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
     _DAY_FOLLOW_UP = re.compile(
-        r"^\\s*[¿¡]?\\s*(?:y\\s+)?(?:el\\s+)?"
+        r"^\s*[¿¡]?\s*(?:y\s+)?(?:el\s+)?"
         r"(?P<weekday>lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)"
-        r"\\s*[?!.]*\\s*$",
+        r"\s*[?!.]*\s*$",
         re.IGNORECASE,
     )
     _KIND_FOLLOW_UP = re.compile(
-        r"^\\s*[¿¡]?\\s*y\\s+(?:los\\s+)?"
-        r"(?P<kind>eventos?|citas?|tareas?|pendientes?)\\s*[?!.]*\\s*$",
+        r"^\s*[¿¡]?\s*y\s+(?:los\s+)?"
+        r"(?P<kind>eventos?|citas?|tareas?|pendientes?)\s*[?!.]*\s*$",
         re.IGNORECASE,
     )
     _MONTHS = (
@@ -132,8 +132,6 @@ class ConsoleOperationalAssistant:
             return None
         query_context = self._query_context()
         query_kind = query_context[0] if query_context is not None else self._last_query_kind
-        if query_kind not in {"list_events", "list_tasks"}:
-            return None
         if query_kind not in {"list_events", "list_tasks"}:
             return None
         return OperationalIntent(query_kind, date_expression=match.group("period"))
