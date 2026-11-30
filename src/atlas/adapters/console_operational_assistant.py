@@ -41,7 +41,7 @@ class ConsoleOperationalAssistant:
         re.IGNORECASE,
     )
     _KIND_FOLLOW_UP = re.compile(
-        r"^\s*[¿¡]?\s*y\s+(?:los\s+)?"
+        r"^\s*[¿¡]?\s*y\s+(?:(?:los|las|el|la)\s+)?"
         r"(?P<kind>eventos?|citas?|tareas?|pendientes?)\s*[?!.]*\s*$",
         re.IGNORECASE,
     )
