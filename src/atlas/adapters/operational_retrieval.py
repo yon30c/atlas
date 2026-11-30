@@ -35,9 +35,10 @@ def build_operational_retrieval_registry(manager, date_resolver):
             limit = arguments["limit"]
             expression = arguments["time_range"]
             if expression is not None:
-                if date_resolver is None:
-                    raise ContractError("configura ATLAS_TIMEZONE para consultar fechas relativas")
-                start, end = date_resolver.resolve_date_range(expression)
+                interval = arguments.get("resolved_range")
+                if not isinstance(interval, tuple) or len(interval) != 2:
+                    raise ContractError("Atlas debe resolver el intervalo antes de ejecutar la capacidad")
+                start, end = interval
                 items = manager.list(
                     kind=kind, status="open", from_at=start, until_at=end, limit=limit + 1,
                 )
