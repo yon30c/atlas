@@ -11,6 +11,15 @@ MAX_JSON_DEPTH = 8
 MAX_REQUESTS = 8
 
 
+class TopLevelFieldsError(ContractError):
+    """El objeto raíz omite o añade campos respecto al protocolo."""
+
+    def __init__(self, missing=(), unknown=()):
+        self.missing = tuple(sorted(missing))
+        self.unknown = tuple(sorted(unknown))
+        super().__init__("el plan contiene campos ausentes o desconocidos")
+
+
 class UnknownRequestFieldsError(ContractError):
     """Una solicitud contiene nombres de campos fuera del contrato."""
 
@@ -105,10 +114,15 @@ class RetrievalPlan:
         except (json.JSONDecodeError, ValueError, TypeError) as exc:
             raise ContractError("el modelo no devolvió JSON estricto válido") from exc
         _depth(payload)
-        if not isinstance(payload, dict) or set(payload) != {
-            "protocol", "outcome", "requests", "clarification",
-        }:
-            raise ContractError("el plan contiene campos ausentes o desconocidos")
+        if not isinstance(payload, dict):
+            raise ContractError("el plan debe ser un objeto JSON")
+        expected_fields = {"protocol", "outcome", "requests", "clarification"}
+        actual_fields = set(payload)
+        if actual_fields != expected_fields:
+            raise TopLevelFieldsError(
+                missing=expected_fields - actual_fields,
+                unknown=actual_fields - expected_fields,
+            )
         raw_requests = payload["requests"]
         if not isinstance(raw_requests, list) or len(raw_requests) > MAX_REQUESTS:
             raise ContractError("requests debe ser una lista acotada")
