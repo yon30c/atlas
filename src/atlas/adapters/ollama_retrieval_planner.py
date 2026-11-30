@@ -1,6 +1,5 @@
 """Planificador local: Gemma solicita capacidades; nunca ejecuta herramientas."""
 import json
-
 import logging
 
 from atlas.adapters.ollama import OllamaError
@@ -96,6 +95,11 @@ class OllamaRetrievalPlanner:
             ))
         except OllamaError as exc:
             raise ContractError("el proveedor local no pudo generar el plan") from exc
+        except ContractError:
+            _logger.warning(
+                "retrieval planner rejected provider result reason=provider_contract_rejected",
+            )
+            raise
         if not isinstance(response, LLMResponse):
             _logger.warning("retrieval planner rejected response reason=invalid_response_type")
             raise ContractError("el planificador no devolvió una respuesta completa")
