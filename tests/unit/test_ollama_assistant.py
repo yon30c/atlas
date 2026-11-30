@@ -7,6 +7,7 @@ import unittest
 from atlas.adapters.ollama import OllamaResponseError, OllamaUnavailableError
 from atlas.adapters.ollama_assistant import (
     ATLAS_SYSTEM_PROMPT,
+    DEFAULT_MODEL,
     OllamaResponseGenerator,
 )
 from atlas.assistant.models import (
@@ -56,6 +57,15 @@ class OllamaResponseGeneratorTests(unittest.TestCase):
             content="Hola, Atlas",
             received_at=now,
         )
+
+    def test_uses_the_application_default_model_when_not_overridden(self):
+        provider = FakeProvider()
+        generator = OllamaResponseGenerator(provider)
+
+        generator.generate(self.request)
+
+        self.assertEqual(provider.received_request.model, DEFAULT_MODEL)
+        self.assertEqual(DEFAULT_MODEL, "gemma4:e2b-it-q4_K_M")
 
     def test_maps_assistant_request_to_local_llm_request(self):
         provider = FakeProvider()
