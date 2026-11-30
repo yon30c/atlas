@@ -273,7 +273,7 @@ class OperationalCapabilityTests(unittest.TestCase):
         self.assertEqual(registry.capability_ids, ("events.search", "tasks.search"))
 
     def test_rejects_unknown_arguments_and_unbounded_limits(self):
-        registry = build_operational_retrieval_registry(self.Manager(), None)
+        registry = build_operational_retrieval_registry(self.Manager())
         with self.assertRaises(ContractError):
             registry.validate(SimpleNamespace(
                 capability="events.search", arguments={"sql": "select *"},
@@ -378,7 +378,7 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
             {"capability": "tasks.search", "arguments": {"limit": 10}},
         ]))
         manager = self.Manager()
-        registry = build_operational_retrieval_registry(manager, None)
+        registry = build_operational_retrieval_registry(manager)
         coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
         legacy = self.FakeInterpreter(OperationalIntent("none"))
         assistant = ConsoleOperationalAssistant(
@@ -393,7 +393,7 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
     def test_write_request_falls_through_to_separate_legacy_confirmation_flow(self):
         plan = RetrievalPlan.from_json(plan_payload([], outcome="no_retrieval"))
         manager = self.Manager()
-        registry = build_operational_retrieval_registry(manager, None)
+        registry = build_operational_retrieval_registry(manager)
         coordinator = RetrievalCoordinator(registry, RetrievalPolicy({"operational.read"}))
         legacy = self.FakeInterpreter(OperationalIntent("create_task", title="Pagar factura"))
         assistant = ConsoleOperationalAssistant(
