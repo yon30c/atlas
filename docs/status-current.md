@@ -490,7 +490,7 @@ Las escrituras permanecen fuera del protocolo y siguen utilizando el flujo anter
 
 ### Validación
 
-Se añadieron 22 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. **No se han ejecutado.** El propietario debe correrlas localmente en Debian y compartir el resultado. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+Se añadieron 23 pruebas en `tests/unit/test_retrieval_planning.py` y 2 pruebas para redacción multi-fuente en `tests/unit/test_ollama_operational_response.py`. **No se han ejecutado.** El propietario debe correrlas localmente en Debian y compartir el resultado. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 ### Próximo paso
 
