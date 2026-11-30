@@ -1,6 +1,7 @@
 """Contrato estricto para planes declarativos de recuperación read-only."""
 from dataclasses import dataclass
 import json
+import re
 
 from atlas.core.errors import ContractError
 
@@ -110,8 +111,8 @@ class RetrievalPlan:
             capability, arguments = raw["capability"], raw["arguments"]
             if not isinstance(capability, str) or not capability.strip() or len(capability) > 80:
                 raise ContractError("capability debe ser un identificador válido")
-            if not isinstance(arguments, dict):
-                raise ContractError("arguments debe ser un objeto")
+            if not isinstance(arguments, dict) or len(arguments) > 16:
+                raise ContractError("arguments debe ser un objeto acotado")
             requests.append(CapabilityRequest(capability, arguments))
         return cls(
             protocol=payload["protocol"], outcome=payload["outcome"],
