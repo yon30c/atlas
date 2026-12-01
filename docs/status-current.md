@@ -1,18 +1,28 @@
-## Resultados locales y seguimiento de conversación — 2026-11-30
+## Corrección del flujo de seguimiento de Intent Planner — 2026-11-30
 
-El propietario ejecutó cuatro pruebas focalizadas y reportó `OK`. En la sesión interactiva:
-- La consulta de eventos y tareas para la próxima semana respondió sin registros.
-- «¿Y la semana siguiente?» también respondió sin registros y ya no produjo el rechazo temporal anterior.
-- «¿Qué tareas tengo para esta semana?» respondió correctamente.
-- «¿Y eventos?» respondió usando «la semana siguiente» en lugar de conservar «esta semana». Este es un fallo de continuidad temporal: el seguimiento que solo cambia el tipo de registro debe heredar el último periodo explícito.
-- Una consulta posterior de tareas produjo `invalid_outcome`, rechazo seguro del plan antes de ejecutar capacidades.
-- La creación «Agrega una tarea para mañana: pagar la factura» sí completó el flujo esperado: preview, confirmación explícita y creación posterior. El instante mostrado en UTC equivale al 1 de diciembre a las 23:59 en America/Santo_Domingo; no hay desplazamiento de fecha.
+La reproducción conversacional más reciente mostró que, después de una consulta combinada de eventos y tareas para «la próxima semana», «¿Y la semana siguiente?» fue rechazada y el seguimiento posterior «¿Y tareas?» recuperó el periodo anterior. La inspección identificó que `ConsoleOperationalAssistant._execute_retrieval_plan()` tenía una excepción que desviaba los seguimientos de periodo y categoría a una interpretación determinista local cuando existía contexto. Por tanto, Gemma no recibía esas preguntas y no podía formular los nuevos planes.
 
-Corrección añadida: los seguimientos breves que solo cambian el tipo («¿y eventos?», «¿y tareas?») se resuelven determinísticamente en Atlas cuando existe contexto temporal previo; no se delegan a Gemma para reinterpretar el periodo. Se añadió una regresión de integración que verifica que «¿y eventos?» hereda el rango de «esta semana» y no invoca el planificador. También se reforzó el prompt para exigir literalmente uno de los tres valores permitidos de `outcome`, sin sinónimos ni variaciones.
+**Corrección publicada en esta rama:**
 
-**Pendiente de validación local:** las pruebas nuevas y el refuerzo del prompt no se han ejecutado todavía. El propietario solo reportó cuatro pruebas OK; no asumir que ejecutó las suites de recuperación o del intérprete operativo. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+- Se eliminó el bypass local para seguimientos de lectura. Las consultas operativas y los seguimientos breves que llegan al flujo de recuperación se envían a `OllamaRetrievalPlanner`, incluyendo «¿Y la semana siguiente?» y «¿Y tareas?».
+- Se reescribió íntegramente el prompt de `OllamaRetrievalPlanner` en inglés, manteniendo el protocolo JSON y sus nombres de campos/valores exactos.
+- El prompt ahora exige continuidad conversacional: cambiar solo el periodo conserva las categorías anteriores; cambiar solo la categoría conserva el periodo; una consulta combinada conserva ambas categorías cuando solo cambia el periodo; y una aclaración se usa cuando el contexto no basta.
+- Se añadieron pruebas de integración con un planificador secuencial simulado. Comprueban que Gemma recibe cada turno y el historial, que una consulta combinada conserva eventos y tareas al avanzar el periodo y que el seguimiento «¿Y tareas?» mantiene el nuevo periodo.
+- Las escrituras siguen excluidas del Retrieval Planner y continúan usando el flujo separado de propuesta y confirmación. No se ampliaron capacidades ni permisos.
 
-**Siguiente paso:** actualizar la rama y ejecutar `test_retrieval_planning.py` completa. Después repetir «¿Qué tareas tengo para esta semana?» seguido inmediatamente de «¿Y eventos?». La segunda respuesta debe mantener el mismo rango temporal. Repetir varias veces la consulta de tareas para comprobar si desaparece `invalid_outcome`. La creación de tareas ya mostró preview y confirmación correctos; no es necesario volver a crear la misma tarea.
+**Aclaración del diagnóstico:** `_remember_retrieval_week_scope()` recibe el `RetrievalPlan` original, cuyas solicitudes conservan `time_range` como objeto JSON; la normalización a texto ocurre dentro del validador/coordinador. Por eso la supuesta incompatibilidad de tipos señalada en el diagnóstico preliminar no era un defecto real y no se cambió esa función.
+
+**Validación pendiente:** los cambios de código y las nuevas pruebas están publicados, pero no se han ejecutado. El propietario debe actualizar Debian y ejecutar la suite focalizada de recuperación antes de repetir la sesión real con Gemma. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. PR #31 permanece abierto y en Draft; no integrar ni cambiar su estado sin autorización explícita.
+
+**Secuencia manual que debe verificarse:**
+
+1. «¿Qué eventos y tareas tengo para la próxima semana?»
+2. «¿Y la semana siguiente?» — debe conservar eventos y tareas y avanzar el periodo.
+3. «¿Y tareas?» — debe conservar la semana siguiente y solicitar solo tareas.
+
+También debe verificarse el seguimiento de categoría individual: consulta de eventos para esta semana, seguida de «¿Y tareas?» y «¿Y eventos?», conservando el mismo periodo en ambos turnos.
+
+---
 
 ---
 
