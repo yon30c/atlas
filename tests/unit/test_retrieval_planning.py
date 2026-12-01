@@ -380,8 +380,8 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         planner.plan("hola")
         system_prompt = provider.requests[0].messages[0].content
         self.assertIn("Do not include limit at the request-object level", system_prompt)
-        self.assertIn("Atlas applies a safe default limit", system_prompt)
-        self.assertIn("the request object has only the two keys capability and arguments", system_prompt)
+        self.assertIn("Atlas defaults limit to 20", system_prompt)
+        self.assertIn("The request object has only the two keys capability and arguments", system_prompt)
         self.assertIn('"arguments":{"time_range"', system_prompt)
         self.assertIn("CONVERSATIONAL CONTINUITY IS REQUIRED", system_prompt)
         self.assertIn("keep every record category requested by the previous read", system_prompt)
@@ -611,11 +611,20 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
                 self.calls.append((message, tuple(history)))
                 return self.results.pop(0)
 
+        class Resolver:
+            def resolve_date_range(self, expression):
+                if expression != "esta semana":
+                    raise AssertionError(f"unexpected period: {expression}")
+                return (
+                    datetime(2026, 11, 30, tzinfo=timezone.utc),
+                    datetime(2026, 12, 7, tzinfo=timezone.utc),
+                )
+
         manager = self.Manager()
         history = History()
         registry = build_operational_retrieval_registry(manager)
         coordinator = RetrievalCoordinator(
-            registry, RetrievalPolicy({"operational.read"}),
+            registry, RetrievalPolicy({"operational.read"}), date_resolver=Resolver(),
         )
         planner = SequencePlanner()
         legacy = self.FakeInterpreter(OperationalIntent("none"))
