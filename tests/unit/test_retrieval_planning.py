@@ -379,17 +379,19 @@ class OllamaRetrievalPlannerTests(unittest.TestCase):
         planner = OllamaRetrievalPlanner(provider, "gemma-test")
         planner.plan("hola")
         system_prompt = provider.requests[0].messages[0].content
-        self.assertIn("No incluyas limit en tus solicitudes", system_prompt)
-        self.assertIn("Atlas aplica un límite seguro predeterminado", system_prompt)
-        self.assertIn("nunca al mismo nivel que capability y arguments", system_prompt)
+        self.assertIn("Do not include limit at the request-object level", system_prompt)
+        self.assertIn("Atlas applies a safe default limit", system_prompt)
+        self.assertIn("the request object has only the two keys capability and arguments", system_prompt)
         self.assertIn('"arguments":{"time_range"', system_prompt)
-        self.assertIn("«La semana siguiente»", system_prompt)
-        self.assertIn('"retrieve", "clarify" o "no_retrieval"', system_prompt)
-        self.assertIn("No uses sinónimos", system_prompt)
+        self.assertIn("CONVERSATIONAL CONTINUITY IS REQUIRED", system_prompt)
+        self.assertIn("keep every record category requested by the previous read", system_prompt)
+        self.assertIn("keep the period from the most recent read", system_prompt)
+        self.assertIn('"retrieve", "clarify", or "no_retrieval"', system_prompt)
+        self.assertIn("Do not translate, rename, or modify them", system_prompt)
         self.assertNotIn('"limit":20', system_prompt)
-        self.assertIn("El objeto raíz DEBE contener SIEMPRE exactamente estas cuatro claves", system_prompt)
-        self.assertIn("clarification es obligatoria", system_prompt)
-        self.assertIn("null JSON", system_prompt)
+        self.assertIn("The root object MUST always contain exactly these four keys", system_prompt)
+        self.assertIn("clarification is mandatory", system_prompt)
+        self.assertIn("JSON null", system_prompt)
         self.assertIn('"clarification":null', system_prompt)
 
     def test_invalid_json_logs_safe_rejection_code(self):
@@ -575,120 +577,147 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
         self.assertIn("Factura", answer)
         self.assertEqual(legacy.calls, 0)
 
-    def test_kind_only_follow_up_inherits_last_explicit_week_without_planner(self):
+    def test_kind_only_follow_up_is_planned_by_gemma_with_inherited_week(self):
         class History:
+            def __init__(self):
+                self.messages = []
+
             def get_history(self, conversation_id):
-                return (
-                    ConversationMessage(
-                        ConversationMessageRole.USER,
-                        "¿Qué tareas tengo para esta semana?",
-                    ),
-                )
+                return tuple(self.messages)
 
             def append_turn(self, conversation_id, user_content, assistant_content):
-                pass
+                self.messages.extend((
+                    ConversationMessage(ConversationMessageRole.USER, user_content),
+                    ConversationMessage(ConversationMessageRole.ASSISTANT, assistant_content),
+                ))
 
-        class Resolver:
-            timezone_name = "America/Santo_Domingo"
+        week_plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "tasks.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "esta semana"},
+            }},
+        ]))
+        follow_up_plan = RetrievalPlan.from_json(plan_payload([
+            {"capability": "events.search", "arguments": {
+                "time_range": {"kind": "relative_expression", "text": "esta semana"},
+            }},
+        ]))
 
-            def resolve(self, expression):
-                raise AssertionError("not used")
+        class SequencePlanner:
+            def __init__(self):
+                self.results = [week_plan, follow_up_plan]
+                self.calls = []
 
-            def resolve_due_date(self, expression):
-                raise AssertionError("not used")
-
-            def resolve_date_range(self, expression):
-                return (
-                    datetime(2026, 11, 30, tzinfo=timezone.utc),
-                    datetime(2026, 12, 7, tzinfo=timezone.utc),
-                )
-
-        class NeverPlanner:
-            def plan(self, *args, **kwargs):
-                raise AssertionError("kind-only follow-up must be resolved deterministically")
+            def plan(self, message, *, history=(), available_capabilities=()):
+                self.calls.append((message, tuple(history)))
+                return self.results.pop(0)
 
         manager = self.Manager()
+        history = History()
         registry = build_operational_retrieval_registry(manager)
         coordinator = RetrievalCoordinator(
-            registry, RetrievalPolicy({"operational.read"}), date_resolver=Resolver(),
+            registry, RetrievalPolicy({"operational.read"}),
         )
+        planner = SequencePlanner()
+        legacy = self.FakeInterpreter(OperationalIntent("none"))
         assistant = ConsoleOperationalAssistant(
-            manager, self.FakeInterpreter(OperationalIntent("none")),
-            date_resolver=Resolver(),
-            conversation_history_store=History(),
+            manager, legacy,
+            conversation_history_store=history,
             conversation_id="test-conversation",
-            retrieval_planner=NeverPlanner(),
+            retrieval_planner=planner,
             retrieval_coordinator=coordinator,
         )
 
+        assistant.handle("¿Qué tareas tienes para esta semana?")
         answer = assistant.handle("¿Y eventos?")
 
         self.assertIn("Dentista", answer)
-        self.assertEqual(len(manager.calls), 1)
-        kind, status, start, end, _limit = manager.calls[0]
-        self.assertEqual((kind, status), ("event", "open"))
-        self.assertEqual(start, datetime(2026, 11, 30, tzinfo=timezone.utc))
-        self.assertEqual(end, datetime(2026, 12, 7, tzinfo=timezone.utc))
+        self.assertEqual(len(planner.calls), 2)
+        self.assertEqual(planner.calls[1][0], "¿Y eventos?")
+        self.assertTrue(any(
+            item["role"] == "user"
+            and item["content"] == "¿Qué tareas tienes para esta semana?"
+            for item in planner.calls[1][1]
+        ))
+        self.assertEqual(legacy.calls, 0)
+        self.assertEqual(len(manager.calls), 2)
+        for kind, status, start, end, _limit in manager.calls:
+            self.assertEqual(status, "open")
+            self.assertEqual(start, datetime(2026, 11, 30, tzinfo=timezone.utc))
+            self.assertEqual(end, datetime(2026, 12, 7, tzinfo=timezone.utc))
+        self.assertEqual(
+            tuple(call[0] for call in manager.calls), ("task", "event"),
+        )
 
-    def test_week_follow_up_after_combined_plan_advances_scope_without_planner(self):
+    def test_combined_follow_ups_are_all_planned_by_gemma_and_keep_scope(self):
+        class History:
+            def __init__(self):
+                self.messages = []
+
+            def get_history(self, conversation_id):
+                return tuple(self.messages)
+
+            def append_turn(self, conversation_id, user_content, assistant_content):
+                self.messages.extend((
+                    ConversationMessage(ConversationMessageRole.USER, user_content),
+                    ConversationMessage(ConversationMessageRole.ASSISTANT, assistant_content),
+                ))
+
+        def scoped_plan(capabilities, expression):
+            return RetrievalPlan.from_json(plan_payload([
+                {"capability": capability, "arguments": {
+                    "time_range": {
+                        "kind": "relative_expression", "text": expression,
+                    },
+                }}
+                for capability in capabilities
+            ]))
+
+        plans = [
+            scoped_plan(("events.search", "tasks.search"), "la próxima semana"),
+            scoped_plan(("events.search", "tasks.search"), "la semana siguiente"),
+            scoped_plan(("tasks.search",), "la semana siguiente"),
+        ]
+
+        class SequencePlanner:
+            def __init__(self):
+                self.results = list(plans)
+                self.calls = []
+
+            def plan(self, message, *, history=(), available_capabilities=()):
+                self.calls.append((message, tuple(history)))
+                return self.results.pop(0)
+
         class Resolver:
             timezone_name = "America/Santo_Domingo"
 
             def resolve(self, expression):
-                raise AssertionError("resolve() no se usa en esta prueba")
+                raise AssertionError("resolve() no se usa")
 
             def resolve_due_date(self, expression):
-                raise AssertionError("resolve_due_date() no se usa en esta prueba")
+                raise AssertionError("resolve_due_date() no se usa")
 
             def resolve_date_range(self, expression):
                 starts = {
                     "la próxima semana": datetime(2026, 12, 7, tzinfo=timezone.utc),
                     "la semana siguiente": datetime(2026, 12, 14, tzinfo=timezone.utc),
                 }
-                if expression not in starts:
-                    raise AssertionError(f"unexpected period: {expression}")
                 start = starts[expression]
                 return start, start + timedelta(days=7)
 
-        combined_plan = RetrievalPlan.from_json(plan_payload([
-            {
-                "capability": "events.search",
-                "arguments": {
-                    "time_range": {
-                        "kind": "relative_expression",
-                        "text": "la próxima semana",
-                    },
-                },
-            },
-            {
-                "capability": "tasks.search",
-                "arguments": {
-                    "time_range": {
-                        "kind": "relative_expression",
-                        "text": "la próxima semana",
-                    },
-                },
-            },
-        ]))
-
-        class SinglePlanPlanner:
-            def __init__(self):
-                self.calls = 0
-
-            def plan(self, message, *, history=(), available_capabilities=()):
-                self.calls += 1
-                return combined_plan
-
         manager = self.Manager()
+        history = History()
         resolver = Resolver()
         registry = build_operational_retrieval_registry(manager)
         coordinator = RetrievalCoordinator(
             registry, RetrievalPolicy({"operational.read"}), date_resolver=resolver,
         )
-        planner = SinglePlanPlanner()
+        planner = SequencePlanner()
+        legacy = self.FakeInterpreter(OperationalIntent("none"))
         assistant = ConsoleOperationalAssistant(
-            manager, self.FakeInterpreter(OperationalIntent("none")),
+            manager, legacy,
             date_resolver=resolver,
+            conversation_history_store=history,
+            conversation_id="test-conversation",
             retrieval_planner=planner,
             retrieval_coordinator=coordinator,
         )
@@ -698,30 +727,33 @@ class ConsoleRetrievalIntegrationTests(unittest.TestCase):
         answer = assistant.handle("¿Y tareas?")
 
         self.assertIn("Factura", answer)
-        self.assertEqual(planner.calls, 1)
+        self.assertEqual(len(planner.calls), 3)
+        self.assertEqual(
+            tuple(call[0] for call in planner.calls),
+            (
+                "¿Qué eventos y tareas tengo para la próxima semana?",
+                "¿Y la semana siguiente?",
+                "¿Y tareas?",
+            ),
+        )
+        self.assertTrue(any(
+            item["role"] == "user" and item["content"] == "¿Y la semana siguiente?"
+            for item in planner.calls[2][1]
+        ))
+        self.assertEqual(legacy.calls, 0)
         self.assertEqual(
             [(call[0], call[2], call[3]) for call in manager.calls],
             [
-                (
-                    "event",
-                    datetime(2026, 12, 7, tzinfo=timezone.utc),
-                    datetime(2026, 12, 14, tzinfo=timezone.utc),
-                ),
-                (
-                    "task",
-                    datetime(2026, 12, 7, tzinfo=timezone.utc),
-                    datetime(2026, 12, 14, tzinfo=timezone.utc),
-                ),
-                (
-                    "event",
-                    datetime(2026, 12, 14, tzinfo=timezone.utc),
-                    datetime(2026, 12, 21, tzinfo=timezone.utc),
-                ),
-                (
-                    "task",
-                    datetime(2026, 12, 14, tzinfo=timezone.utc),
-                    datetime(2026, 12, 21, tzinfo=timezone.utc),
-                ),
+                ("event", datetime(2026, 12, 7, tzinfo=timezone.utc),
+                 datetime(2026, 12, 14, tzinfo=timezone.utc)),
+                ("task", datetime(2026, 12, 7, tzinfo=timezone.utc),
+                 datetime(2026, 12, 14, tzinfo=timezone.utc)),
+                ("event", datetime(2026, 12, 14, tzinfo=timezone.utc),
+                 datetime(2026, 12, 21, tzinfo=timezone.utc)),
+                ("task", datetime(2026, 12, 14, tzinfo=timezone.utc),
+                 datetime(2026, 12, 21, tzinfo=timezone.utc)),
+                ("task", datetime(2026, 12, 14, tzinfo=timezone.utc),
+                 datetime(2026, 12, 21, tzinfo=timezone.utc)),
             ],
         )
 
