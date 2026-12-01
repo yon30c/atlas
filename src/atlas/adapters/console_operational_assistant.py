@@ -375,7 +375,10 @@ class ConsoleOperationalAssistant:
         # Follow-ups that only change the record kind (for example, "¿y eventos?")
         # inherit the last explicit temporal scope deterministically in Atlas.
         # Do not ask Gemma to reconstruct this small, already-resolved transition.
-        if self._follow_up_kind(content) is not None and self._query_context() is not None:
+        if (
+            self._follow_up_kind(content) is not None
+            or self._follow_up_week_query(content) is not None
+        ) and self._query_context() is not None:
             return None
         candidate = (
             any(hint in normalized for hint in self._OPERATIONAL_HINTS)
