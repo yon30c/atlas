@@ -1055,3 +1055,26 @@ La inspección de `ConsoleOperationalAssistant` identificó la causa: al complet
 **Validación pendiente:** el código y la prueba están publicados, pero el propietario aún debe ejecutar la suite focalizada en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub. No declarar corregido el comportamiento hasta recibir el resultado local.
 
 **Siguiente paso:** actualizar Debian y ejecutar `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v`; después repetir la secuencia conversacional y comprobar que «¿Y tareas?» mantenga el periodo de la semana siguiente.
+
+
+## Validación local de continuidad entre periodo y categoría — 2026-11-30
+
+El propietario ejecutó en Debian la suite focalizada de recuperación y reportó:
+
+```
+Ran 39 tests in 0.007s
+
+OK
+```
+
+Después inició Atlas con `ATLAS_TIMEZONE=America/Santo_Domingo` y probó esta secuencia real con Gemma:
+
+1. «¿Qué eventos tengo para esta semana?» → Atlas recuperó la cita en el dentista del jueves 3 de diciembre de 2026 a las 10:00 a. m.
+2. «¿Y la semana siguiente?» → Atlas indicó que no había eventos ni tareas registradas para ese periodo.
+3. «¿Y tareas?» → Atlas indicó que no había tareas programadas para la próxima semana.
+
+La tercera respuesta conserva el periodo introducido en la segunda consulta y cambia únicamente la categoría consultada. En particular, no recupera «pagar la factura», cuyo vencimiento corresponde al 1 de diciembre y queda fuera de la semana siguiente. Esto confirma la corrección de continuidad temporal en la interacción real con Gemma, además de la regresión unitaria.
+
+**Alcance:** 39 pruebas focalizadas y esta secuencia conversacional concreta fueron reportadas como satisfactorias por el propietario. No equivale a validar todas las formulaciones posibles ni la suite completa. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** continuar la validación conversacional con variaciones de seguimiento y consultas combinadas, manteniendo el catálogo read-only limitado a `events.search` y `tasks.search`. No ampliar capacidades hasta completar esa evaluación.
