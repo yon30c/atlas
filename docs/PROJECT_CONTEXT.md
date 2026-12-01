@@ -24,8 +24,6 @@ También debe verificarse el seguimiento de categoría individual: consulta de e
 
 ---
 
----
-
 # Atlas — contexto operativo del proyecto
 
 ## Estado de la validación conversacional del Intent Planner y correcciones — 2026-11-30
