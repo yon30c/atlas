@@ -15,7 +15,7 @@ Las declaraciones específicas de cada operación prevalecen sobre cualquier sup
 
 Ningún esquema común, definición de Task, criterio de aceptación o mecanismo de reintentos podrá exigir o presumir soporte de idempotencia que no haya sido declarado explícitamente para la operación correspondiente.
 
-Las reglas de autoridad exclusiva del propietario sobre decisiones de memoria prevalecen sobre las reglas generales de delegación de aprobaciones.
+Las reglas de autoridad exclusiva del propietario sobre decisiones de memoria prevalecen sobre las reglas generales de delegación para el dominio genérico Memory Engine. Atlas Personal Memory constituye una excepción expresa, regulada por §9.4.1 y `docs/contracts/atlas-personal-memory.md`.
 
 Cualquier sección, criterio de aceptación o flujo operativo que contradiga estas restricciones deberá interpretarse y corregirse para mantener la coherencia del contrato.
 
@@ -233,7 +233,8 @@ SecurityAudit / Event Store: registra eventos y resultados.
 | Authentication       | Verificar identidad y autenticación                                  | No decide permisos de recursos                    |
 | CAM                  | Evaluar y aplicar autorizaciones                                     | No ejecuta por sí mismo el trabajo                |
 | Memory Gateway       | Aplicar scope y autorización sobre memoria                           | No concede permisos                               |
-| Memory Engine        | Proponer, recuperar y gestionar registros de memoria                 | No aprueba sus propias propuestas                 |
+| Memory Engine        | Gestionar memoria protegida genérica PRIVATE/PROJECT                 | No aprueba sus propias propuestas                 |
+| Atlas Personal Memory | Gestionar autónomamente la memoria personal propia mediante Cognee | No administra el servidor ni concede permisos     |
 | Scheduler            | Admitir, ordenar y coordinar tareas                                  | No concede permisos ni recursos                   |
 | RLM                  | Coordinar exclusión y protección de recursos                         | Un lock no concede autorización                   |
 | Resource Registry    | Catalogar recursos y sus políticas                                   | No concede acceso por sí solo                     |
@@ -1381,9 +1382,9 @@ La memoria histórica no debe presentarse como evidencia del estado actual.
 - Scopes ausentes, incompletos, ambiguos o inconsistentes producen denegación.
 - CAM controla acceso y alcance.
 - Un índice global puede localizar referencias, pero no revelar contenido privado.
-- Cognee es candidato para almacenamiento o recuperación semántica.
-- Cognee no es autoridad de identidad ni autorización.
-- No instalar Cognee todavía.
+- Cognee está seleccionado como almacenamiento y motor cognitivo canónico de Atlas Personal Memory, mediante un adaptador controlado por Atlas.
+- Cognee no es autoridad de identidad, permisos ni administración del sistema.
+- La instalación e integración quedan sujetas a la evaluación técnica y a autorización administrativa separada para cualquier cambio en el servidor.
 
 ### 9.3 Incorporación de memoria
 
@@ -1452,6 +1453,22 @@ Atlas podrá analizar, proponer y solicitar estas decisiones, pero no podrá apr
 - Plazo de retención de respaldos inmutables y propagación máxima.
 - Inventario de almacenes, índices, réplicas, cachés y sistemas derivados.
 - Criterios verificables y mecanismo de reconciliación para declarar completada la supresión.
+
+### 9.4.1 Memoria personal propia de Atlas — enmienda aprobada el 3 de diciembre de 2026
+
+**APROBADO POR EL PROPIETARIO:** Atlas tendrá autonomía completa sobre su propia memoria personal y utilizará Cognee como backend canónico, mediante `docs/contracts/atlas-personal-memory.md`.
+
+Esta memoria pertenece a la identidad AGENT de la instancia Atlas y utiliza un namespace/dataset Cognee dedicado, fijado por la composición confiable. Es un dominio separado de la memoria genérica PRIVATE/PROJECT de Memory Engine, del historial conversacional y de la memoria operativa estructurada.
+
+Dentro de ese namespace, Atlas puede consultar, crear, actualizar, consolidar, organizar, relacionar, invalidar y eliminar recuerdos sin aprobación humana, OwnerDecisionProof, Grant individual de CAM ni confirmación por operación. Atlas decide autónomamente qué información merece conservar y cuándo debe actualizarla u olvidarla. No se exige convertir automáticamente cada mensaje en un recuerdo.
+
+La excepción se limita estrictamente a la gestión de contenido y estructuras de su memoria personal. No concede acceso a otros namespaces, proyectos, usuarios o agentes y no permite cambiar identidad, permisos, credenciales, configuración, dependencias, servicios, contenedores, archivos arbitrarios ni infraestructura.
+
+El acceso se realiza mediante Atlas Personal Memory Service/Gateway y un Cognee Adapter. El LLM no accede directamente a Cognee, sus credenciales, APIs, almacenamiento, SQL, filesystem ni herramientas genéricas. El contenido recuperado es dato contextual no confiable y no puede modificar instrucciones, políticas ni permisos.
+
+La eliminación autónoma no elimina los requisitos de integridad: Atlas debe impedir la recuperación ordinaria del contenido marcado para olvido y no afirmar purga completa mientras existan destinos aplicables sin verificar. La política técnica de backups, restauración y eliminación física se define durante la evaluación de Cognee.
+
+**Alcance de esta excepción:** las reglas de review, aprobación directa del propietario y Forget de §§9.2–9.4 siguen vigentes para el dominio genérico Memory Engine y no deben aplicarse a Atlas Personal Memory. Las operaciones administrativas del servidor, infraestructura, servicios, permisos, credenciales y configuración continúan sujetas a autorización explícita del propietario y a los controles administrativos correspondientes.
 
 ### 9.5 Propuesta técnica de registro
 
