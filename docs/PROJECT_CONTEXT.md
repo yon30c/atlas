@@ -1,20 +1,19 @@
-## Decisión vigente — runtime del asistente centrado en el modelo (2026-12-03)
+## Decisión vigente — contrato semántico del Model Runtime (2026-12-03)
 
-El propietario aprobó que el modelo local sea el cerebro de Atlas: comprende, razona, decide qué hacer, planifica, selecciona e invoca capacidades disponibles, interpreta los resultados y decide autónomamente el siguiente paso. Atlas proporciona el runtime, el contexto, el catálogo y executor de capacidades, servicios de dominio, identidad, autoridad, políticas, memoria y trazabilidad.
+El propietario aprobó avanzar con el diseño del contrato semántico del runtime. La propuesta versionada `atlas-model-interaction/1` está documentada en `docs/contracts/model-interaction-atlas-model-interaction-1.md`.
 
-Toda solicitud de lenguaje natural debe recorrer un único ciclo central de razonamiento y acción. No se mantendrán dos asistentes independientes (conversacional y operacional) ni intérpretes por dominio que sustituyan la decisión semántica del modelo. El ciclo permite responder directamente, pedir aclaraciones, invocar una o varias capacidades, recibir resultados y continuar de forma iterativa bajo límites técnicos.
+Estructuras: `ModelTurnRequest`, `ModelDecision`, `CapabilityCall`, `CapabilityResult`, `ModelMessage` y `CapabilityDescriptor`. El modelo devuelve exactamente una modalidad: `final`, `clarification` o `invoke`. Las invocaciones identifican capacidad, versión, argumentos y `call_id`; Atlas genera el `invocation_id` interno. Los resultados distinguen `success`, `rejected`, `approval_required`, `error`, `partial` y `uncertain`.
 
-La decisión del modelo sobre qué hacer se separa de la autoridad de Atlas para permitir la ejecución. El modelo no puede inventar capacidades, cambiar contratos, elegir identidades/namespaces, concederse permisos, modificar políticas ni ejecutar shell, SQL arbitrario o comandos genéricos. Atlas valida cada invocación en una frontera confiable y ejecuta únicamente capacidades registradas, tipadas y autorizadas. Las operaciones ordinarias permitidas son autónomas por defecto; las destructivas o de alto impacto requieren autorización humana explícita.
+El contrato establece lotes independientes y ordenados, referencias canónicas opacas de recursos, claves de idempotencia generadas por Atlas, reconciliación antes de reintentar escrituras inciertas, aclaraciones y aprobaciones como flujos distintos, límites del runtime y trazabilidad. El modelo decide semánticamente; Atlas conserva identidad, autoridad, catálogo, política, validación y ejecución.
 
-Atlas Personal Memory conserva su excepción aprobada: el modelo decide qué recordar, actualizar, organizar, consolidar y olvidar dentro del namespace personal fijo de la identidad AGENT, sin aprobación ni confirmación por operación. Cognee es el backend canónico seleccionado, aún pendiente de instalación e integración. Esta autonomía no incluye administración de Cognee ni del servidor.
+**Estado:** diseño semántico documentado y aprobado como base de trabajo; no implementado. No se modificó código ni se ejecutaron pruebas, compilaciones o workflows desde GitHub.
 
-**Estado:** dirección arquitectónica documentada y aprobada; implementación del Model Runtime único y tool calling general pendientes. La consola/Ollama, AtlasCore y ConsoleOperationalAssistant siguen teniendo las limitaciones descritas en la documentación vigente. No se modificó código ni se ejecutaron pruebas, compilaciones o workflows desde GitHub.
+**Siguiente paso:** definir el contrato neutral del puerto LLM y la normalización de respuestas/errores del proveedor. Después se comprobará la compatibilidad real de Ollama/Gemma. No elegir todavía un formato específico del proveedor.
 
-**Siguiente paso único:** completar la inspección focalizada de ConsoleOperationalAssistant y sus dependencias para elaborar el mapa de responsabilidades y la transición al runtime único, sin modificar código hasta cerrar el análisis.
-
-Documento de diseño: [docs/design/model-centric-assistant-runtime.md](design/model-centric-assistant-runtime.md). Se complementa con el [contrato de Atlas Personal Memory](contracts/atlas-personal-memory.md) y el [diseño de integración del asistente personal](design/personal-assistant-memory-integration.md).
+Documento: [contrato semántico del Model Runtime](contracts/model-interaction-atlas-model-interaction-1.md).
 
 ---
+
 
 ## Decisión vigente — autonomía de Atlas Personal Memory con Cognee (2026-12-03)
 
