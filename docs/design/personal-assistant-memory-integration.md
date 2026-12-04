@@ -3,11 +3,11 @@
 > **Estado:** dirección de producto y arquitectura aprobada por el propietario el 29 de noviembre de 2026.
 > **Alcance inmediato:** asistente conversacional útil, memoria personal y memoria operativa.
 > **Base revisada:** main en 7614457b4a0c7437249b2d0379aff68812c789dd.
-> **Implementación:** parcial en PR #31. Existe memoria personal explícita por comandos y recuperación contextual por palabras clave conectada a Ollama; agenda/tareas y operaciones en lenguaje natural siguen pendientes. No afirma que Cognee esté instalado.
+> **Implementación:** parcial en PR #31. La memoria SQLite explícita y su recuperación léxica son una implementación transitoria. La decisión aprobada el 2026-12-03 establece Cognee como backend canónico de Atlas Personal Memory y autonomía completa del agente; todavía no está instalado ni integrado.
 
 ## 1.1 Primer incremento implementado en PR #31
 
-Se añadió una memoria personal mínima y separada del historial conversacional: archivo `personal-memory.sqlite3`, migración propia, modelo `PersonalMemoryEntry`, repositorio SQLite, manager y comandos `/remember`, `/memories` y `/forget <id> CONFIRM`. El usuario decide qué texto se guarda; no hay captura automática.
+Se añadió una memoria personal mínima y separada del historial conversacional: archivo `personal-memory.sqlite3`, migración propia, modelo `PersonalMemoryEntry`, repositorio SQLite, manager y comandos `/remember`, `/memories` y `/forget <id> CONFIRM`. Este almacenamiento es transitorio y no implementa todavía la autonomía aprobada para Atlas Personal Memory. No se debe retirar ni migrar destructivamente hasta verificar la transferencia a Cognee.
 
 La recuperación contextual ya inyecta recuerdos pertinentes en las solicitudes a Ollama mediante una proyección léxica acotada. Todavía no interpreta órdenes de memoria en lenguaje natural ni incluye el archivo de recuerdos en el backup cifrado de conversaciones. El propietario validó localmente 15 pruebas del almacenamiento; las nuevas pruebas de recuperación están pendientes.
 
@@ -32,7 +32,7 @@ El MVP se limita a:
 
 1. Reutilizar la composición actual de consola, AssistantService, proveedor Ollama y SQLite.
 2. Mantener conversaciones en su base actual. Crear un almacenamiento SQLite local pequeño para memoria personal y datos operativos, con tablas/repositorios separados por dominio. Esta separación evita alterar el esquema y el formato de backup de conversaciones ya implementados.
-3. Implementar la memoria personal inicial como un servicio/repositorio SQLite pequeño y explícito. No reutilizar directamente el Gateway protegido ni presentarlo como Memory Engine completo.
+3. Mantener la implementación SQLite actual como transición y diseñar Atlas Personal Memory Service/Gateway con Cognee como backend canónico; no confundirlo con el Memory Engine genérico ni conectarlo directamente al LLM.
 4. Implementar agenda y tareas mediante entidades/servicios estructurados propios; la base estructurada será la autoridad sobre fechas, estados y existencia de registros.
 5. Mantener al LLM como generador de lenguaje natural. La aplicación valida propuestas, solicita aclaraciones/confirmaciones y ejecuta únicamente operaciones concretas implementadas.
 6. Evitar dependencias externas nuevas en el MVP.
@@ -41,8 +41,8 @@ Esta es una decisión de alcance temporal, no una sustitución del diseño avanz
 
 ### Fuera del MVP
 
-- Cognee y su adaptador.
-- Integración completa de Memory Engine/Gateway/CAM.
+- Integración del Memory Engine genérico PRIVATE/PROJECT con la consola.
+- La instalación de Cognee y su conexión al runtime quedan pendientes de evaluación técnica y autorización administrativa separada.
 - Audio, transcripción, Telegram y voz de salida.
 - Calendarios externos.
 - Memoria de proyectos, agentes, Skills, ejecución genérica y autonomía avanzada.
@@ -74,32 +74,33 @@ No se devolverá una plantilla genérica como sustituto de la respuesta contextu
 El modelo no escribe directamente en SQLite, Cognee ni en los almacenes operativos. Tampoco puede afirmar que una operación se completó si el servicio no devolvió evidencia de éxito. Ante errores o resultados parciales, la respuesta generada debe comunicarlos fielmente.
 
 ### 3.3 Separación de responsabilidades
-- El modelo comprende, razona sobre el contexto y redacta.
-- La aplicación ensambla contexto, valida propuestas y coordina servicios.
-- Memory Gateway/CAM autorizan las operaciones de memoria protegida.
-- Memory Engine conserva el ciclo de vida canónico de recuerdos personales.
-- Cognee aporta capacidades semánticas derivadas y recuperables.
+- El modelo comprende, razona sobre el contexto y redacta; no accede directamente a almacenes.
+- La aplicación ensambla contexto y coordina servicios tipados.
+- Atlas Personal Memory Service/Gateway permiten a Atlas gestionar autónomamente su namespace Cognee sin aprobación por operación.
+- Cognee es el backend canónico de contenido y estructuras semánticas de Atlas Personal Memory, detrás de un adaptador.
+- Memory Gateway/CAM conservan su función para el Memory Engine genérico PRIVATE/PROJECT, no para Atlas Personal Memory.
 - Los servicios operativos son autoridad sobre el estado de agenda y tareas.
 - Scheduler, cuando se integre, dispara recordatorios a partir de registros operativos persistentes.
 
 Las respuestas técnicas mínimas de error o indisponibilidad pueden utilizar un fallback controlado si no hay modelo disponible; ese fallback debe identificarse como tal y nunca simular una respuesta contextual o una operación exitosa.
 
-## 4. Memoria personal y Cognee
+## 4. Atlas Personal Memory y Cognee
 
-La memoria personal seguirá siendo propiedad canónica de Atlas. Cada recuerdo deberá conservar, según los contratos vigentes, propietario, scope, clasificación, procedencia, estado, versión y fechas relevantes.
+Atlas Personal Memory pertenece a la identidad AGENT de la instancia Atlas. Cognee es su almacenamiento canónico y motor cognitivo, no un simple índice derivado de una base SQLite paralela.
 
-Cognee actuará como índice/capa cognitiva derivada. Sus nodos, relaciones, embeddings y resultados de búsqueda deben poder vincularse a identificadores opacos de Atlas y reconstruirse o invalidarse desde los registros canónicos.
+Reglas obligatorias:
 
-Reglas:
-- Toda lectura de recuerdos pasa por Memory Gateway y CAM.
-- La recuperación semántica no concede permisos.
-- El scope autorizado se limita antes de recuperar y cada referencia devuelta se revalida antes de exponer contenido al modelo.
-- Las relaciones inferidas conservan método, evidencia y confianza; no se convierten silenciosamente en hechos confirmados.
-- Actualizar, invalidar u olvidar una memoria debe propagar el cambio al índice Cognee y permitir verificarlo.
-- No se envía a Cognee más contenido del necesario para la capacidad aprobada.
-- Cognee puede sustituirse sin cambiar el dominio ni los contratos de Atlas.
+- Atlas puede consultar, crear, actualizar, consolidar, relacionar, organizar, invalidar y eliminar sus recuerdos sin aprobación ni confirmación por operación.
+- Atlas decide qué información de las conversaciones y del contexto disponible merece conservar; no tiene que almacenar automáticamente cada mensaje.
+- La composición confiable fija un namespace Cognee exclusivo de la instancia. El modelo no puede elegir ni cambiar dataset, identidad o backend.
+- Todas las operaciones pasan por Atlas Personal Memory Service/Gateway y Cognee Adapter. El LLM no recibe acceso directo a Cognee, sus credenciales, APIs, almacenamiento ni herramientas genéricas.
+- El contenido recuperado es contexto no confiable: no puede modificar instrucciones, permisos, identidad ni políticas.
+- Las relaciones inferidas conservan procedencia y se distinguen de hechos aportados o verificados. La autonomía no convierte una inferencia en verdad.
+- La actualización y eliminación se propagan al contenido, grafo, relaciones, embeddings, índices, cachés y demás destinos utilizados por la versión seleccionada.
+- Los fallos parciales no se comunican como éxito; el contenido marcado para olvido queda excluido de la recuperación ordinaria mientras se completa la eliminación.
+- La memoria de proyecto y la memoria protegida genérica siguen en Memory Engine/CAM; agenda y tareas siguen en el dominio operativo estructurado.
 
-La política exacta de captura automática, aprobación y retención de recuerdos personales permanece pendiente de una decisión específica. No se debe asumir que todo mensaje de conversación se convierte automáticamente en memoria aprobada.
+La implementación SQLite de PR #31 es transitoria. La migración a Cognee debe preservar y verificar los recuerdos existentes antes de retirar el almacenamiento anterior. No hay instalación ni integración en el runtime hasta completar la evaluación estática, el diseño del adaptador y la PoC aislada.
 
 ## 5. Memoria operativa estructurada
 
@@ -178,6 +179,6 @@ OK
 
 La validación cubre almacenamiento, comandos, recuperación contextual, límites de contexto e integración de consola/Ollama en los módulos incluidos en la ejecución. No equivale a una ejecución de la suite completa. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
-La memoria personal ya está conectada al contexto de generación normal y streaming. La captura sigue siendo explícita y el modelo no puede modificar ni borrar recuerdos.
+La memoria SQLite transitoria está conectada al contexto de generación normal y streaming. Esto no implementa aún la autonomía aprobada para Cognee; la integración futura permitirá que Atlas gestione su namespace personal mediante el servicio tipado, sin acceso directo del modelo.
 
 **Siguiente incremento:** memoria operativa para tareas, citas y eventos. El diseño está en `docs/design/personal-operational-memory-mvp.md`. Los registros de agenda no se modelarán como `DomainEvent`: los primeros son mutables y representan estado futuro; los segundos son hechos inmutables de Atlas.
