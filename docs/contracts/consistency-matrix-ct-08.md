@@ -214,18 +214,20 @@ CT-03 es el catálogo normativo de errores conocido del núcleo. Proactivity uti
 - Una reevaluación interrumpida o con resultado incierto conserva ese resultado como indeterminado; no se convierte en una conclusión de ausencia.
 - Los mecanismos, límites y políticas técnicas de reintento continúan sujetos a CT-03 y a la especificación de implementación correspondiente.
 
-### R08-10. Memoria protegida
+### R08-10. Memoria protegida del Memory Engine genérico
 
-Se confirma que CT-05 gobierna el acceso a memoria desde todos los componentes, incluidos Watchers y Proactivity:
+Esta resolución gobierna los recursos PRIVATE/PROJECT de Memory Engine definidos por CT-05. No gobierna Atlas Personal Memory, que pertenece a la identidad AGENT y se administra autónomamente mediante Cognee conforme a `docs/contracts/atlas-personal-memory.md`.
+
+Se confirma que CT-05 gobierna el acceso a memoria protegida genérica desde todos los componentes, incluidos Watchers y Proactivity:
 
 - Toda lectura protegida pasa por MemoryGateway y CAM.
 - PRIVATE y PROJECT no se cruzan implícitamente.
 - PROJECT exige `project_id` explícito, válido y coincidente.
 - CAM evalúa el recurso concreto y la operación.
 - Una referencia de evidencia o identificador conocido no concede acceso.
-- Aprobación, rechazo y olvido permanecen bajo autoridad exclusiva y no delegable del propietario.
+- Aprobación, rechazo y olvido de recursos del Memory Engine genérico permanecen bajo autoridad exclusiva y no delegable del propietario.
 
-Proactivity puede referenciar memoria como evidencia solo después de obtenerla por la ruta autorizada. No puede aprobar, rechazar, versionar, suprimir ni olvidar memorias.
+Proactivity puede referenciar memoria genérica como evidencia solo después de obtenerla por la ruta autorizada. No puede aprobar, rechazar, versionar, suprimir ni olvidar recursos del Memory Engine. Atlas Personal Memory es gestionada por el servicio autónomo de Atlas; esta excepción no concede a Proactivity ni a Watchers autoridad mutadora propia.
 
 ### R08-11. Separación entre eventos y SecurityAudit
 

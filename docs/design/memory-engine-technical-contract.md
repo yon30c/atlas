@@ -1,5 +1,7 @@
 # Memory Engine — contrato técnico e invariantes
 
+> **Límite de alcance:** este documento especifica el Memory Engine genérico para memorias PRIVATE/PROJECT. No gobierna Atlas Personal Memory ni Cognee; esa memoria AGENT-owned y autónoma se rige por `docs/contracts/atlas-personal-memory.md`. Las reglas de aprobación directa del propietario y CAM de este documento siguen vigentes para el dominio genérico.
+
 **Decisión de arquitectura — 13 de noviembre de 2026:** Trust Anchor externo es opcional y su implementación queda postergada hasta la etapa final de Atlas. El perfil local no demuestra anti-rollback frente a una restauración coherente del conjunto local. Por tanto, la garantía MEM-14 de no reaparición sigue siendo normativa, pero una restauración que pueda reintroducir datos anteriores a un Forget no puede habilitarse sin una fuente independiente de supresión/continuidad o reconciliación explícita aprobada.
 
 **Estado:** diseño técnico consolidado; decisiones de dominio detalladas en DM-01 (`docs/design/domain-model-specification-dm-01.md`). Parámetros de infraestructura, autenticación y operación de supresión permanecen pendientes.  

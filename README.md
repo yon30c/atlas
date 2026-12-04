@@ -13,9 +13,9 @@ La visión de Atlas se apoya en estos principios:
 - **Portabilidad:** evitar que los dominios dependan innecesariamente de un proveedor o infraestructura concreta.
 - **Control humano:** las decisiones sensibles y no delegables permanecen bajo control del propietario.
 
-La autonomía de Atlas no equivale a autoridad. Comprender una solicitud, generar una respuesta o proponer un plan no autoriza ni ejecuta una operación.
+La autonomía de Atlas no equivale a autoridad. El modelo es el cerebro que decide qué hacer y qué capacidades solicitar; esa decisión no concede permisos ni ejecuta por sí sola una operación. Atlas valida cada invocación y ejecuta únicamente capacidades tipadas y autorizadas.
 
-> **Corte documental:** 21 de noviembre de 2026. PR #28 fue integrado en `main` mediante el merge commit `74fcc6461c3ad8b802ef765b9d1e8aa478dcc552`. El propietario validó esa base con **1,590 pruebas — OK (1 skipped)** en 34.895 s. Posteriormente, PR #29 fue validado localmente en Debian 13 sobre el HEAD exacto `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`: probe systemd user-manager `PASS` y suite completa **1,590 pruebas — OK (1 skipped)** en 34.753 s. La evidencia del PR no demuestra system-manager, separación de privilegios ni despliegue. El listener persistente continúa sin implementar; la activación systemd sobre filesystem permanece suspendida por la colisión de ruta observada. PR #29 fue integrado en `main` mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`. Este README distingue implementación, validación local comunicada y capacidades no habilitadas. Un contrato, puerto, modelo o reducer no demuestra por sí solo que una capacidad esté habilitada en un runtime completo.
+> **Corte documental:** 29 de noviembre de 2026. PR #28 fue integrado en `main` mediante el merge commit `74fcc6461c3ad8b802ef765b9d1e8aa478dcc552`. El propietario validó esa base con **1,590 pruebas — OK (1 skipped)** en 34.895 s. Posteriormente, PR #29 fue validado localmente en Debian 13 sobre el HEAD exacto `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`: probe systemd user-manager `PASS` y suite completa **1,590 pruebas — OK (1 skipped)** en 34.753 s. La evidencia del PR no demuestra system-manager, separación de privilegios ni despliegue. El listener persistente continúa sin implementar; la activación systemd sobre filesystem permanece suspendida por la colisión de ruta observada. PR #29 fue integrado en `main` mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`. Este README distingue implementación, validación local comunicada y capacidades no habilitadas. Un contrato, puerto, modelo o reducer no demuestra por sí solo que una capacidad esté habilitada en un runtime completo.
 
 ## Estado general del desarrollo
 
@@ -33,24 +33,43 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Delegación AGENT | **Identidad, binding, delegación del propietario, evidencia verificada y renovación delegada implementados; runtime AGENT no habilitado** |
 | Project/Environment y Workspace | **Persistencia canónica, asociación lifecycle, registro Workspace y gate CAM read-only implementados; integración con consola pendiente** |
 | Autoridad administrativa local IPC (`atlas-admin/1`) | **Contrato de siete operaciones y prototipo de `authority.ping`; seis operaciones no implementadas y denegadas. Listener persistente y despliegue no aprobados** |
-| Memory Engine | **Dominio, Gateway, consistencia, journal, recuperación local y reducers implementados parcialmente** |
+| Memoria personal transitoria | **PR #31: SQLite local, comandos explícitos y recuperación léxica; pendiente migración verificada a Cognee** |
+| Atlas Personal Memory | **Contrato autónomo aprobado (2026-12-03); Cognee seleccionado como backend canónico; adaptador e integración pendientes** |
+| Memory Engine avanzado | **Dominio, Gateway, consistencia, journal, recuperación local y reducers implementados parcialmente** |
 | Persistencia durable del contenido Memory | **Pendiente** |
 | Forget de extremo a extremo | **Modelos y reducer implementados; adaptadores y ejecución completa pendientes** |
 | Recovery Gate | **Adaptador SQLite gate-only implementado; autoridad protegida completa pendiente** |
 | Project Manager y ciclo de vida operativo de proyectos | **Pendiente** |
 | Skills Manager e instalación controlada de Skills | **Pendiente** |
-| Agentes, Scheduler y ejecución de tareas | **Pendiente** |
+| Tareas y eventos personales MVP | **PR #31: SQLite V2, comandos explícitos, creación/consulta natural por día/semana y finalización natural validada (133 pruebas OK); cancelación natural de tareas implementada y validada localmente (59 pruebas operativas + 14 de composición, OK)** |
+| Agentes, Scheduler y ejecución de tareas automatizadas | **Pendiente; no hay notificaciones ni scheduler** |
 | Aprobaciones, notificaciones y event collector completos | **Pendientes** |
 | Runtime integrado de extremo a extremo | **Pendiente** |
 | Memory Engine como producto/paquete independiente | **Diseño parcialmente desacoplado; independencia ejecutable no demostrada** |
+
+## Dirección arquitectónica vigente: asistente centrado en el modelo
+
+El propietario aprobó que el modelo local sea el cerebro de Atlas: comprende, razona, decide qué hacer, planifica, selecciona e invoca capacidades, evalúa sus resultados y decide el siguiente paso. Todas las solicitudes naturales deben recorrer un único ciclo central, sin separar un asistente conversacional de otro operacional. Atlas proporciona contexto, runtime, catálogo y ejecución tipada, identidad, autoridad, políticas, memoria y trazabilidad. El modelo dirige el trabajo, pero no se concede permisos ni puede eludir políticas.
+
+Las operaciones ordinarias permitidas serán autónomas por defecto; las destructivas o de alto impacto requerirán autorización humana explícita. Atlas Personal Memory conserva autonomía completa dentro del namespace personal fijo de su identidad AGENT: el modelo decide qué recordar y qué olvidar. Cognee es el backend canónico seleccionado, pero aún no está instalado ni integrado. Esta autonomía no incluye administración de Cognee ni del servidor.
+
+La implementación actual sigue siendo parcial: PR #31 contiene la memoria SQLite transitoria, capacidades limitadas de tareas/eventos e Intent Planner de lectura; no existe todavía un runtime general de tool calling. Las escrituras y la recuperación mantienen sus flujos actuales hasta que el nuevo runtime se implemente y valide. No se retira código existente sin inspección.
+
+Diseño aprobado: [runtime del asistente centrado en el modelo](docs/design/model-centric-assistant-runtime.md). Se complementa con el [contrato de Atlas Personal Memory](docs/contracts/atlas-personal-memory.md) y el [diseño de integración del asistente personal](docs/design/personal-assistant-memory-integration.md).
 
 ## Desarrollo actual: autoridad, identidad y delegación
 
 La consola local y las conversaciones persistentes siguen siendo funcionales. El desarrollo de autoridad incluye autenticación nativa, identidad verificada USER/AGENT, delegaciones del propietario, renovación delegada bajo CAM, lifecycle de asociaciones Project–Environment y el protocolo IPC administrativo local `atlas-admin/1`. En el IPC, el contrato normativo ya define siete operaciones y el prototipo implementa únicamente `authority.ping`; las otras seis siguen sin implementar y denegadas. El contrato IPC revisión 1.1 cierra documentalmente `operator_evidence`, la normalización de `reason`, las gramáticas, la serialización canónica de `plan_digest` y del digest de intención (§§9.11.1–9.11.6), los resultados exactos de las siete operaciones (§9.12) y el mapeo de códigos/estados (§10.4). Esto no habilita las seis operaciones aún no implementadas. La suite completa más reciente comunicada fue de 1,590 pruebas OK con una omitida, ejecutada por el propietario en Debian sobre el HEAD de código `aae8beda568dee6996ce603fe936085e61fd1165`. No se habilitan login de producción, endpoints protegidos, runtime AGENT, herramientas de consola ni ejecución privilegiada. Consulta el [estado vigente](docs/status-current.md), el [contrato IPC normativo](docs/contracts/local-authority-admin-ipc-atlas-admin-1.md), el [contexto de proyecto](docs/PROJECT_CONTEXT.md), el [plan funcional](docs/functional-test-roadmap.md), el [mapa de arquitectura](docs/functional-architecture-map.md) y la [hoja de ruta general](docs/roadmap.md).
 
+## Prioridad de producto — asistente personal
+
+La prioridad vigente es convertir la consola local en un asistente personal cotidiano. La memoria SQLite de PR #31 es transitoria; la decisión vigente establece Atlas Personal Memory autónoma sobre Cognee como backend canónico. El adaptador, la evaluación y la migración verificada siguen pendientes. PR #31 mantiene la gestión estructurada de tareas y eventos en SQLite, separada de la memoria personal. Las notificaciones y el scheduler siguen pendientes. La dirección y el estado están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
+
 ## Documentación del proyecto
 
 - [Estado vigente de Atlas](docs/status-current.md)
+- [Contrato de Atlas Personal Memory (Cognee)](docs/contracts/atlas-personal-memory.md)
+- [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md)
 - [Plan de Atlas funcional de prueba](docs/functional-test-roadmap.md)
 - [Mapa de composición funcional F0](docs/functional-architecture-map.md)
 - [Atlas Workstation — entorno operativo aislado](docs/design/atlas-workstation.md)
@@ -427,3 +446,132 @@ La rama de trabajo incorpora, además de la base conversacional y del trabajo de
 - Revisión adversarial: se corrigió la interpretación unsigned de UID/GID en `SO_PEERCRED`, se añadió una regresión pendiente de ejecución local y se aclaró el límite de confianza del digest en `authority.operation.status`. La revisión no habilita listener ni operaciones adicionales.
 
 **Límites:** el IPC no implica listener persistente, daemon, systemd, permisos definitivos del host, acceso directo del frontend a SQLite ni autorización para ejecutar mutaciones sobre la base real. Estos componentes tampoco habilitan por sí solos login público, endpoints, agentes en runtime, ejecución de herramientas, shell, Docker ni privilegios del host. PR #28 ya está integrado en `main`; PR #29 contiene la corrección del probe y los cambios documentales y fue integrado en `main` mediante `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`; la validación local corresponde al HEAD de código indicado arriba. No se ejecutaron pruebas desde GitHub durante las actualizaciones documentales. El detalle normativo está en [el contrato IPC](docs/contracts/local-authority-admin-ipc-atlas-admin-1.md), y el estado de trabajo y validación en [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). Para el checkpoint anterior de autoridad/almacenamiento, consulta [docs/status-current.md](docs/status-current.md); no confundirlo con el estado de esta rama.
+
+
+## Actualización — operaciones naturales de tareas y eventos (2026-11-29)
+
+La rama de trabajo de PR #31 añade una primera capa de lenguaje natural conectada a Ollama:
+
+- El intérprete devuelve JSON con un catálogo cerrado: none, clarification, create_task, create_event, list_tasks, list_events, complete_task y cancel_task.
+- Atlas valida el JSON, los campos aplicables y las fechas; las fechas de eventos deben aparecer literalmente en el mensaje original y contener offset explícito.
+- Crear tarea/evento solo genera una propuesta en consola. SQLite se modifica únicamente después de que el propietario responda «sí»; «no» descarta la propuesta.
+- Consultar tareas abiertas y próximos eventos es de solo lectura.
+- La interpretación natural permite crear eventos con fechas relativas reconocidas (hoy, mañana, pasado mañana y días de la semana), combinadas con una hora explícita y resueltas determinísticamente con ATLAS_TIMEZONE. También permite crear tareas con vencimientos relativos o ISO-8601 explícitos, siempre con confirmación. Permite consultar tareas y eventos abiertos por día relativo y semana ISO. La finalización y cancelación natural de tareas requieren título literal, coincidencia exacta y única y confirmación. La cancelación natural quedó validada localmente en Debian con 59 pruebas operativas y 14 de composición, ambas con OK; la reprogramación natural de eventos se implementó en el incremento más reciente y está pendiente de validación local. Cancelar eventos y borrar registros siguen fuera del lenguaje natural.
+- El clasificador se omite para mensajes que no parecen relacionados con agenda/tareas, para no añadir una llamada LLM a cada turno conversacional.
+- El modelo no recibe repositorios, SQL, comandos ni herramientas genéricas. El intérprete solo produce una propuesta de datos.
+
+**Validación:** el propietario informó 50 pruebas OK en Debian para el incremento anterior de memoria operativa. Para el incremento posterior de consultas por día/semana, el propietario reportó 127 pruebas OK en Debian. El propietario reportó 133 pruebas OK en Debian para el incremento de finalización natural de tareas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+### Cancelación natural de tareas — 2026-11-29
+
+El incremento actual añade `cancel_task` al catálogo cerrado de intenciones. Ollama solo copia un título literal del mensaje; Atlas consulta tareas abiertas y exige una coincidencia exacta y única. No utiliza coincidencia parcial ni fuzzy matching. Sin coincidencia o con títulos duplicados, no se propone ninguna mutación.
+
+Con una coincidencia única, Atlas muestra el título y el ID y espera «sí»/«no». Al confirmar, `OperationalMemoryManager.cancel_open_task` vuelve a comprobar que el registro sea una tarea y continúe abierta. La cancelación natural no se aplica a eventos, no elimina registros y no permite que Ollama genere IDs ni acceda al almacenamiento.
+
+**Estado:** implementación y pruebas añadidas en PR #31; **validada localmente en Debian**. **Validación local comunicada por el propietario (2026-11-29):** `test_operational_*.py` ejecutó 59 pruebas — OK; `test_local_console_composition.py` ejecutó 14 pruebas — OK. Ambos grupos pasaron en Debian y cubren la cancelación natural de tareas y su composición local. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Actualización — fechas relativas en la agenda (2026-11-29)
+
+PR #31 añade un resolvedor determinista para fechas de eventos. Configura explícitamente una zona horaria IANA antes de usar expresiones relativas:
+
+~~~bash
+export ATLAS_TIMEZONE=America/Santo_Domingo
+~~~
+
+Ejemplos reconocidos:
+- «Agenda dentista mañana a las nueve».
+- «Cita pasado mañana a las 3 de la tarde».
+- «Reunión el viernes a las 9».
+
+El modelo solo extrae una frase temporal literal del mensaje original. Atlas calcula la fecha usando su reloj y la zona configurada, presenta la fecha/hora resuelta y espera confirmación. Sin ATLAS_TIMEZONE no se crea una propuesta relativa. Las horas locales inexistentes o ambiguas por cambios DST se rechazan; se puede proporcionar una fecha ISO-8601 con offset como alternativa.
+
+Los vencimientos relativos de tareas ya están implementados: una fecha sin hora vence a las 23:59 de la zona ATLAS_TIMEZONE; si el usuario indica hora, se conserva. Las consultas naturales ya permiten filtrar tareas y eventos abiertos por un día relativo concreto (hoy, mañana, pasado mañana o día de semana), con límites de día local calculados usando ATLAS_TIMEZONE. Las semanas ISO ya están admitidas; siguen pendientes los rangos arbitrarios y filtros por hora. El propietario informó 127 pruebas OK en Debian para consultas naturales por día/semana, además de las fechas relativas de eventos y vencimientos de tareas.
+
+
+## Actualización — vencimientos naturales de tareas (2026-11-29)
+
+Atlas ya puede interpretar solicitudes como:
+- «Recuérdame pagar la factura mañana».
+- «Tengo que entregar el informe el viernes».
+- «Recuérdame llamar al banco mañana a las diez».
+- «Recuérdame pagar antes de 2026-12-01T23:59-04:00».
+
+Configura la misma zona horaria IANA utilizada por los eventos:
+
+```bash
+export ATLAS_TIMEZONE=America/Santo_Domingo
+```
+
+La fecha relativa se extrae literalmente del mensaje y Atlas la resuelve localmente. Si la tarea contiene solo una fecha (sin hora), su vencimiento se fija a las 23:59 de ese día en la zona configurada. Si contiene una hora, se respeta esa hora. Las fechas absolutas requieren offset explícito. El preview muestra el vencimiento y la zona; la tarea solo se guarda tras «sí». Sin ATLAS_TIMEZONE, la creación con vencimiento relativo falla de forma cerrada.
+
+Esto no añade notificaciones, scheduler, recurrencias, filtros por hora ni rangos arbitrarios. La cobertura de fechas relativas y consultas por día/semana fue validada localmente; la finalización natural de tareas fue validada localmente con 133 pruebas OK.
+
+
+## Incremento PR #31 — consultas naturales por semana (2026-11-29)
+
+Se amplía la consulta natural de agenda con periodos semanales, manteniendo el contrato cerrado y el acceso de solo lectura.
+
+- Expresiones admitidas: «esta semana», «la próxima semana», «la proxima semana» y «la semana que viene».
+- Las semanas siguen calendario ISO: comienzan el lunes a las 00:00 locales y terminan el lunes siguiente a las 00:00 (límite superior exclusivo).
+- «Esta semana» incluye la semana calendario actual completa, incluso los días anteriores al momento de consulta; «la próxima semana» comienza el lunes siguiente.
+- Se usa ATLAS_TIMEZONE y el intervalo se pasa al manager/repositorio existente. Tareas filtran por due_at; eventos por starts_at; solo registros abiertos.
+- El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
+- Los resultados se describen como correspondientes al periodo consultado, no a un único día.
+
+Implementación y pruebas añadidas en código; el propietario reportó **127 pruebas — OK** en Debian el 29-11-2026. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+### Finalización natural de tareas — 2026-11-29
+
+El catálogo de intención incorpora `complete_task`. Ollama solo extrae un título literal del mensaje; Atlas busca una coincidencia exacta y única entre tareas abiertas, muestra el ID y solicita confirmación. Sin coincidencia o con títulos duplicados, no se realiza ninguna mutación. Tras «sí», el manager vuelve a validar que la tarea siga abierta antes de completarla. El modelo no recibe acceso a almacenamiento ni genera IDs.
+
+**Estado:** el propietario reportó 133 pruebas — OK en Debian el 29-11-2026.
+
+
+## Incremento PR #31 — reprogramación natural de eventos (2026-11-29)
+
+Se incorpora la acción cerrada `reschedule_event` al contrato de intención natural, sin ampliar el número ni la forma de los campos JSON. El modelo debe copiar literalmente el título del evento y exactamente una nueva fecha: `starts_at` ISO-8601 con offset explícito o `time_expression` relativa literal. Atlas resuelve la fecha relativa mediante `RelativeDateTimeResolver` y `ATLAS_TIMEZONE`; el modelo no calcula fechas ni genera identificadores.
+
+Atlas consulta únicamente eventos abiertos, exige una coincidencia exacta y única por título y rechaza ausencia, duplicados o un conjunto demasiado grande. El preview muestra el inicio actual, el nuevo inicio y el ID. La propuesta queda pendiente de «sí»/«no»; solo «sí» llama al caso de uso existente `OperationalMemoryManager.reschedule_event`, que vuelve a comprobar tipo y estado abierto. «No» descarta sin escribir. Los comandos explícitos `/event move <id> <inicio-ISO-8601-con-offset>` se conservan.
+
+No se habilita cancelar eventos naturalmente, borrar registros, cambiar título/ubicación/duración, ni reprogramación ambigua o por coincidencia parcial. No se añade migración ni dependencia.
+
+**Estado:** implementación y pruebas focalizadas añadidas en la rama del PR #31; pendiente de ejecución y validación local por el propietario en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+## Continuidad conversacional y personalidad de Atlas (2026-11-29)
+
+Atlas conserva el historial de la conversación también cuando atiende consultas naturales de tareas y eventos. Gemma recibe ese historial para entender referencias y preguntas repetidas, además de los hechos actuales que Atlas recupera del almacenamiento. El historial aporta contexto, pero los datos actuales verificados por Atlas son la fuente de verdad.
+
+La redacción queda en manos de Gemma: puede expresarse con naturalidad, ingenio y humor ligero cuando encaje, sin frases especiales programadas para cada repetición. Atlas sigue controlando las consultas, las fechas, los permisos y las operaciones. Las escrituras requieren preview y confirmación explícita; el modelo no recibe acceso directo a bases de datos, repositorios ni herramientas.
+
+La implementación y las pruebas focalizadas están en PR #31. **Validación local pendiente** de ejecución por el propietario en Debian; no se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Intent Planner y recuperación multi-fuente (2026-11-30)
+
+Se implementó una primera integración del contrato `atlas-retrieval-plan/1`:
+
+- [Contrato y arquitectura](docs/design/intent-planning-and-retrieval-contract.md)
+- [JSON Schema](schemas/atlas-retrieval-plan-v1.schema.json)
+
+Gemma interpreta consultas de agenda y solicita capacidades de lectura mediante JSON. Atlas valida el plan con `IntentPlanValidator`, resuelve IDs mediante un registro cerrado, aplica la política `operational.read` y ejecuta `events.search` / `tasks.search` mediante adaptadores tipados. Una expresión temporal compartida se resuelve una sola vez por plan. Los resultados normalizados se entregan al formateador local; si falla o hay truncamiento, se utiliza fallback determinista.
+
+Las mutaciones siguen separadas en el flujo de preview y confirmación existente. No se ha habilitado ejecución genérica ni acceso del modelo a managers, repositorios, SQL o shell.
+
+**Estado:** implementación inicial presente en la rama; pruebas y validación manual pendientes en Debian. El catálogo aún no incluye memoria personal, conversaciones ni documentos; tampoco se han añadido timeouts/cancelación ni auditoría específica de planes. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Validación integral de PR #31 — 2026-11-30
+
+El propietario ejecutó en Debian la suite completa después de incorporar las correcciones de expectativas de consola y del modelo predeterminado:
+
+~~~
+Ran 1753 tests in 34.501s
+
+OK (skipped=1)
+~~~
+
+Este resultado valida la suite unitaria/integración automatizada presente en el checkout probado. No sustituye la prueba conversacional manual con Ollama/Gemma del Intent Planner, que sigue pendiente. El SHA local exacto de esa ejecución no fue incluido en el reporte. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** prueba manual local de consultas combinadas de eventos/tareas, aclaraciones, seguimientos y separación de escrituras. No ampliar todavía el catálogo de capacidades.

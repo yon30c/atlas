@@ -14,6 +14,7 @@ from atlas.assistant.models import (
     ConversationMessageRole,
 )
 from atlas.core.errors import ContractError
+from atlas.personal_memory.models import PersonalMemoryEntry
 from tests.fixtures.contexts import user_context
 
 
@@ -53,6 +54,19 @@ class FakeAssistant:
         response = self._respond(request)
         on_token(response.content)
         return response
+
+
+class FakePersonalMemoryStore:
+    def __init__(self, entries):
+        self.entries = tuple(entries)
+        self.queries = []
+
+    def list(self, *, query=None, limit=50):
+        self.queries.append(query)
+        return tuple(
+            entry for entry in self.entries
+            if query is None or query.casefold() in entry.content.casefold()
+        )[:limit]
 
 
 class ConversationContextTests(unittest.TestCase):
@@ -175,6 +189,71 @@ class ConversationContextTests(unittest.TestCase):
             ConversationContextProcessor(object(), self.history)
         with self.assertRaises(ContractError):
             ConversationContextProcessor(self.assistant, object())
+
+
+    def test_relevant_personal_memories_are_added_to_request(self):
+        memories = FakePersonalMemoryStore((
+            PersonalMemoryEntry("memory-1", "Mi servidor principal se llama greed.", NOW),
+            PersonalMemoryEntry("memory-2", "Mi sistema operativo es Debian 13.", NOW),
+            PersonalMemoryEntry("memory-3", "Mi comida favorita es pizza.", NOW),
+        ))
+        processor = ConversationContextProcessor(
+            self.assistant,
+            self.history,
+            personal_memory_store=memories,
+        )
+
+        processor.respond(make_request("¿Cómo se llama mi servidor principal?"))
+
+        enriched = self.assistant.requests[0]
+        self.assertEqual(
+            enriched.personal_memories,
+            ("Mi servidor principal se llama greed.",),
+        )
+        self.assertTrue(memories.queries)
+        self.assertEqual(
+            [message.content for message in self.history.get_history("conversation-a")],
+            ["¿Cómo se llama mi servidor principal?", "respuesta a ¿Cómo se llama mi servidor principal?"],
+        )
+
+    def test_personal_memory_context_respects_result_and_character_limits(self):
+        long_memory = "Servidor greed " + ("x" * 120)
+        memories = FakePersonalMemoryStore((
+            PersonalMemoryEntry("memory-1", long_memory, NOW),
+            PersonalMemoryEntry("memory-2", "Servidor secundario bender.", NOW),
+        ))
+        processor = ConversationContextProcessor(
+            self.assistant,
+            self.history,
+            personal_memory_store=memories,
+            max_personal_memories=1,
+            max_personal_memory_chars=100,
+        )
+
+        processor.respond(make_request("servidor greed Debian"))
+
+        self.assertEqual(
+            self.assistant.requests[0].personal_memories,
+            (long_memory[:100],),
+        )
+
+    def test_personal_memory_search_deduplicates_the_same_entry(self):
+        memories = FakePersonalMemoryStore((
+            PersonalMemoryEntry("memory-1", "Servidor greed Debian 13.", NOW),
+            PersonalMemoryEntry("memory-2", "Servidor secundario bender.", NOW),
+        ))
+        processor = ConversationContextProcessor(
+            self.assistant,
+            self.history,
+            personal_memory_store=memories,
+        )
+
+        processor.respond(make_request("servidor greed Debian"))
+
+        self.assertEqual(
+            self.assistant.requests[0].personal_memories,
+            ("Servidor greed Debian 13.", "Servidor secundario bender."),
+        )
 
     def test_response_with_wrong_correlation_is_not_saved(self):
         class InvalidAssistant(FakeAssistant):

@@ -1,7 +1,7 @@
 # Hoja de ruta — Atlas Terminal-first
 
 > Prioridad aprobada para la etapa actual de Atlas: construir un Atlas funcional de prueba.
-> Última actualización: 16 de noviembre de 2026.
+> Última actualización: 29 de noviembre de 2026.
 > La hoja de ruta describe la evolución de un Atlas funcional; no reduce el producto a un prototipo ni afirma que todos los subsistemas de la visión estén terminados.
 
 ## Orden de trabajo
@@ -11,8 +11,12 @@
 | 1 | Experiencia Terminal | Implementada y validada en el alcance actual |
 | 2 | Conversaciones | Implementada; suite local completa aprobada |
 | 3 | Inteligencia y comportamiento seguro | Pausada por decisión del propietario; resultados preservados para retomarla después |
-| 4 | Atlas funcional de prueba / capacidades del Assistant | Prioridad actual: completar flujos locales de principio a fin |
+| 4 | Assistant personal y memoria | MVP inmediato: memoria personal explícita, agenda/tareas SQLite y respuestas contextuales |
 | 5 | Consolidación | Integración, pruebas y preparación para ampliar el sistema |
+
+La Fase 4 se reorienta a un MVP pequeño: reutilizar consola, Ollama e historial existentes; añadir memoria personal explícita y agenda/tareas SQLite; integrar el contexto y devolver resultados verificados al LLM. Cognee y la integración avanzada de memoria quedan aplazados hasta que este flujo básico sea utilizable.
+
+**Progreso en PR #31:** memoria personal básica implementada por comandos explícitos y segundo SQLite (`/remember`, `/memories`, `/forget ID CONFIRM`), conectada al contexto de Ollama mediante recuperación local por palabras clave acotada. No hay captura automática. El propietario validó 15 pruebas focalizadas del almacenamiento; las pruebas nuevas de recuperación quedan pendientes de ejecución local.
 
 Las fases 1 y 2 entregan una experiencia Terminal utilizable: Atlas inicia, conversa con Ollama cuando está disponible, conserva conversaciones en SQLite, administra su ciclo de vida y ofrece backup/restore/exportación. La aprobación de estas fases no significa que Atlas ya disponga de ejecución autónoma general.
 

@@ -1,10 +1,69 @@
 # Atlas funcional de prueba — plan de trabajo
 
-> Prioridad acordada: 16 de noviembre de 2026.
-> Corte de estado: 18 de noviembre de 2026.
-> Rama de trabajo actual: `design/verified-agent-delegation-i3-2b`.
+> **Prioridad vigente:** asistente personal con memoria personal y operativa (29 de noviembre de 2026).
+> **Corte documental anterior:** 18 de noviembre de 2026; las secciones históricas conservan su evidencia original.
+> **Rama del incremento documental:** work/personal-assistant-memory-foundation.
+> **Base Git:** main en 7614457b4a0c7437249b2d0379aff68812c789dd.
 > Objetivo: convertir la base conversacional existente en un asistente local capaz de completar flujos útiles de principio a fin en un entorno de prueba.
 > Este plan no declara Atlas listo para producción.
+
+## Dirección arquitectónica vigente — runtime centrado en el modelo (2026-12-03)
+
+La prioridad funcional se ejecutará conforme al [diseño del runtime del asistente centrado en el modelo](design/model-centric-assistant-runtime.md): el modelo es el cerebro que decide cuándo responder, aclarar, consultar contexto, seleccionar/invocar capacidades y continuar según sus resultados. Atlas valida autoridad y ejecuta operaciones tipadas. El objetivo es un único ciclo central, no dos asistentes ni intérpretes separados por dominio.
+
+Esta decisión actualiza la asignación de responsabilidades de las fases históricas de este roadmap: cualquier descripción anterior donde el modelo solo propone planes o redacta respuestas representa el MVP/transición existente, no la arquitectura objetivo. El estado actual del código no cambia por esta decisión. El primer trabajo es completar la inspección focalizada de ConsoleOperationalAssistant y sus dependencias; no se inicia implementación hasta cerrar ese análisis. La metodología de validación local en Debian y el trabajo directo en GitHub se mantienen.
+
+## Prioridad vigente — MVP del asistente personal (29 de noviembre de 2026)
+
+El objetivo inmediato es que el Assistant existente sea útil en texto para tareas personales básicas. Se prioriza terminar algo pequeño y funcional antes de ampliar dominios o reforzar la arquitectura avanzada.
+
+### Presentación de respuestas de consola
+
+- [x] Ejecutar `python -m unittest discover -s tests -p 'test_console.py' -v` en Debian.
+- [x] Confirmar que respuestas de command handlers y runtime no streaming empiezan con `Atlas>`.
+- [x] Confirmar que el streaming imprime el prefijo una sola vez y conserva la emisión incremental.
+- [x] Confirmar que los errores de streaming también usan `Atlas>` y que no se duplican prefijos preexistentes.
+- [x] Confirmar que bienvenida, ayuda, cierre por comando/EOF e interrupción también usan `Atlas>`; `Tú>` permanece como prompt de entrada.
+- [x] Ejecutar las pruebas de composición local para comprobar que los comandos de memoria/agenda conservan su comportamiento funcional con la nueva presentación.
+
+**Estado:** ambas suites fueron ejecutadas localmente por el propietario y reportadas como correctas. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Continuidad contextual de agenda por día — nuevo incremento (2026-11-30)
+
+- [ ] Consultar eventos de la próxima semana y preguntar «¿Y el miércoles?»: Atlas debe consultar el miércoles de esa misma semana.
+- [ ] Después de seleccionar un día, preguntar «¿Y las tareas?»: Atlas debe conservar el mismo intervalo diario y cambiar únicamente el tipo de registro.
+- [ ] Repetir el seguimiento después de reiniciar la instancia: Atlas debe recuperar el referente desde el historial persistido.
+- [ ] Comprobar que las tres consultas son read-only y que el intérprete de intenciones no recibe solicitudes para estas continuaciones deterministas.
+
+**Implementación:** añadida en PR #31 junto con dos pruebas unitarias focalizadas. **Validación local pendiente** en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Base existente
+
+- Consola local, Ollama, streaming y modo offline informativo.
+- AtlasCore y AssistantService conectados en la composición local.
+- Historial de conversaciones persistido en SQLite y enviado al modelo con límites.
+- PR #31 añade memoria personal persistente, agenda/tareas SQLite e interpretación natural limitada: crear, consultar por día/semana, completar y cancelar tareas con confirmación. La cancelación natural acaba de implementarse y está pendiente de validación local.
+
+### Alcance MVP
+1. Memoria personal simple: PR #31 incluye `/remember`, `/memories`, `/forget <id> CONFIRM` y recuperación contextual léxica acotada; ampliar pruebas de recuperación queda pendiente de validación local.
+2. Agenda y eventos: crear, listar, consultar y cancelar registros estructurados.
+3. Tareas y pendientes: crear, listar, completar y cancelar/eliminar registros.
+4. Contexto: recuperar solo recuerdos y registros operativos relevantes para la solicitud actual.
+5. Operaciones: el modelo propone datos estructurados; la aplicación valida, solicita aclaración/confirmación si hace falta y ejecuta; el resultado real vuelve al LLM.
+6. Respuestas: el LLM genera la respuesta final en lenguaje natural; no se afirma éxito sin resultado del servicio.
+
+### Orden de implementación
+1. **Primera entrega en PR #31:** segundo archivo SQLite, migración, modelo, repositorio, manager, comandos y recuperación contextual por palabras clave hacia Ollama.
+2. Validar localmente la persistencia, consulta, filtrado, borrado y comandos en Debian.
+3. Integrar recuerdos relevantes al contexto de Ollama; no guardar automáticamente mensajes.
+4. Implementar y conectar agenda/tareas en el mismo archivo SQLite separado.
+5. Integrar propuestas/operaciones permitidas y resultados verificados con Ollama.
+6. Validar escenarios cotidianos completos en Debian.
+
+### Aplazado deliberadamente
+Cognee y su adaptador; completar Memory Engine/Gateway/CAM; audio y Telegram; voz de salida; calendarios externos; agentes, Skills, ejecución general y autonomía avanzada. Los contratos y componentes avanzados se conservan sin debilitarlos. El MVP no los invoca ni se declara conforme a ellos.
+
+La implementación reutiliza el motor SQLite existente sin modificar el esquema ni el backup de conversaciones; el archivo de recuerdos es separado. El backup de ese segundo archivo todavía está pendiente. No se introducen dependencias externas nuevas. No se ejecutarán comandos del sistema ni SQL arbitrario generado por el modelo. Borrados y cambios sensibles requieren confirmación.
 
 ## 1. Dirección del producto
 
@@ -115,7 +174,7 @@ El conjunto exacto de operaciones se define al inspeccionar los módulos existen
 
 ### F2 — Capacidades y herramientas de prueba
 
-**Estado:** F2.1 (`workspace.list`) validada con 893/893 pruebas. F2.2 (`WorkspaceListingService`) implementada y validada por el propietario con 900/900 pruebas. El Ciclo 1 amplía la lectura con `WorkspaceFile`, `WorkspaceFileReader`, `WorkspaceFileReadingService` y `LocalWorkspaceAdapter.read_file`, además del catálogo cerrado `CapabilityCatalog` para `workspace.list` y `workspace.read`. Se añadieron pruebas unitarias para confinamiento de rutas, enlaces simbólicos, archivos UTF-8, límite de tamaño, resultados y catálogo. **Ciclo 1 VALIDADO por el propietario: suite completa de 1,157 tests en 9.853 s, todos OK; `compileall` también finalizó sin errores.** El Ciclo 2 incorpora `WorkspaceFileWritingService` y `LocalWorkspaceWriteAdapter` con staging durable, commit explícito, idempotencia por `operation_id`, comprobación SHA-256 del destino y evaluación de recuperación de solo lectura. Se añadieron pruebas de staging, creación/actualización, colisiones, corrupción y crash después del rename. **Ciclo 2 VALIDADO por el propietario: suite completa de 1,182 tests en 9.769 s, todos OK.** La escritura permanece fuera del catálogo y del runtime; este protocolo de archivos no constituye autorización CAM ni fencing frente a escritores externos. F2.3 documenta la separación entre revisión del plan, autorización CAM y aprobación humana. F2.3.1 añadió los contratos `OperationAuthorizationEvidence`, `OperationAuthorizationResult` y `OperationAuthorizationPort`, validados por el propietario con 913/913 pruebas. F2.3.2 añade el puerto de verificación confiable y `OperationAuthorizationEvidenceVerificationService`, validado por el propietario con 922/922 pruebas. F2.3.3a amplía la evidencia para incluir revisiones explícitas de proyecto y entorno; el propietario validó 925/925 pruebas. F2.3.3b inspeccionó las fuentes de autoridad y documentó por qué todavía no es seguro crear un adaptador de verificación genérico: no existe un coordinador concreto de invalidación/fencing en esta rama. El incremento Ciclo 3.1 añade `WorkspaceCapabilityExecutionService`: valida identidad canónica, proyecto/entorno activos, Grant exacto y revisión explícita; ejecuta `workspace.list`/`workspace.read` dentro de la UoW SQLite compartida. Se corrigió además `get_environment()` para respetar esa UoW. **Ciclo 3.1 VALIDADO por el propietario: suite completa de 1,194 tests en 9.318 s, todos OK.** Este gate es local y read-only; no implementa un coordinador genérico, verificación de evidencia externa ni Approval Manager. No está conectado a consola/runtime.
+**Estado:** F2.1 (`workspace.list`) validada con 893/893 pruebas. F2.2 (`WorkspaceListingService`) implementada y validada por el propietario con 900/900 pruebas. El Ciclo 1 amplía la lectura con `WorkspaceFile`, `WorkspaceFileReader`, `WorkspaceFileReadingService` y `LocalWorkspaceAdapter.read_file`, además del catálogo cerrado `CapabilityCatalog` para `workspace.list` y `workspace.read`. Se añadieron pruebas unitarias para confinamiento de rutas, enlaces simbólicos, archivos UTF-8, límite de tamaño, resultados y catálogo. **Ciclo 1 VALIDADO por el propietario: suite completa de 1,157 tests en 9.853 s, todos OK; `compileall` también finalizó sin errores.** El Ciclo 2 incorpora `WorkspaceFileWritingService` y `LocalWorkspaceWriteAdapter` con staging durable, commit explícito, idempotencia por `operation_id`, comprobación SHA-256 del destino y evaluación de recuperación de solo lectura. Se añadieron pruebas de staging, creación/actualización, colisiones, corrupción y crash después del rename. **Ciclo 2 VALIDADO por el propietario: suite completa de 1,182 tests en 9.769 s, todos OK.** La escritura permanece fuera del catálogo y del runtime; este protocolo de archivos no constituye autorización CAM ni fencing frente a escritores externos. F2.3 documenta la separación entre revisión del plan, autorización CAM y aprobación humana. F2.3.1 añadió los contratos `OperationAuthorizationEvidence`, `OperationAuthorizationResult` y `OperationAuthorizationPort`, validados por el propietario con 913/913 pruebas. F2.3.2 añade el puerto de verificación confiable y `OperationAuthorizationEvidenceVerificationService`, validado por el propietario con 922/923 pruebas. F2.3.3a amplía la evidencia para incluir revisiones explícitas de proyecto y entorno; el propietario validó 925/925 pruebas. F2.3.3b inspeccionó las fuentes de autoridad y documentó por qué todavía no es seguro crear un adaptador de verificación genérico: no existe un coordinador concreto de invalidación/fencing en esta rama. El incremento Ciclo 3.1 añade `WorkspaceCapabilityExecutionService`: valida identidad canónica, proyecto/entorno activos, Grant exacto y revisión explícita; ejecuta `workspace.list`/`workspace.read` dentro de la UoW SQLite compartida. Se corrigió además `get_environment()` para respetar esa UoW. **Ciclo 3.1 VALIDADO por el propietario: suite completa de 1,194 tests en 9.318 s, todos OK.** Este gate es local y read-only; no implementa un coordinador genérico, verificación de evidencia externa ni Approval Manager. No está conectado a consola/runtime.
 
 - Definir un catálogo pequeño de capacidades reales.
 - Implementar adaptadores concretos para el workspace de prueba.
@@ -136,24 +195,35 @@ El conjunto exacto de operaciones se define al inspeccionar los módulos existen
 
 **Criterio de salida:** un flujo de varios pasos puede iniciarse, seguirse y terminar con resultados persistentes.
 
-### F4 — Contexto y continuidad
+### F4 — Memoria personal y continuidad
 
-- Usar conversaciones persistentes ya implementadas.
-- Definir qué estado de tarea debe sobrevivir a un reinicio.
-- Conectar memoria de producto solo cuando su persistencia real esté disponible.
-- Evitar duplicar información entre historial conversacional y estado de tarea.
+- Auditar y reutilizar modelos, propuestas, Gateway, procedencia, versionado, journal, checkpoints y adaptadores existentes de Memory Engine.
+- Completar persistencia canónica y ciclo mínimo de memoria personal sin abrir el Recovery Gate ni omitir CAM/Gateway.
+- Definir el contrato de contexto que entregue al LLM recuerdos autorizados, vigencia, procedencia e incertidumbre.
+- Mantener el historial conversacional separado de los recuerdos de producto.
+- Evaluar Cognee con datos sintéticos y versión/commit fijados; encapsularlo detrás de un adaptador Atlas.
+- Mantener la indexación Cognee derivada y reconciliable desde los registros canónicos de Atlas.
 
-**Criterio de salida:** Atlas puede continuar una tarea de prueba después de cerrar y volver a iniciar la consola.
+**Criterio de salida:** el Assistant recupera un recuerdo personal autorizado después de reiniciar, puede explicar su procedencia y lo utiliza para generar una respuesta contextual con el LLM.
 
-### F5 — Experiencia integrada de prueba
+### F4-O — Memoria operativa estructurada
 
-- Mejorar comandos y mensajes de estado.
-- Añadir ayuda contextual sobre capacidades disponibles.
-- Mostrar planes, progreso, resultados y errores de manera consistente.
-- Preparar escenarios completos reproducibles.
-- Ejecutar pruebas unitarias, de integración y manuales de extremo a extremo.
+- Definir eventos/citas, tareas, pendientes y recordatorios como registros estructurados con estados e historial.
+- Mantener el almacenamiento operativo separado de Cognee y de la transcripción conversacional.
+- Implementar servicios de consulta y mutación con validación de fechas, zona horaria, duplicados, conflictos y procedencia.
+- Preparar integración futura con Scheduler sin depender de que Telegram esté conectado.
 
-**Criterio de salida:** todos los escenarios de aceptación definidos para la versión de prueba se completan en un entorno limpio siguiendo la documentación.
+**Criterio de salida:** una cita o tarea registrada puede consultarse, cambiarse y recuperarse después de reiniciar; su estado no depende de resultados de búsqueda semántica.
+
+### F5 — Assistant contextual integrado
+
+- Conectar Assistant con el ensamblador de contexto, Memory Gateway, Cognee Adapter y servicios operativos.
+- Hacer que el LLM genere las respuestas naturales finales a partir de contexto autorizado y resultados verificables.
+- Para cambios de agenda/tareas, exigir propuesta estructurada, validación de aplicación y ejecución por el servicio responsable; después devolver el resultado al LLM para redactar la confirmación.
+- Pedir aclaraciones cuando falten datos o haya ambigüedad; no completar silenciosamente fechas, horarios o estados.
+- Mantener comportamiento honesto ante errores, resultados parciales o indisponibilidad de memoria.
+
+**Criterio de salida:** consultas, altas, modificaciones y cancelaciones cotidianas funcionan de extremo a extremo, con respuesta contextual generada por el modelo y estado persistente verificable.
 
 ## 5. Escenarios de aceptación iniciales
 
@@ -627,16 +697,16 @@ El historial SQLite de conversaciones sigue siendo la fuente de continuidad de c
 
 ## 12. Orden de integración y dependencias
 
-La secuencia de trabajo queda actualizada así:
+La secuencia de trabajo queda actualizada el 29 de noviembre de 2026:
 
-1. **Cycle 3.2 — contexto canónico y workspace confiable:** cerrar la identidad canónica de la consola, la selección de proyecto/entorno y el ownership/ruta confiable del workspace. No convertir la identidad sintética actual en autoridad.
-2. **F3 — Task Manager mínimo:** entidad durable, pasos secuenciales, estados, progreso, resultados, cancelación y recuperación conservadora de tareas interrumpidas.
-3. **F4 — continuidad + Memory Engine:** mantener el historial conversacional como historial; integrar memoria de producto mediante sus APIs autorizadas y persistencia real. Priorizar un flujo vertical pequeño de guardar/recuperar/invalidar con aislamiento y auditoría.
-4. **F5 — experiencia E2E del Assistant:** conectar interpretación, revisión, autorización, ejecución de capacidades locales, Task Manager, continuidad y presentación de resultados verificables. No marcar escritura como disponible hasta cerrar su frontera transaccional y de efectos.
-5. **Workstation W1/W2 — workspace persistente y contrato del runtime:** formalizar bindings y contrato de adaptador; evaluar Broker contra ese contrato sin habilitar aún operaciones Docker desde Assistant.
-6. **Broker integration — Core–Broker–runtime:** implementar el adaptador solo después de cerrar identidad/contexto, autorización exacta, contratos y política de ejecución; comenzar con perfiles de prueba estrechos y recursos descartables.
-7. **Bootstrap/privilege separation — B0–B7:** retomar la evaluación de separación de privilegios y bootstrap antes de conceder al servicio/helper nuevas capacidades privilegiadas. Candidate A no está aprobado; Candidate B sigue siendo alternativa de diseño. Recovery Gate permanece cerrado.
-8. **Consolidación de producto:** Project/Environment Manager completos, Skills Manager, Agents, Scheduler, Approval Manager, Event Collector, Notification Manager y Atlas Workstation multiplataforma, siguiendo sus dependencias.
+1. **Assistant/Memory audit:** revisar composición actual y definir contrato de contexto y respuesta LLM.
+2. **F4 — Memoria personal:** completar persistencia canónica y ciclo mínimo de recuerdos sobre Memory Engine; Gateway/CAM siguen siendo obligatorios.
+3. **Cognee Adapter:** fijar versión/commit, completar revisión estática y PoC aislada con datos sintéticos; después integrar capacidades seleccionadas.
+4. **F4-O — Memoria operativa:** definir e implementar almacenamiento estructurado y servicios para eventos, citas, tareas, pendientes, recordatorios e historial.
+5. **F5 — Assistant contextual:** ensamblar contexto autorizado, enviarlo al LLM y utilizar el modelo para respuestas naturales; para mutaciones, devolver al modelo el resultado verificado del servicio.
+6. **Validación local:** probar consultas, altas, cambios, cancelaciones, ambigüedad, duplicados, reinicios y recordatorios en Debian.
+7. **Telegram:** integrar texto y entrada de audio/transcripción cuando el núcleo local esté listo; respuesta de texto únicamente en esta etapa.
+8. **Otras líneas de Atlas:** Workstation, Broker, autoridad administrativa, Skills, Agents y autonomía general permanecen en sus hojas de ruta y no se amplían en paralelo salvo dependencias concretas aprobadas.
 
 ### Reglas de secuenciación
 
@@ -750,3 +820,275 @@ El propietario reportó en Debian la suite completa: **1,513 tests — OK** (30.
 No habilitar runtime ni cambiar las fronteras de autoridad como parte de esta auditoría.
 
 Documentos de diseño: [auditoría 7B.6A](design/i3-2b-7b6a-lifecycle-write-boundary-audit.md), [separación 7B.6B](design/i3-2b-7b6b-lifecycle-write-capability-separation.md) y [auditoría CAM de renovación AGENT](design/i3-2b-cam-renewal-integration-audit.md).
+
+## Incremento MVP — memoria operativa local (2026-11-29)
+
+Se añadió `tests/unit/test_operational_memory.py` para validar el almacenamiento y los casos de uso de tareas/eventos: persistencia, completar tareas, reprogramar y cancelar eventos, validación de fechas con offset, comandos y errores de tipo/no encontrado.
+
+**Pendiente de ejecución en Debian:** ejecutar esta prueba junto con las pruebas de memoria personal y composición de consola. No se han ejecutado pruebas desde GitHub. La nueva capacidad está en PR #31 y aún no debe etiquetarse como validada hasta recibir el resultado local.
+
+
+## Incremento — interpretación natural de tareas y eventos (2026-11-29)
+
+### Pruebas automatizadas añadidas
+- Parseo del catálogo cerrado de intenciones y rechazo de acciones/campos desconocidos.
+- Rechazo de JSON malformado, claves adicionales y fechas de evento sin offset.
+- Rechazo de fechas o ubicaciones de evento que el modelo no haya copiado literalmente del mensaje original.
+- Confirmación obligatoria para crear tareas/eventos; la propuesta no escribe antes de «sí».
+- «No» descarta la propuesta sin modificar SQLite.
+- Una propuesta pendiente no puede reemplazarse con otro mensaje.
+- Consultas de tareas son de solo lectura.
+- Los mensajes generales omiten el clasificador de intención.
+- Composición CLI: creación natural de tarea, confirmación y consulta posterior mediante el comando explícito.
+
+### Validación manual pendiente en Debian
+1. Escribir «Recuérdame comprar leche». Confirmar que Atlas muestra una propuesta y que no crea la tarea antes de responder.
+2. Responder «no» y comprobar con /tasks que no se creó.
+3. Repetir y responder «sí». Comprobar que /tasks muestra la tarea y su ID.
+4. Escribir «Agenda dentista 2026-12-01T09:00-04:00». Confirmar que solicita aprobación y que la cita se guarda solo después de «sí».
+5. Probar «Agenda dentista mañana a las nueve». Atlas debe pedir fecha/hora/offset explícitos y no crear un evento.
+6. Probar «Recuérdame pagar la factura mañana». Debe proponer un vencimiento mañana a las 23:59 locales y esperar confirmación; sin ATLAS_TIMEZONE debe fallar de forma cerrada.
+7. Probar «¿Qué tareas tengo?» y «¿Qué eventos vienen?». Debe consultar SQLite sin modificar registros.
+8. Probar una conversación normal sin vocabulario de agenda. Debe ir directamente al chat normal sin una clasificación adicional.
+9. Probar comandos explícitos /task, /tasks, /event y /events para verificar que siguen funcionando.
+
+### Estado
+El propietario informó 50 pruebas OK para el incremento operativo anterior. Las nuevas pruebas de interpretación y composición natural todavía no han sido ejecutadas localmente. No se ejecutan pruebas ni workflows desde GitHub.
+
+
+## Incremento — fechas relativas de eventos (2026-11-29)
+
+### Pruebas automatizadas añadidas
+- Resolver «mañana a las nueve» con zona America/Santo_Domingo.
+- Resolver «pasado mañana a las 3 de la tarde».
+- Resolver «el viernes a las 9» y día de semana actual cuya hora ya pasó.
+- Rechazar «hoy» con hora ya pasada, expresiones sin día/hora y zona IANA inválida.
+- Rechazar horas DST inexistentes y ambiguas.
+- Validar que time_expression aparezca literalmente en el mensaje original.
+- Verificar que el preview muestra la hora resuelta y que la escritura solo ocurre tras confirmación.
+- Verificar que sin ATLAS_TIMEZONE la operación relativa falla de forma cerrada.
+- Composición CLI con zona explícita, propuesta, confirmación y consulta posterior.
+
+### Validación manual pendiente en Debian
+1. Configurar export ATLAS_TIMEZONE=America/Santo_Domingo y reiniciar Atlas.
+2. Escribir «Agenda dentista mañana a las nueve». Confirmar que el preview muestra la fecha de mañana a las 09:00 con offset -04:00 y la zona configurada.
+3. Responder «no» y verificar que /events no muestra el evento.
+4. Repetir, responder «sí» y verificar que /events muestra el evento persistido.
+5. Probar «Agenda reunión pasado mañana a las 3 de la tarde».
+6. Probar «Agenda reunión el viernes a las 9».
+7. Quitar ATLAS_TIMEZONE y comprobar que no se propone ninguna escritura relativa.
+8. Probar una fecha ISO-8601 con offset explícito; debe seguir funcionando sin depender de ATLAS_TIMEZONE.
+
+### Estado
+El propietario informó 79 pruebas OK para el incremento anterior. Las nuevas pruebas del resolvedor, contrato ampliado y composición CLI aún no se han ejecutado localmente. No se ejecutan pruebas ni workflows desde GitHub.
+
+## Incremento PR #31 — vencimientos naturales de tareas (2026-11-29)
+
+### Cobertura automatizada añadida (pendiente de ejecutar en Debian)
+- Contrato de intención: `due_at` ISO-8601 con offset y `time_expression` relativa deben aparecer literalmente en el mensaje original.
+- Rechazo de vencimiento sin offset, fecha inventada y combinación simultánea de ambos campos.
+- Resolver: fecha sin hora se convierte a 23:59 local; hora explícita se conserva; expresiones no reconocidas se rechazan.
+- Asistente: preview con vencimiento y zona, confirmación «sí», declinación «no» y fallo cerrado sin `ATLAS_TIMEZONE`.
+- Composición CLI: persistencia de una tarea con vencimiento relativo y consulta posterior con `/tasks`.
+
+### Validación manual sugerida
+1. Configurar `ATLAS_TIMEZONE=America/Santo_Domingo`.
+2. Escribir «Recuérdame pagar la factura mañana». Verificar preview con vencimiento mañana a las 23:59 y zona configurada.
+3. Responder «no» y comprobar con `/tasks` que no se guardó.
+4. Repetir y responder «sí»; comprobar que `/tasks` muestra el vencimiento.
+5. Probar «Tengo que entregar el informe el viernes».
+6. Probar «Recuérdame llamar al banco mañana a las diez» y verificar que se conserva la hora explícita.
+7. Probar una fecha ISO-8601 con offset literal.
+8. Quitar `ATLAS_TIMEZONE` y verificar que una fecha relativa no produce propuesta ni escritura.
+9. Confirmar que las tareas sin vencimiento siguen creándose normalmente.
+
+No ejecutar pruebas ni workflows desde GitHub. El propietario realiza la validación en Debian y comunica los resultados.
+
+## Incremento PR #31 — consultas naturales por día (2026-11-29)
+
+### Cobertura automatizada añadida (pendiente de ejecución en Debian)
+- `date_expression` solo puede aparecer en `list_tasks` y `list_events`, y debe copiarse literalmente del mensaje.
+- El resolver devuelve límites locales de medianoche para mañana y días de semana; rechaza periodos no reconocidos como «esta semana».
+- SQLite aplica límite inferior inclusivo y superior exclusivo a `due_at` para tareas y `starts_at` para eventos.
+- El asistente pasa ambos límites al manager, no escribe registros y falla de forma cerrada sin `ATLAS_TIMEZONE`.
+- Composición CLI: crear tarea con vencimiento mañana, confirmarla y consultarla naturalmente para mañana.
+
+### Validación manual sugerida
+1. Configurar `ATLAS_TIMEZONE=America/Santo_Domingo`.
+2. Crear «Recuérdame pagar factura mañana» y confirmar con «sí».
+3. Consultar «¿Qué tareas vencen mañana?»; debe mostrar la tarea.
+4. Consultar «¿Qué tareas vencen el viernes?»; solo debe mostrar tareas con vencimiento en ese día.
+5. Crear un evento con fecha mañana y hora explícita; consultar «¿Qué eventos tengo mañana?».
+6. Consultar «¿Qué tareas vencen esta semana?»; Atlas debe pedir aclaración y no ejecutar una consulta amplia.
+7. Quitar `ATLAS_TIMEZONE`; las consultas relativas deben fallar de forma cerrada sin acceso a datos.
+
+No ejecutar pruebas ni workflows desde GitHub; validar en Debian.
+
+
+**Resultado local comunicado por el propietario:** `Ran 121 tests in 0.129s — OK`. La validación se realizó en Debian. No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Incremento PR #31 — consultas naturales por semana (2026-11-29)
+
+Se amplía la consulta natural de agenda con periodos semanales, manteniendo el contrato cerrado y el acceso de solo lectura.
+
+- Expresiones admitidas: «esta semana», «la próxima semana», «la proxima semana» y «la semana que viene».
+- Las semanas siguen calendario ISO: comienzan el lunes a las 00:00 locales y terminan el lunes siguiente a las 00:00 (límite superior exclusivo).
+- «Esta semana» incluye la semana calendario actual completa, incluso los días anteriores al momento de consulta; «la próxima semana» comienza el lunes siguiente.
+- Se usa ATLAS_TIMEZONE y el intervalo se pasa al manager/repositorio existente. Tareas filtran por due_at; eventos por starts_at; solo registros abiertos.
+- El modelo debe copiar literalmente la expresión completa; no calcula fechas ni obtiene acceso a SQLite. Periodos no admitidos y rangos arbitrarios siguen requiriendo aclaración.
+- Los resultados se describen como correspondientes al periodo consultado, no a un único día.
+
+Implementación y pruebas añadidas en código; **pendiente de validación local en Debian**. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+
+## Incremento PR #31 — cancelación natural de tareas (2026-11-29)
+
+Se incorpora `cancel_task` al contrato cerrado de intenciones. Atlas extrae y valida un título literal, busca exclusivamente tareas abiertas y requiere coincidencia exacta y única. Con una coincidencia única muestra título e ID y espera confirmación «sí»/«no». El manager revalida tipo y estado abierto al confirmar. Sin coincidencia o con duplicados no se modifica nada.
+
+La cancelación natural no incluye eventos, borrado físico ni reprogramación. **Validación local comunicada por el propietario (2026-11-29):** 59 pruebas de `test_operational_*.py` y 14 de `test_local_console_composition.py`, ambas con `OK` en Debian. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+### Validación local pendiente — reprogramación natural de eventos
+
+Ejecutar en Debian, después de actualizar la rama:
+
+~~~bash
+python -m unittest discover -s tests -p 'test_operational_*.py' -v
+python -m unittest discover -s tests -p 'test_local_console_composition.py' -v
+~~~
+
+Escenarios manuales:
+1. Crear un evento «Dentista» con `/event add` y una fecha ISO-8601 con offset.
+2. Solicitar «Reprograma Dentista para 2026-12-02T10:00:00-04:00». El preview debe mostrar inicio actual, nuevo inicio e ID; no debe escribir todavía.
+3. Responder «no» y comprobar con `/events all` que el inicio no cambió.
+4. Repetir y responder «sí»; comprobar el nuevo inicio mediante `/events all`.
+5. Reprogramar con «mañana a las diez» con `ATLAS_TIMEZONE=America/Santo_Domingo`; comprobar que el preview muestra la zona y el instante resuelto.
+6. Repetir sin `ATLAS_TIMEZONE`; debe fallar de forma cerrada y no mutar.
+7. Probar título inexistente, dos eventos abiertos con el mismo título y un evento cancelado; ninguno debe generar propuesta de escritura.
+8. Confirmar que un mensaje no relacionado con agenda sigue por el chat normal y que `/event move` continúa funcionando.
+
+No ejecutar pruebas ni workflows desde GitHub. La validación corresponde al propietario en Debian.
+
+
+## Incremento PR #31 — seguimiento semanal y respuesta natural de eventos (2026-11-29)
+
+### Pruebas focalizadas añadidas
+
+- `tests/unit/test_operational_assistant.py`: reconocimiento local de consulta semanal explícita sin llamar al clasificador, continuidad de «¿Y para la próxima semana?» desde la última consulta de eventos, no confundir una petición de creación con una consulta read-only y presentar la fecha en hora local sin ID ni timestamp UTC.
+- `tests/unit/test_ollama_operational_response.py`: el formateador recibe solo título, hora local y ubicación; el prompt restringe la respuesta a hechos verificados; salida inválida permite fallback y campos inesperados se rechazan.
+- `tests/unit/test_local_console_composition.py`: integración de extremo a extremo de la composición CLI para crear un evento de prueba y consultarlo naturalmente por la próxima semana.
+
+### Validación local pendiente en Debian
+
+Después de actualizar la rama:
+
+~~~bash
+python -m unittest discover -s tests -p 'test_operational_assistant.py' -v
+python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
+python -m unittest discover -s tests -p 'test_local_console_composition.py' -v
+~~~
+
+### Escenarios manuales
+
+1. Con `ATLAS_TIMEZONE=America/Santo_Domingo`, consultar «¿Qué eventos tengo la próxima semana?»; la consulta debe ejecutarse aunque el clasificador JSON no intervenga.
+2. Consultar «¿Qué eventos tengo esta semana?» y luego «¿Y para la próxima semana?»; la segunda pregunta debe conservar el referente eventos.
+3. Repetir la pregunta de seguimiento sin tilde («¿Y para la proxima semana?»).
+4. Verificar que la respuesta use una fecha y hora local legibles, sin IDs ni marcas UTC.
+5. Verificar que un mensaje general no relacionado limpie el contexto de seguimiento.
+6. Pedir «Crea un evento para la próxima semana»; no debe convertirse en consulta de lectura ni escribir sin fecha/hora y confirmación.
+7. Forzar indisponibilidad/salida vacía del formateador; el fallback debe seguir describiendo solo los registros recuperados.
+8. Confirmar que una semana sin eventos se comunica naturalmente y sin afirmar que no hay eventos fuera del periodo.
+
+**Estado:** pruebas añadidas, todavía no ejecutadas para este incremento. El propietario las ejecuta en Debian; no se ejecutan pruebas ni workflows desde GitHub.
+
+## Incremento — continuidad conversacional en consultas operativas (2026-11-29)
+
+Pruebas focalizadas añadidas, pendientes de ejecución local:
+- `test_ollama_operational_response.py`: historial previo USER/ASSISTANT enviado en orden al modelo; hechos actuales separados del historial; formato de hechos de tareas; validación de datos operativos.
+- `test_local_console_composition.py`: dos consultas semanales consecutivas; la segunda recibe la primera pregunta y respuesta como historial; un seguimiento elíptico recupera el tipo de consulta desde el historial persistido tras reiniciar Atlas; consultas de tareas usan el formateador natural con hechos validados.
+- Ejecutar en Debian:
+  - `python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v`
+  - `python -m unittest discover -s tests -p 'test_operational_assistant.py' -v`
+  - `python -m unittest discover -s tests -p 'test_local_console_composition.py' -v`
+
+No se ejecutaron pruebas ni workflows desde GitHub.
+
+### Ajuste de expectativas para consultas vacías de tareas — 2026-11-29
+
+Los tests de rango relativo diario y semanal deben esperar «No tienes tareas pendientes para [periodo]» cuando el repositorio de prueba está vacío. Además del texto, deben seguir verificando los límites `from_at`/`until_at` y que no se produzcan escrituras. Las aserciones antiguas que esperaban el encabezado de una lista fueron actualizadas; repetir la ejecución local está pendiente.
+
+## Validación local — perspectiva y control de truncamiento (2026-11-29)
+
+**Resultado comunicado por el propietario:**
+
+~~~text
+Ran 7 tests in 0.001s
+
+OK
+~~~
+
+La ejecución local de `test_ollama_operational_response.py` valida las regresiones del prompt de perspectiva, el límite `max_tokens=384`, el fallback ante `finish_reason="length"` y la aceptación de `finish_reason="stop"`. No se ejecutaron pruebas ni workflows desde GitHub.
+
+**Prueba manual pendiente con Ollama:**
+1. Consultar una semana sin tareas: la respuesta debe indicar que el usuario no tiene tareas pendientes, sin decir «no tengo tareas» ni atribuir la agenda a Atlas.
+2. Consultar una semana con una tarea: la respuesta debe referirse a «tu tarea» o «tienes pendiente» y conservar título/vencimiento exactos.
+3. Repetir consultas de eventos y tareas: Gemma puede reformular libremente o reconocer la repetición; no debe usar frases prefabricadas.
+4. Confirmar que los hechos actuales de Atlas prevalecen sobre el historial.
+5. Verificar que las respuestas reales no terminan a mitad de una frase con `max_tokens=384`; si ocurre un corte, comprobar si el fallback determinista entra en acción.
+
+Las pruebas unitarias no demuestran por sí solas que el modelo real ya no alcance el límite de generación.
+
+
+## Aislamiento de categoría en respuestas operativas — 2026-11-29
+
+Se añadieron pruebas para verificar que la categoría de la consulta actual prevalece sobre el historial:
+- Una respuesta de eventos no puede mencionar tareas ni pendientes.
+- Una respuesta de tareas no puede mencionar eventos ni citas.
+- Un historial que contenga la categoría contraria no modifica el alcance de la consulta actual.
+- Si Gemma mezcla categorías, el formateador devuelve `None` y Atlas debe usar el fallback determinista de la categoría realmente consultada.
+
+Ejecutar en Debian:
+```bash
+python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v
+```
+
+**Estado:** cinco pruebas nuevas añadidas en GitHub; ejecución local pendiente. No se ejecutaron pruebas ni workflows desde GitHub.
+
+
+## Validación manual — continuidad y aislamiento de categoría (2026-11-30)
+
+**Validación comunicada por el propietario:**
+- «¿Qué eventos tengo la próxima semana?» devolvió la cita esperada.
+- «¿Y las tareas?» consultó únicamente tareas.
+- «¿Y el miércoles?» conservó tareas y el día.
+- «¿Y los eventos?» cambió a eventos y conservó el miércoles.
+
+**Resultado automatizado comunicado:** `test_ollama_operational_response.py`: 12 pruebas, `OK`, ejecutadas localmente en Debian.
+
+### Capacidad pendiente identificada
+La consulta «¿Qué eventos y tareas tengo para el próximo jueves?» fue rechazada por la validación de intención. Aún no existe una consulta natural combinada de eventos y tareas, ni está soportada de forma local la expresión «próximo [día de semana]» como filtro diario. No debe relajarse la validación del contrato para resolverlo.
+
+El escenario de consultas combinadas read-only fue implementado dentro de `atlas-retrieval-plan/1`: Gemma solicita eventos/tareas, Atlas valida el plan y resuelve un intervalo compartido antes de consultar ambas fuentes. Las regresiones correspondientes están en `test_retrieval_planning.py`; su ejecución local queda pendiente.
+
+## Pruebas del Intent Planner y recuperación multi-fuente — 2026-11-30
+
+Implementación bajo validación local:
+
+- `tests/unit/test_retrieval_planning.py`: 23 pruebas añadidas para contrato JSON, claves duplicadas, outcomes, múltiples capacidades, límites, autorización previa, capacidades read-only, procedencia de expresiones temporales, resolución compartida, executors operacionales, planificador Ollama y composición de consola.
+- `tests/unit/test_ollama_operational_response.py`: 2 pruebas añadidas para redacción combinada y fallback ante generación truncada.
+
+### Casos que debe ejecutar el propietario en Debian
+
+1. `python -m unittest discover -s tests -p 'test_retrieval_planning.py' -v`.
+2. `python -m unittest discover -s tests -p 'test_ollama_operational_response.py' -v`.
+3. Suite completa con el comando habitual del proyecto.
+4. Prueba manual con Gemma:
+   - eventos y tareas para un día/periodo común;
+   - eventos → tareas → día de semana → eventos;
+   - pregunta ambigua que debe solicitar aclaración;
+   - escritura natural que debe continuar por preview y confirmación;
+   - proveedor caído o salida JSON inválida/truncada;
+   - resultado vacío y resultado truncado.
+5. Confirmar que las consultas multi-fuente reciben exactamente el mismo intervalo temporal resuelto por Atlas y que no se ejecuta ningún executor ante un plan inválido o no autorizado.
+
+**No se han ejecutado estas pruebas.** El código fue editado directamente en GitHub; la validación corresponde al entorno Debian del propietario. No ejecutar tests/builds/workflows en GitHub.

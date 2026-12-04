@@ -2,7 +2,7 @@
 
 ## 1. Propósito
 
-Este contrato define las garantías funcionales, de autorización, ciclo de vida, versionado, procedencia y olvido de las memorias de Atlas. Su objetivo es permitir que Atlas utilice memoria sin crear accesos implícitos a información privada, entre proyectos o fuera de las decisiones expresas de su propietario.
+Este contrato define las garantías del dominio genérico Memory Engine, con scopes PRIVATE y PROJECT. No gobierna Atlas Personal Memory, que es una memoria propia de la identidad AGENT de Atlas gestionada mediante Cognee y tiene contrato separado en `docs/contracts/atlas-personal-memory.md`.
 
 ## 2. Alcance y autoridad normativa
 
@@ -12,7 +12,19 @@ No autoriza cambios en Atlas Broker, Registry v2, infraestructura protegida ni e
 
 Los términos OBLIGATORIO/DEBE y PROHIBIDO/NO DEBE expresan requisitos normativos; APROBADO identifica decisiones acordadas; PENDIENTE identifica parámetros técnicos que requieren decisión explícita y no deben resolverse por inferencia.
 
-Este contrato no selecciona base de datos, motor de búsqueda, proveedor de embeddings, Cognee, scheduler, transporte ni plataforma de despliegue.
+Este contrato define las garantías de Memory Engine y no especifica la versión, configuración ni APIs de un backend. Cognee está seleccionado para Atlas Personal Memory como backend canónico de un dominio separado; no reemplaza MemoryGateway ni CAM para los recursos genéricos PRIVATE/PROJECT definidos aquí. La memoria operativa de agenda/tareas pertenece a un dominio estructurado separado.
+
+## 2.1 Alcance temporal del MVP del Assistant
+
+El primer MVP del Assistant puede incorporar una memoria personal local mínima, separada del Memory Engine avanzado y de la memoria operativa. Esta implementación temporal se limita a recuerdos explícitamente solicitados o confirmados por el propietario, con operaciones básicas de consulta y eliminación confirmada.
+
+Esta vía simplificada NO se declara implementación del presente contrato ni sustituye Memory Gateway/CAM, procedencia, versionado, clasificación, revisión o ciclo de vida normativo. No debe conectarse directamente al almacenamiento protegido del Memory Engine ni alterar sus contratos. Cuando se integre la memoria protegida completa, deberá realizarse como una fase independiente y demostrar conformidad con este contrato.
+
+La agenda, citas, eventos, tareas y recordatorios no son recuerdos personales: pertenecen al dominio operativo estructurado y tienen su propio almacenamiento y servicios canónicos.
+
+## 2.2 Exclusión de Atlas Personal Memory
+
+Atlas Personal Memory no es un recurso PRIVATE propiedad del usuario ni un recurso PROJECT de Memory Engine. Pertenece a la identidad AGENT de la instancia Atlas y se gestiona de forma autónoma mediante Cognee. Las reglas de review, OwnerDecisionProof, aprobación y Forget de este contrato no se aplican a ese dominio. Su autoridad, límites y criterios de aceptación están definidos en [Contrato de Atlas Personal Memory](atlas-personal-memory.md).
 
 ## 3. Modelo conceptual
 

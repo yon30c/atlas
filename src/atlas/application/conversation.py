@@ -34,6 +34,12 @@ class ConversationHistoryStore(Protocol):
     def append_turn(self, conversation_id: str, user_content: str, assistant_content: str) -> None: ...
 
 
+class PersonalMemoryContextStore(Protocol):
+    """Consulta recuerdos personales para enriquecer una solicitud."""
+
+    def list(self, *, query: str | None = None, limit: int = 50) -> tuple[object, ...]: ...
+
+
 class InMemoryConversationHistory:
     """Historial aislado por conversación, limitado por turnos y caracteres."""
 
@@ -85,6 +91,8 @@ class ConversationContextProcessor:
     def __init__(
         self, assistant: AssistantProcessor, history_store: ConversationHistoryStore,
         *, max_history_turns: int = 8, max_message_chars: int = 2000,
+        personal_memory_store: PersonalMemoryContextStore | None = None,
+        max_personal_memories: int = 5, max_personal_memory_chars: int = 1600,
     ) -> None:
         if not callable(getattr(assistant, "respond", None)) or not callable(getattr(assistant, "respond_streaming", None)):
             raise ContractError("assistant debe implementar respond() y respond_streaming()")
@@ -94,8 +102,19 @@ class ConversationContextProcessor:
             raise ContractError("max_history_turns debe ser un entero positivo")
         if isinstance(max_message_chars, bool) or not isinstance(max_message_chars, int) or max_message_chars <= len(self._TRUNCATION_MARKER):
             raise ContractError("max_message_chars debe superar el marcador de truncamiento")
+        if personal_memory_store is not None and not callable(
+            getattr(personal_memory_store, "list", None)
+        ):
+            raise ContractError("personal_memory_store debe implementar list()")
+        if isinstance(max_personal_memories, bool) or not isinstance(max_personal_memories, int) or not 1 <= max_personal_memories <= 20:
+            raise ContractError("max_personal_memories debe estar entre 1 y 20")
+        if isinstance(max_personal_memory_chars, bool) or not isinstance(max_personal_memory_chars, int) or max_personal_memory_chars < 100:
+            raise ContractError("max_personal_memory_chars debe ser al menos 100")
         self._assistant = assistant
         self._history_store = history_store
+        self._personal_memory_store = personal_memory_store
+        self._max_personal_memories = max_personal_memories
+        self._max_personal_memory_chars = max_personal_memory_chars
         self._max_history_messages = max_history_turns * 2
         self._max_message_chars = max_message_chars
 
@@ -123,7 +142,53 @@ class ConversationContextProcessor:
             ConversationMessage(message.role, self._bound_message_content(message.content))
             for message in stored[-self._max_history_messages:]
         )
-        return replace(request, history=history)
+        memories = self._retrieve_personal_memories(request.content)
+        return replace(request, history=history, personal_memories=memories)
+
+    def _retrieve_personal_memories(self, content: str) -> tuple[str, ...]:
+        if self._personal_memory_store is None:
+            return ()
+        stop_words = {
+            "para", "como", "que", "del", "los", "las", "una", "uno",
+            "por", "con", "sobre", "mi", "mis", "me", "te", "de", "la",
+            "el", "en", "es", "un", "al", "y", "o", "a", "the", "and",
+            "for", "with", "you", "your", "what", "how", "about", "is", "cómo",
+            "qué", "dónde", "cuál", "cuáles", "cuándo", "quién", "quiénes",
+            "cuánto", "cuánta", "dime", "recuerdas",
+        }
+        terms: list[str] = []
+        for raw in content.casefold().split():
+            term = "".join(character for character in raw if character.isalnum())
+            if len(term) >= 3 and term not in stop_words and term not in terms:
+                terms.append(term)
+            if len(terms) == 5:
+                break
+        if not terms:
+            return ()
+
+        selected: list[str] = []
+        seen: set[str] = set()
+        remaining = self._max_personal_memory_chars
+        for term in terms:
+            entries = self._personal_memory_store.list(query=term, limit=10)
+            for entry in entries:
+                memory_id = getattr(entry, "memory_id", None)
+                memory_content = getattr(entry, "content", None)
+                if (
+                    not isinstance(memory_id, str)
+                    or memory_id in seen
+                    or not isinstance(memory_content, str)
+                    or not memory_content.strip()
+                ):
+                    continue
+                if len(selected) >= self._max_personal_memories or remaining <= 0:
+                    return tuple(selected)
+                bounded = memory_content.strip()[:remaining]
+                if bounded:
+                    selected.append(bounded)
+                    seen.add(memory_id)
+                    remaining -= len(bounded)
+        return tuple(selected)
 
     def _bound_message_content(self, content: str) -> str:
         if len(content) <= self._max_message_chars:

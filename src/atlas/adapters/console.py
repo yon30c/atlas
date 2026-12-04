@@ -16,8 +16,17 @@ def _write_stdout(content: str) -> None:
     sys.stdout.flush()
 
 
+def _emit_response(output_fn: Callable[[str], None], content: str) -> None:
+    """Presenta cualquier respuesta del asistente con un único prefijo común."""
+    if content.startswith("Atlas> "):
+        output_fn(content)
+    else:
+        output_fn(f"Atlas> {content}")
+
+
 def _show_help(output_fn: Callable[[str], None]) -> None:
-    output_fn(
+    _emit_response(
+        output_fn,
         "Comandos de Atlas:\n"
         "  /help                    Muestra esta ayuda.\n"
         "  /clear                   Limpia la pantalla.\n"
@@ -27,6 +36,18 @@ def _show_help(output_fn: Callable[[str], None]) -> None:
         "  /rename <título>         Renombra la conversación activa.\n"
         "  /close                   Cierra la activa y crea otra.\n"
         "  /delete <id> CONFIRM     Elimina una conversación.\n"
+        "  /remember <texto>        Guarda explícitamente un recuerdo personal.\n"
+        "  /memories [texto]        Lista recuerdos o filtra por texto.\n"
+        "  /forget <id> CONFIRM     Elimina un recuerdo personal.\n"
+        "  /task add <título>       Crea una tarea.\n"
+        "  /tasks [all]             Lista tareas abiertas o todas.\n"
+        "  /task done <id>          Marca una tarea como completada.\n"
+        "  /task cancel <id>        Cancela una tarea.\n"
+        "  /event add <fecha> | <título> | [lugar]  Crea un evento (fecha ISO-8601 con offset).\n"
+        "  /events [all]            Lista próximos eventos o todos.\n"
+        "  /event move <id> <fecha> Reprograma un evento.\n"
+        "  /event cancel <id>       Cancela un evento.\n"
+        "  Con Ollama también puedes pedir crear tareas/eventos o consultar la agenda en lenguaje natural.\n"
         "  /backup <ruta>           Crea un respaldo cifrado.\n"
         "  /verify-backup <ruta>    Verifica un respaldo.\n"
         "  /restore-backup <f> <db> Restaura a una base nueva.\n"
@@ -39,13 +60,13 @@ def run_console(
     output_fn: Callable[[str], None] = print, write_fn: Callable[[str], None] = _write_stdout,
     command_handler: Callable[[str], str | None] | None = None,
 ) -> None:
-    output_fn("Atlas está listo. Escribe '/help' para ver los comandos.")
+    _emit_response(output_fn, "Atlas está listo. Escribe '/help' para ver los comandos.")
     try:
         while True:
             try:
                 content = input_fn("Tú> ")
             except EOFError:
-                output_fn("Atlas: sesión finalizada.")
+                _emit_response(output_fn, "Sesión finalizada.")
                 return
             if not isinstance(content, str):
                 raise TypeError("input_fn debe devolver texto")
@@ -60,12 +81,12 @@ def run_console(
                 write_fn("\033[2J\033[H")
                 continue
             if command == "/exit" or command in {"salir", "exit", "quit"}:
-                output_fn("Atlas: hasta luego.")
+                _emit_response(output_fn, "Hasta luego.")
                 return
-            if command_handler is not None and normalized.startswith("/"):
+            if command_handler is not None:
                 result = command_handler(normalized)
                 if result is not None:
-                    output_fn(result)
+                    _emit_response(output_fn, result)
                     continue
             streaming_responder = getattr(runtime, "respond_streaming", None)
             if callable(streaming_responder):
@@ -86,7 +107,7 @@ def run_console(
                     write_fn("\n")
             else:
                 response = runtime.respond(content)
-                output_fn(f"Atlas> {response.content}")
+                _emit_response(output_fn, response.content)
     except KeyboardInterrupt:
         write_fn("\n")
-        output_fn("Atlas: interrupción recibida. Sesión finalizada.")
+        _emit_response(output_fn, "Interrupción recibida. Sesión finalizada.")

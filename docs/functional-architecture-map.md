@@ -1,6 +1,6 @@
 # F0 — Mapa de composición funcional de Atlas
 
-> Snapshot de composición funcional inicial: 16 de noviembre de 2026.
+> Snapshot de composición funcional inicial: 16 de noviembre de 2026. Se añaden actualizaciones incrementales de memoria personal correspondientes a PR #31 (29 de noviembre de 2026). El propietario validó localmente las 15 pruebas focalizadas del almacenamiento; las pruebas nuevas de recuperación contextual siguen pendientes.
 > Rama de actualización: `design/verified-agent-delegation-i3-2b`.
 > Alcance del mapa F0: snapshot estático inicial. Las actualizaciones de autoridad e identidad se registran en la sección 53; no equivalen a una ejecución local nueva.
 > Propósito: seleccionar el primer flujo funcional sin duplicar la base conversacional.
@@ -29,6 +29,16 @@ atlas.cli.main
     |
     +--> ConversationManager
     +--> ConversationConsoleCommands
+    |
+    +--> SQLiteDatabase (personal-memory.sqlite3)
+    |       |
+    |       +--> SQLitePersonalMemoryRepository
+    |               |
+    |               v
+    |        PersonalMemoryManager
+    |               |
+    |               v
+    +--> PersonalMemoryConsoleCommands
     +--> LocalConsoleRequestFactory
     |
     +--> OllamaProvider
@@ -61,9 +71,16 @@ El modo offline sustituye el generador Ollama por `LocalModeResponseGenerator`. 
 | `ConversationContextProcessor` | Proyecta historial durable acotado y guarda turnos exitosos | Reutilizar para continuidad conversacional |
 | `ConversationManager` | Ciclo de vida de conversaciones | Reutilizar |
 | `SQLiteConversationRepository` | Persistencia de conversaciones y mensajes | Reutilizar para historial; no mezclar estado de tareas sin diseño |
-| `ConversationConsoleCommands` | Comandos de administración de conversaciones y backup/export | Extender solo para comandos de producto cuando proceda |
+| `ConversationConsoleCommands` | Comandos de administración de conversaciones y backup/export | Mantener separado de memoria personal |
+| `SQLitePersonalMemoryRepository` | Recuerdos personales explícitos en segundo archivo SQLite | Primer incremento en PR #31; no es Memory Engine |
+| `PersonalMemoryManager` | Guardar, listar/filtrar y olvidar recuerdos explícitos | Primer incremento en PR #31 |
+| `PersonalMemoryConsoleCommands` | `/remember`, `/memories`, `/forget` | Primer incremento en PR #31; sin interpretación LLM |
 | `run_console` | Bucle de entrada, streaming y despacho de comandos | Mantenerlo como adaptador de presentación |
 | `cli.main` | Composición concreta de dependencias | Añadir aquí los nuevos servicios/adaptadores cuando estén probados |
+
+## 2.1 Memoria personal básica — primer incremento en PR #31
+
+La composición local añade un segundo archivo SQLite, `personal-memory.sqlite3`, separado del historial conversacional. Su migración crea `personal_memory_entries`; el repositorio y manager exponen guardar, listar/filtrar y eliminar. La consola ofrece `/remember`, `/memories` y `/forget ID CONFIRM`. Los recuerdos pertinentes se recuperan por palabras clave y se inyectan como contexto acotado en Ollama; no existe captura automática. El backup cifrado de conversaciones no cubre este archivo.
 
 ## 3.1 Planificación funcional aislada (F1)
 

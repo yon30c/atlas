@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.local/schemas/atlas-retrieval-plan-v1.schema.json",
+  "title": "Atlas Retrieval Plan v1",
+  "description": "Declarative read-only retrieval request emitted by the local intent planner. Capability-specific argument validation remains mandatory in Atlas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "outcome", "requests", "clarification"],
+  "properties": {
+    "protocol": { "const": "atlas-retrieval-plan/1" },
+    "outcome": { "enum": ["retrieve", "clarify", "no_retrieval"] },
+    "requests": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability", "arguments"],
+        "properties": {
+          "capability": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-z][a-z0-9_.-]*$"
+          },
+          "arguments": {
+            "type": "object",
+            "maxProperties": 16
+          }
+        }
+      }
+    },
+    "clarification": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question", "missing"],
+          "properties": {
+            "question": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "missing": {
+              "type": "array",
+              "maxItems": 8,
+              "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "outcome": { "const": "retrieve" } } },
+      "then": {
+        "properties": {
+          "requests": { "minItems": 1 },
+          "clarification": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "outcome": { "const": "clarify" } } },
+      "then": {
+        "properties": {
+          "requests": { "maxItems": 0 },
+          "clarification": { "type": "object" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "outcome": { "const": "no_retrieval" } } },
+      "then": {
+        "properties": {
+          "requests": { "maxItems": 0 },
+          "clarification": { "type": "null" }
+        }
+      }
+    }
+  ]
+}

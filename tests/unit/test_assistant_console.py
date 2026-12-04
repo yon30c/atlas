@@ -46,7 +46,7 @@ class ConsoleAdapterTests(unittest.TestCase):
         self.assertEqual(output[1:], [
             "Atlas> respuesta: Hola",
             "Atlas> respuesta: ¿Qué puedes hacer?",
-            "Atlas: hasta luego.",
+            "Atlas> Hasta luego.",
         ])
 
     def test_ignores_empty_messages(self):
@@ -59,13 +59,13 @@ class ConsoleAdapterTests(unittest.TestCase):
         runtime, _, output = self.run_with_inputs(["SALIR"])
 
         self.assertEqual(runtime.contents, [])
-        self.assertEqual(output[-1], "Atlas: hasta luego.")
+        self.assertEqual(output[-1], "Atlas> Hasta luego.")
 
     def test_slash_exit_command(self):
         runtime, _, output = self.run_with_inputs(["/EXIT"])
 
         self.assertEqual(runtime.contents, [])
-        self.assertEqual(output[-1], "Atlas: hasta luego.")
+        self.assertEqual(output[-1], "Atlas> Hasta luego.")
 
     def test_help_command_is_case_insensitive_and_does_not_call_runtime(self):
         runtime, _, output = self.run_with_inputs(["/HELP", "/exit"])
@@ -100,7 +100,7 @@ class ConsoleAdapterTests(unittest.TestCase):
         runtime, _, output = self.run_with_inputs([EOFError()])
 
         self.assertEqual(runtime.contents, [])
-        self.assertEqual(output[-1], "Atlas: sesión finalizada.")
+        self.assertEqual(output[-1], "Atlas> Sesión finalizada.")
 
     def test_finishes_gracefully_on_keyboard_interrupt(self):
         runtime, _, output = self.run_with_inputs([KeyboardInterrupt()])
@@ -108,7 +108,7 @@ class ConsoleAdapterTests(unittest.TestCase):
         self.assertEqual(runtime.contents, [])
         self.assertEqual(
             output[-1],
-            "Atlas: interrupción recibida. Sesión finalizada.",
+            "Atlas> Interrupción recibida. Sesión finalizada.",
         )
 
     def test_finishes_gracefully_when_runtime_is_interrupted(self):
@@ -130,7 +130,7 @@ class ConsoleAdapterTests(unittest.TestCase):
         self.assertEqual(writes, ["\n"])
         self.assertEqual(
             output[-1],
-            "Atlas: interrupción recibida. Sesión finalizada.",
+            "Atlas> Interrupción recibida. Sesión finalizada.",
         )
 
 

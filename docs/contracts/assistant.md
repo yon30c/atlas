@@ -5,6 +5,14 @@
 **Base normativa:** `Contrato-de-diseno-Atlas-v1.md` y contratos CT-01 a CT-05.  
 **Alcance:** Responsabilidades, límites de autoridad, autonomía, contexto, memoria, modelos, herramientas y coordinación de Atlas Assistant.
 
+> **Enmienda de alcance — 2026-12-03:** Atlas Personal Memory es un dominio propio de la identidad AGENT y queda sujeto a `docs/contracts/atlas-personal-memory.md`. Atlas puede gestionarla autónomamente mediante Cognee sin aprobación por operación. Las reglas de este contrato sobre Memory Engine protegido, CAM y decisiones humanas siguen vigentes para los demás recursos de memoria y para operaciones administrativas.
+
+## 1.1 Alcance de entrega incremental — MVP
+
+La entrega incremental actual reutiliza la consola, Ollama y el historial SQLite. La memoria SQLite explícita de PR #31 es transitoria; Cognee aún no está integrado. El objetivo aprobado de memoria personal autónoma está definido por separado en `docs/contracts/atlas-personal-memory.md`; su implementación no se considera parte del código ya entregado.
+
+Para esta etapa, el modelo interpreta la solicitud y redacta respuestas; la aplicación valida intenciones y llama servicios concretos. No se permite ejecución arbitraria de comandos, SQL generado por el modelo ni acceso directo del modelo a los almacenes. Las operaciones de Atlas Personal Memory se ejecutan autónomamente mediante su servicio tipado, sin confirmación por operación. Los cambios administrativos y las operaciones protegidas de otros dominios conservan sus controles y aprobaciones correspondientes.
+
 ## 1. Propósito
 
 Atlas Assistant es el componente de interacción y coordinación inteligente entre el propietario y el entorno Atlas. Comprende solicitudes, interpreta intenciones, utiliza contexto autorizado, prepara planes y coordina solicitudes de trabajo con los componentes responsables.
@@ -18,7 +26,7 @@ Assistant es una capa de inteligencia y coordinación, no una autoridad independ
 3. Interpretar, planificar, autorizar y ejecutar son responsabilidades diferentes.
 4. La autonomía se limita a capacidades y políticas explícitamente permitidas.
 5. Las operaciones protegidas pasan por CAM.
-6. Todo acceso a memoria protegida utiliza Memory Gateway y CAM.
+6. Todo acceso al Memory Engine genérico protegido utiliza Memory Gateway y CAM; Atlas Personal Memory utiliza su Gateway dedicado y el namespace Cognee fijo de la instancia.
 7. El contexto conversacional y la memoria persistente son sistemas conceptualmente separados.
 8. La arquitectura no depende de un proveedor o modelo específico.
 9. El modelo puede proponer herramientas; Atlas valida y controla su invocación.
@@ -40,6 +48,18 @@ Puede utilizar la solicitud actual, contexto conversacional, identidad y context
 
 La disponibilidad de un dato no implica que sea válido, actual o suficiente para autorizar una operación. La información insuficiente, contradictoria o no verificable debe señalarse, no completarse mediante suposiciones presentadas como hechos.
 
+#### 3.2.1 Generación de respuestas conversacionales
+
+El modelo generativo configurado en Atlas es responsable de redactar la respuesta conversacional final al propietario. La aplicación prepara y entrega un contexto acotado que puede incluir historial relevante, memorias autorizadas, datos consultados mediante servicios de dominio y resultados verificados de operaciones.
+
+Assistant MUST NOT sustituir la respuesta contextual del modelo por plantillas genéricas cuando el proveedor generativo esté disponible. El modelo debe poder explicar, resumir, relacionar información y solicitar aclaraciones utilizando el contexto recibido.
+
+La aplicación conserva la responsabilidad de recuperar y filtrar el contexto, validar propuestas del modelo, autorizar operaciones y ejecutar servicios. El modelo no obtiene acceso directo a bases de datos, repositorios, Cognee ni Scheduler.
+
+Cuando una solicitud modifica información, el modelo prepara una intención/propuesta estructurada; el servicio responsable valida y ejecuta; el resultado real vuelve al modelo para redactar la confirmación. Una respuesta de modelo no demuestra que la operación se haya ejecutado. Assistant MUST NOT afirmar éxito sin un resultado verificable del servicio.
+
+Si el proveedor generativo no está disponible, puede utilizarse un fallback técnico mínimo para informar la indisponibilidad; debe quedar claro que no es una respuesta contextual generada por el modelo.
+
 ### 3.3 Planificación
 
 Assistant puede preparar planes con objetivo, operaciones propuestas, dependencias, proyecto y entorno, recursos requeridos, riesgos, restricciones, autorizaciones potencialmente necesarias, resultados esperados y condiciones de finalización.
@@ -54,7 +74,8 @@ Assistant remite solicitudes a componentes responsables mediante interfaces auto
 |---|---|
 | Identity / Authentication | Identidad y autenticación verificadas. |
 | CAM | Decisiones de autorización. |
-| Memory Gateway | Lectura y propuestas de memoria. |
+| Memory Gateway | Lectura y operaciones autorizadas del Memory Engine genérico. |
+| Atlas Personal Memory Service/Gateway | Gestión autónoma de la memoria propia de Atlas mediante Cognee. |
 | Scheduler | Admisión y coordinación de tareas. |
 | Approval Manager | Gestión de aprobaciones humanas. |
 | Event Collector | Registro de eventos. |
@@ -74,7 +95,7 @@ Assistant MUST NOT:
 - Conceder, ampliar, modificar o revocar Grants.
 - Cambiar políticas de CAM.
 - Declarar autorizada una operación sin decisión verificable.
-- Aprobar o rechazar propuestas de memoria.
+- Aprobar o rechazar propuestas del Memory Engine genérico; esta restricción no impide la gestión autónoma de Atlas Personal Memory definida en su contrato.
 - Aprobar decisiones reservadas al propietario.
 - Cambiar la clasificación de una memoria para ampliar el acceso.
 - Consultar directamente almacenamiento protegido.
@@ -89,7 +110,7 @@ Assistant MUST NOT:
 
 Las autorizaciones y Grants corresponden a CAM y al propietario conforme a la política aplicable. Las aprobaciones humanas corresponden al propietario o a una identidad expresamente autorizada cuando la política permita delegación.
 
-La aprobación y el rechazo de memorias, así como la decisión de olvidarlas, son exclusivos del propietario y no delegables. Assistant puede preparar, explicar y presentar estas decisiones, pero no sustituirlas.
+La aprobación, el rechazo y el olvido de recursos del Memory Engine genérico siguen las decisiones directas del propietario y no son delegables. Esta regla no se aplica a Atlas Personal Memory: Atlas puede crear, actualizar, organizar y olvidar autónomamente los datos de su propio namespace Cognee conforme a `docs/contracts/atlas-personal-memory.md`.
 
 ### 4.3 Salidas de modelos
 
@@ -154,7 +175,7 @@ Assistant coordina el flujo, pero no sustituye la decisión de CAM ni la admisi�
 
 ### 6.3 Nivel 3 — Decisión humana obligatoria
 
-Las operaciones que requieren decisión humana se detienen hasta recibir aprobación válida. Incluyen, según la política aplicable, operaciones privilegiadas o sensibles, cambios que amplíen permisos, modificaciones importantes de políticas, aprobación o rechazo de memorias, olvido de memorias y otras decisiones reservadas al propietario.
+Las operaciones que requieren decisión humana se detienen hasta recibir aprobación válida. Incluyen, según la política aplicable, operaciones privilegiadas o sensibles, cambios que amplíen permisos, modificaciones importantes de políticas y decisiones sobre recursos del Memory Engine genérico. La gestión de Atlas Personal Memory queda expresamente fuera de esta categoría y se rige por su contrato autónomo.
 
 Assistant puede explicar el impacto, preparar la solicitud y presentar alternativas, pero no aprobar en nombre del propietario. La aprobación debe vincularse a la operación y al alcance concretos; no constituye autorización ilimitada para acciones futuras.
 
@@ -169,6 +190,10 @@ Assistant puede explicar el impacto, preparar la solicitud y presentar alternati
 - Los cambios de estado y resultados se verifican antes de comunicarlos como completados.
 
 El catálogo operativo, los riesgos y los requisitos de aprobación se definirán en contratos y políticas específicas.
+
+### 6.5 Autonomía sobre Atlas Personal Memory
+
+Atlas puede decidir y ejecutar autónomamente las operaciones de lectura, creación, actualización, consolidación, organización, relación e invalidación/eliminación de su memoria personal Cognee. No requiere aprobación humana, OwnerDecisionProof ni Grant individual. Esta capacidad está limitada al namespace de la instancia y no concede autoridad administrativa, acceso a otras memorias ni capacidad para cambiar políticas o permisos. El LLM no accede directamente a Cognee; toda operación pasa por Atlas Personal Memory Service/Gateway.
 
 ## 7. Modelos y arquitectura de inteligencia
 
@@ -226,21 +251,21 @@ Su finalidad es mantener coherencia durante la interacción y el ciclo de trabaj
 
 ### 9.2 Memoria persistente
 
-Conserva información útil más allá de una conversación, como preferencias aprobadas, conocimiento del propietario, información de proyectos, decisiones importantes y contexto histórico aprobado para conservación.
+Conserva información útil más allá de una conversación, priorizando en la etapa inicial preferencias, rutinas, contexto personal y hechos que el propietario decida conservar. La memoria operativa (agenda, citas, tareas, pendientes y recordatorios) reside en un dominio estructurado separado y no depende de Cognee para definir su estado.
 
-Todo acceso a memoria protegida pasa por Memory Gateway y CAM conforme a CT-05. Assistant no accede directamente al almacenamiento ni modifica estados de memoria.
+Todo acceso a memoria personal protegida pasa por Memory Gateway y CAM conforme a CT-05. Assistant no accede directamente al almacenamiento ni modifica estados de memoria. Cognee se consume mediante un adaptador y sus resultados se consideran recuperación derivada, nunca autoridad o autorización.
 
 ### 9.3 Coordinación
 
-Cuando Assistant necesita continuidad histórica:
+Cuando Assistant necesita continuidad histórica o información operativa:
 
 1. Identifica qué información necesita.
 2. Consulta el contexto conversacional disponible.
-3. Si requiere información persistente, solicita su recuperación mediante Memory Gateway.
-4. Gateway aplica las reglas de acceso y CAM.
-5. Assistant recibe únicamente información autorizada.
-6. Combina el contexto actual con la información recuperada.
-7. Identifica contradicciones, incertidumbres y datos que requieren verificación.
+3. Para recuerdos personales, solicita recuperación mediante Memory Gateway; Gateway aplica CAM y devuelve únicamente contenido autorizado.
+4. Para agenda, citas, tareas y recordatorios, consulta los servicios estructurados responsables; Cognee no es la fuente canónica de su estado.
+5. El ensamblador construye una proyección contextual acotada con procedencia, temporalidad, estado y señales de incertidumbre.
+6. El modelo generativo recibe esa proyección y redacta la respuesta final.
+7. Si la solicitud modifica datos, la aplicación valida y ejecuta mediante el servicio responsable; el resultado verificado vuelve al modelo para redactar la confirmación.
 
 La información conversacional no se convierte automáticamente en memoria persistente. La información recuperada no reemplaza instrucciones normativas ni decisiones de autorización.
 
@@ -278,6 +303,10 @@ Assistant respeta las siguientes reglas:
 Assistant minimiza la exposición de información sensible y evita incluir secretos o datos protegidos innecesarios en respuestas, registros o solicitudes a modelos.
 
 ## 11. Transparencia y comunicación de resultados
+
+La respuesta conversacional ordinaria debe ser redactada por el modelo generativo con el contexto autorizado y la evidencia de ejecución disponible. Las tablas, plantillas o mensajes deterministas pueden describir estados técnicos mínimos o indisponibilidad del proveedor, pero no sustituir una respuesta contextual cuando el modelo está disponible.
+
+Para una mutación, la respuesta final del modelo debe basarse en el resultado estructurado del servicio responsable. Si el resultado es rechazado, parcial, incierto o fallido, la respuesta debe comunicar exactamente ese estado y no sugerir que el cambio quedó aplicado.
 
 | Situación | Comunicación requerida |
 |---|---|

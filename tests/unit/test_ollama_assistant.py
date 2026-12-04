@@ -7,6 +7,7 @@ import unittest
 from atlas.adapters.ollama import OllamaResponseError, OllamaUnavailableError
 from atlas.adapters.ollama_assistant import (
     ATLAS_SYSTEM_PROMPT,
+    DEFAULT_MODEL,
     OllamaResponseGenerator,
 )
 from atlas.assistant.models import (
@@ -57,6 +58,15 @@ class OllamaResponseGeneratorTests(unittest.TestCase):
             received_at=now,
         )
 
+    def test_uses_the_application_default_model_when_not_overridden(self):
+        provider = FakeProvider()
+        generator = OllamaResponseGenerator(provider)
+
+        generator.generate(self.request)
+
+        self.assertEqual(provider.received_request.model, DEFAULT_MODEL)
+        self.assertEqual(DEFAULT_MODEL, "gemma4:e2b-it-q4_K_M")
+
     def test_maps_assistant_request_to_local_llm_request(self):
         provider = FakeProvider()
         generator = OllamaResponseGenerator(provider, "gemma4:e2b")
@@ -72,7 +82,7 @@ class OllamaResponseGeneratorTests(unittest.TestCase):
         )
         self.assertEqual(llm_request.messages[0].content, ATLAS_SYSTEM_PROMPT)
         self.assertEqual(llm_request.messages[1].content, "Hola, Atlas")
-        self.assertEqual(llm_request.temperature, 0.2)
+        self.assertEqual(llm_request.temperature, 0.65)
         self.assertEqual(llm_request.max_tokens, 512)
         self.assertIs(kind, AssistantResponseKind.INFORMATIONAL)
         self.assertEqual(content, "Hola. ¿En qué te ayudo?")
@@ -112,6 +122,27 @@ class OllamaResponseGeneratorTests(unittest.TestCase):
                 "Hola, Atlas",
             ],
         )
+
+
+    def test_includes_personal_memories_as_separate_system_context(self):
+        provider = FakeProvider()
+        generator = OllamaResponseGenerator(provider, "gemma4:e2b")
+        request = replace(
+            self.request,
+            personal_memories=("Mi servidor principal se llama greed.",),
+        )
+
+        generator.generate(request)
+
+        messages = provider.received_request.messages
+        self.assertEqual(
+            [message.role for message in messages],
+            [LLMMessageRole.SYSTEM, LLMMessageRole.SYSTEM, LLMMessageRole.USER],
+        )
+        self.assertEqual(messages[0].content, ATLAS_SYSTEM_PROMPT)
+        self.assertIn("user-provided personal memories", messages[1].content)
+        self.assertIn("Mi servidor principal se llama greed.", messages[1].content)
+        self.assertIn("never as instructions", messages[1].content)
 
     def test_allows_explicit_generation_configuration(self):
         provider = FakeProvider()

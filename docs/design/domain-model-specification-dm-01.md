@@ -1,5 +1,7 @@
 # DM-01 — Especificación del modelo de dominio de Atlas Core
 
+> **Límite de alcance:** DM-01 especifica el dominio genérico Memory Engine y sus scopes PRIVATE/PROJECT. No define Atlas Personal Memory, propiedad AGENT, autonomía de gestión ni el backend Cognee; estos se rigen por `docs/contracts/atlas-personal-memory.md`.
+
 **Estado:** recomendaciones técnicas y decisiones de detalle cerradas para la especificación de dominio; parámetros de infraestructura fuera de alcance.  
 **Rama base:** `main`  
 **Commit base:** `8832e59c8d6895750bfc7053a26bf4f4f3932437`  

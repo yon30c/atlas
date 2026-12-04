@@ -2,8 +2,8 @@
 
 > Estado consolidado del proyecto: [Estado vigente de Atlas](../status-current.md).
 
-> Estado: **Atlas Terminal funcional en la rama `feature/terminal-commands`**. Fases 1 y 2 implementadas en el alcance documentado; la suite local completa está aprobada.
-> Última validación automatizada: 16 de noviembre de 2026, commit `610f027f1fe91933278e431d8a9ec29dd291b96e`.
+> Estado: **Atlas Terminal funcional; PR #31 añade memoria personal por comandos y recuperación contextual por palabras clave hacia Ollama**. Agenda/tareas siguen pendientes.
+> Última validación automatizada de la base Terminal anterior: 16 de noviembre de 2026, commit `610f027f1fe91933278e431d8a9ec29dd291b96e`. Esa evidencia no valida la memoria añadida en PR #31; sus nuevas pruebas están pendientes de ejecución local.
 > Alcance: experiencia conversacional local, con persistencia y administración de conversaciones. No equivale todavía al runtime autónomo completo de Atlas.
 
 ## 1. Objetivo
@@ -21,6 +21,7 @@ La rama `feature/terminal-commands` contiene:
 - Adaptador Ollama para `/api/chat`, streaming y validación del endpoint para loopback.
 - Modo `ATLAS_MODE=offline`, que permite iniciar la consola sin proveedor generativo y comunica esa limitación.
 - Comandos de terminal `/help`, `/clear` y `/exit`; `salir`, `exit` y `quit` siguen siendo alias de salida.
+- Memoria personal básica en PR #31: `/remember`, `/memories` y `/forget` con confirmación.
 - Manejo de EOF e interrupciones de consola.
 - Persistencia SQLite durable de conversaciones, metadatos, mensajes y referencia a la conversación activa.
 - Recuperación de la conversación activa al iniciar Atlas.
@@ -43,7 +44,9 @@ La base de conversaciones está separada de la base de autoridad:
 - Si el almacenamiento no puede prepararse o abrirse, Atlas falla al iniciar; no degrada silenciosamente a memoria.
 - No hay sincronización externa ni respaldos automáticos.
 
-El modelo no recibe herramientas ni autoridad para ejecutar acciones. La consola no es un shell y no ofrece acceso directo a archivos, SQL, Docker, contenedores o capacidades privilegiadas.
+La memoria personal se guarda por defecto en `~/.local/state/atlas/personal-memory.sqlite3` (junto al archivo de conversaciones) y admite `ATLAS_PERSONAL_MEMORY_DB`. El archivo y su directorio deben ser privados. El backup cifrado documentado arriba cubre únicamente conversaciones; el archivo de memoria todavía no tiene backup propio.
+
+El modelo no recibe herramientas ni autoridad para ejecutar acciones. Los comandos de memoria son explícitos y no forman parte de la interpretación del LLM. La consola no es un shell y no ofrece acceso directo a archivos, SQL, Docker, contenedores o capacidades privilegiadas.
 
 ## 4. Comandos
 
@@ -60,6 +63,9 @@ Los comandos de conversaciones y sus políticas están documentados en [Conversa
 | `/rename título` | Renombra la activa |
 | `/close` | Cierra la activa y crea otra |
 | `/delete ID CONFIRM` | Elimina conversación y mensajes |
+| `/remember texto` | Guarda explícitamente un recuerdo personal |
+| `/memories [texto]` | Lista recuerdos o filtra por texto |
+| `/forget ID CONFIRM` | Elimina un recuerdo personal con confirmación |
 | `/export [ID] "ruta"` | Exporta el historial a JSON |
 | `/backup "ruta"` | Crea respaldo cifrado |
 | `/verify-backup "ruta"` | Verifica un respaldo |
@@ -91,6 +97,8 @@ También se habían realizado comprobaciones manuales locales de persistencia, b
 - La exportación JSON no está cifrada.
 - La eliminación de una conversación no garantiza borrado forense de bloques liberados ni elimina copias dentro de respaldos previos.
 - La persistencia conversacional no equivale a persistencia del Memory Engine.
+- Los recuerdos pertinentes se inyectan al contexto de Ollama mediante búsqueda local por palabras clave; guardarlos y olvidarlos sigue requiriendo comandos explícitos.
+- La memoria personal no está incluida en el backup cifrado de conversaciones.
 - Las capacidades de Identity/CAM y Memory Engine no se consideran integradas de extremo a extremo en el flujo de conversación.
 
 ## 7. Relación con la visión general de Atlas

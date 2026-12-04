@@ -1,5 +1,7 @@
 # ME-01 — Especificación de modelos de dominio y validaciones puras
 
+> **Límite de alcance:** esta especificación implementa modelos del Memory Engine genérico PRIVATE/PROJECT. No define Atlas Personal Memory ni sus operaciones autónomas sobre Cognee; véase `docs/contracts/atlas-personal-memory.md`.
+
 **Estado:** especificación documental; pendiente de revisión y de implementación.  
 **Base de diseño:** DM-01 y QA-01 en la rama `design/qa-01-memory-acceptance-tests`.  
 **Rama de trabajo:** `design/me-01-domain-models-pure-validation`.  
