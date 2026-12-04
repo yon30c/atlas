@@ -1,3 +1,22 @@
+## Decisión vigente — autonomía de Atlas Personal Memory con Cognee (2026-12-03)
+
+El propietario aprobó que Atlas tenga autonomía completa sobre su propia memoria personal: puede consultar, crear, actualizar, consolidar, organizar, relacionar, invalidar y eliminar recuerdos sin autorización ni confirmación por operación. Cognee será el backend canónico de esa memoria, detrás de Atlas Personal Memory Service/Gateway y un adaptador.
+
+La memoria pertenece a la identidad AGENT de la instancia Atlas y se limita a un namespace Cognee fijo. No es el Memory Engine genérico PRIVATE/PROJECT, el historial conversacional ni la memoria operativa de tareas/eventos. Las reglas de aprobación humana y OwnerDecisionProof del Memory Engine genérico no se aplican a este dominio.
+
+La autonomía de memoria **no** permite instalar/reconfigurar Cognee, cambiar permisos, credenciales, servicios, contenedores, archivos arbitrarios ni configuración del servidor. Toda administración del host e infraestructura sigue requiriendo autorización explícita y los controles administrativos correspondientes.
+
+**Estado:** decisión y contrato documentados; Cognee no está instalado ni integrado. La memoria SQLite de PR #31 permanece como implementación transitoria y no debe retirarse antes de una migración a Cognee verificada. PR #31 continúa abierto y Draft. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
+
+**Siguiente paso:** inspección estática de Cognee, fijación de versión/commit candidato y diseño del contrato del adaptador; después, PoC aislada con datos sintéticos.
+
+Documentos normativos y de diseño:
+- `docs/contracts/atlas-personal-memory.md`
+- `docs/design/cognee-adoption-evaluation.md`
+- `docs/design/personal-assistant-memory-integration.md`
+
+---
+
 ## Corrección del flujo de seguimiento de Intent Planner — 2026-11-30
 
 La reproducción conversacional más reciente mostró que, después de una consulta combinada de eventos y tareas para «la próxima semana», «¿Y la semana siguiente?» fue rechazada y el seguimiento posterior «¿Y tareas?» recuperó el periodo anterior. La inspección identificó que `ConsoleOperationalAssistant._execute_retrieval_plan()` tenía una excepción que desviaba los seguimientos de periodo y categoría a una interpretación determinista local cuando existía contexto. Por tanto, Gemma no recibía esas preguntas y no podía formular los nuevos planes.
