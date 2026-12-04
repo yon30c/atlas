@@ -234,3 +234,23 @@ Hasta entonces, no se debe comenzar la implementación del runtime ni modificar 
 - Contrato de memoria personal: `docs/contracts/atlas-personal-memory.md`.
 
 Este documento complementa la dirección arquitectónica con el mapa de responsabilidades y la estrategia de transición. Si una descripción del estado actual difiere del código de `main`, prevalece la inspección del código; las decisiones normativas aprobadas permanecen en el documento de diseño arquitectónico.
+
+## 13. Contrato semántico del Model Runtime — 2026-12-03
+
+Se cerró la primera parte del diseño del contrato LLM mediante el documento normativo [`atlas-model-interaction/1`](../contracts/model-interaction-atlas-model-interaction-1.md). El propietario aprobó avanzar con esta base semántica; la implementación sigue pendiente.
+
+El contrato define:
+
+- `ModelTurnRequest`: turno, conversación, mensajes, capacidades expuestas y resultados previos.
+- `ModelDecision`: variantes mutuamente excluyentes `final`, `clarification` e `invoke`.
+- `CapabilityCall`: `call_id` del modelo, ID/versión de capacidad y argumentos tipados.
+- `CapabilityResult`: correlación, `invocation_id` generado por Atlas, estado, salida, error seguro, evidencia y referencias de recursos.
+- `ModelMessage` y `CapabilityDescriptor`: representación neutral de contexto y capacidades.
+
+Se fijaron seis estados de resultado: `success`, `rejected`, `approval_required`, `error`, `partial` y `uncertain`. Los errores del proveedor LLM permanecen fuera de CapabilityResult. Los lotes de calls son independientes y ordenados en v1; las dependencias se resuelven en iteraciones posteriores. Las referencias canónicas y las claves de idempotencia las emite/controla Atlas. Una escritura incierta exige reconciliación antes de cualquier reintento.
+
+El documento también cierra las reglas de aclaración frente a aprobación humana, validación estricta, límites, correlación, trazabilidad y rechazo de respuestas truncadas o ambiguas. No selecciona todavía el protocolo de Ollama/Gemma, no modifica código y no habilita tool calling.
+
+**Siguiente paso:** diseñar el contrato neutral del puerto LLM y separar sus errores/capacidades de las estructuras semánticas; luego evaluar el protocolo real del proveedor.
+
+
