@@ -19,7 +19,7 @@ La composición de consola entrega PersonalMemoryManager al ConversationContextP
 
 ## 1. Objetivo de producto
 
-Entregar primero un asistente personal local, sencillo y útil en texto. La base conversacional ya existe; el trabajo inmediato consiste en añadir memoria personal explícita y operaciones cotidianas de agenda/tareas sin reconstruir el sistema ni exigir que toda la arquitectura avanzada esté terminada.
+Entregar un asistente personal local, sencillo y útil en texto. La base conversacional ya existe. La memoria SQLite descrita en esta sección es el incremento transitorio implementado en PR #31; no define la autoridad objetivo de Atlas Personal Memory. El contrato vigente de autonomía y Cognee es `docs/contracts/atlas-personal-memory.md`.
 
 El MVP se limita a:
 - **Chat:** consola local, Ollama e historial persistente existentes.
@@ -56,7 +56,7 @@ La respuesta final conversacional debe ser generada por el modelo de IA configur
 ### 3.1 Consultas informativas
 1. Assistant recibe el mensaje.
 2. La aplicación recupera el historial conversacional relevante.
-3. Memory Gateway recupera recuerdos personales autorizados.
+3. Atlas Personal Memory Gateway recupera los recuerdos del namespace Cognee propio de la instancia; Memory Gateway/CAM se reservan para el Memory Engine genérico.
 4. Los servicios operativos consultan agenda, tareas o recordatorios cuando corresponda.
 5. El ensamblador construye un contexto acotado, con procedencia y estado de verificación.
 6. El modelo genera la respuesta en lenguaje natural.
@@ -66,7 +66,7 @@ No se devolverá una plantilla genérica como sustituto de la respuesta contextu
 ### 3.2 Solicitudes que modifican información
 1. El modelo interpreta la intención y prepara una propuesta estructurada.
 2. La aplicación valida campos, fechas, zona horaria, referencias, conflictos y permisos.
-3. Si la solicitud es ambigua o requiere decisión del propietario, Assistant pregunta antes de continuar.
+3. Si la solicitud es ambigua, Assistant pregunta antes de continuar. Las operaciones ordinarias de Atlas Personal Memory no requieren confirmación del propietario; las operaciones administrativas y las mutaciones de otros dominios conservan sus controles específicos.
 4. El servicio responsable ejecuta la operación y devuelve un resultado estructurado.
 5. El resultado verificado se incorpora al contexto de respuesta.
 6. El modelo genera la confirmación natural en sus propias palabras.
