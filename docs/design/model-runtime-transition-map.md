@@ -254,3 +254,16 @@ El documento también cierra las reglas de aclaración frente a aprobación huma
 **Siguiente paso:** diseñar el contrato neutral del puerto LLM y separar sus errores/capacidades de las estructuras semánticas; luego evaluar el protocolo real del proveedor.
 
 
+
+
+## 14. Contrato neutral del puerto LLM — 2026-12-03
+
+Se redactó el contrato propuesto `atlas-llm-provider/1` en [llm-provider-port-atlas-llm-provider-1.md](../contracts/llm-provider-port-atlas-llm-provider-1.md).
+
+La frontera propuesta recibe un `ModelTurnRequest` semántico junto con configuración de generación y modo estructurado confiables, y devuelve una `ModelDecision` normalizada con metadatos técnicos. El adaptador traduce el protocolo del proveedor y normaliza fallos; el Model Runtime vuelve a validar la decisión contra el catálogo expuesto y el contrato semántico. El adaptador no ejecuta capacidades ni conoce autoridad de Atlas.
+
+Se definen los modos configurables `native_tool_calls` y `structured_output`, sin fallback de texto libre; errores técnicos normalizados; metadatos opcionales; rechazo de truncamiento/ambigüedad; streaming de transporte interno sin decisiones parciales; y perfiles de compatibilidad verificados por combinación exacta de proveedor, adaptador y modelo.
+
+El contrato textual actual `LLMRequest`/`LLMResponse` se considera heredado y puede coexistir durante la transición para consumidores sin autoridad de herramientas. No se modifica código ni se ejecutan pruebas. La compatibilidad de Gemma 4 E2B/Ollama sigue sin demostrarse.
+
+**Estado:** propuesta documental publicada, pendiente de revisión/aprobación del propietario. **Siguiente paso:** revisar el contrato y, una vez aprobado, evaluar localmente el protocolo y las capacidades reales de Ollama/Gemma antes de diseñar su adaptador estructurado.
