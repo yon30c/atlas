@@ -7,6 +7,12 @@
 > Objetivo: convertir la base conversacional existente en un asistente local capaz de completar flujos útiles de principio a fin en un entorno de prueba.
 > Este plan no declara Atlas listo para producción.
 
+## Dirección arquitectónica vigente — runtime centrado en el modelo (2026-12-03)
+
+La prioridad funcional se ejecutará conforme al [diseño del runtime del asistente centrado en el modelo](design/model-centric-assistant-runtime.md): el modelo es el cerebro que decide cuándo responder, aclarar, consultar contexto, seleccionar/invocar capacidades y continuar según sus resultados. Atlas valida autoridad y ejecuta operaciones tipadas. El objetivo es un único ciclo central, no dos asistentes ni intérpretes separados por dominio.
+
+Esta decisión actualiza la asignación de responsabilidades de las fases históricas de este roadmap: cualquier descripción anterior donde el modelo solo propone planes o redacta respuestas representa el MVP/transición existente, no la arquitectura objetivo. El estado actual del código no cambia por esta decisión. El primer trabajo es completar la inspección focalizada de ConsoleOperationalAssistant y sus dependencias; no se inicia implementación hasta cerrar ese análisis. La metodología de validación local en Debian y el trabajo directo en GitHub se mantienen.
+
 ## Prioridad vigente — MVP del asistente personal (29 de noviembre de 2026)
 
 El objetivo inmediato es que el Assistant existente sea útil en texto para tareas personales básicas. Se prioriza terminar algo pequeño y funcional antes de ampliar dominios o reforzar la arquitectura avanzada.
