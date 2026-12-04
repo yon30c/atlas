@@ -33,7 +33,8 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 | Delegación AGENT | **Identidad, binding, delegación del propietario, evidencia verificada y renovación delegada implementados; runtime AGENT no habilitado** |
 | Project/Environment y Workspace | **Persistencia canónica, asociación lifecycle, registro Workspace y gate CAM read-only implementados; integración con consola pendiente** |
 | Autoridad administrativa local IPC (`atlas-admin/1`) | **Contrato de siete operaciones y prototipo de `authority.ping`; seis operaciones no implementadas y denegadas. Listener persistente y despliegue no aprobados** |
-| Memoria personal MVP | **PR #31: SQLite local, comandos explícitos y recuperación contextual por palabras clave conectada a Ollama; backup propio pendiente** |
+| Memoria personal transitoria | **PR #31: SQLite local, comandos explícitos y recuperación léxica; pendiente migración verificada a Cognee** |
+| Atlas Personal Memory | **Contrato autónomo aprobado (2026-12-03); Cognee seleccionado como backend canónico; adaptador e integración pendientes** |
 | Memory Engine avanzado | **Dominio, Gateway, consistencia, journal, recuperación local y reducers implementados parcialmente** |
 | Persistencia durable del contenido Memory | **Pendiente** |
 | Forget de extremo a extremo | **Modelos y reducer implementados; adaptadores y ejecución completa pendientes** |
@@ -50,7 +51,7 @@ Atlas es software funcional en desarrollo incremental, no solamente un conjunto 
 
 La prioridad del siguiente incremento es hacer útil el asistente de texto local antes de ampliar la arquitectura avanzada. Se reutilizan la consola, Ollama y el historial SQLite ya implementados. El primer incremento de memoria personal ya está en PR #31: `/remember <texto>`, `/memories [texto]` y `/forget <id> CONFIRM`, sobre un segundo archivo SQLite. Los recuerdos pertinentes ya se recuperan por palabras clave y se inyectan como contexto separado en Ollama, con límites de cantidad y caracteres. La captura sigue siendo explícita. PR #31 también incorpora tareas y eventos por comandos y una capa de lenguaje natural: crear tareas/eventos mediante propuesta y confirmación, consultar por día/semana y finalizar/cancelar tareas con coincidencia exacta y confirmación. El incremento más reciente añade un Intent Planner declarativo para búsquedas read-only de eventos y tareas, incluidas consultas multi-fuente; el modelo propone el plan, pero Atlas valida capacidades, argumentos, fechas, permisos y presupuesto antes de consultar. Las escrituras siguen fuera de ese protocolo y requieren preview y confirmación. La finalización natural quedó validada localmente con 133 pruebas OK; la cancelación natural está implementada y validada localmente con 59 pruebas operativas y 14 de composición, ambas con OK. Las notificaciones y el scheduler siguen pendientes. El LLM redactará las respuestas; la aplicación validará y ejecutará operaciones concretas y devolverá resultados verificados al modelo.
 
-Cognee, la integración completa de Memory Engine/Gateway/CAM, audio, Telegram, calendarios externos, agentes, Skills y autonomía general quedan aplazados. El MVP no ejecutará comandos arbitrarios ni SQL generado por el modelo; los borrados y cambios sensibles requerirán confirmación. El estado real y la secuencia están en [docs/status-current.md](docs/status-current.md) y [el diseño de integración](docs/design/personal-assistant-memory-integration.md).
+Cognee ya no está aplazado como decisión de producto: fue seleccionado como backend canónico de Atlas Personal Memory. La implementación requiere inspección estática, adaptador y PoC aislada. Atlas tendrá autonomía completa para gestionar su namespace personal sin aprobación por operación; esta excepción no concede autoridad administrativa sobre servidor, servicios, permisos, credenciales o configuración, que siguen requiriendo autorización explícita. El LLM no ejecutará comandos arbitrarios ni SQL ni accederá directamente a Cognee. El estado real y la secuencia están en [docs/status-current.md](docs/status-current.md) y [el diseño de integración](docs/design/personal-assistant-memory-integration.md).
 
 ## Desarrollo actual: autoridad, identidad y delegación
 
@@ -58,11 +59,12 @@ La consola local y las conversaciones persistentes siguen siendo funcionales. El
 
 ## Prioridad de producto — asistente personal
 
-La prioridad vigente es convertir la consola local en un asistente personal cotidiano. La memoria personal inicial ya puede administrarse por comandos y los recuerdos pertinentes se incorporan al contexto de Ollama mediante recuperación local por palabras clave. PR #31 añade gestión explícita de tareas y eventos en SQLite y una interpretación natural limitada para crear/listar, con confirmación previa a escrituras. Las notificaciones y el scheduler quedan pendientes. Cognee y el Memory Engine avanzado están aplazados. La dirección y el estado están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
+La prioridad vigente es convertir la consola local en un asistente personal cotidiano. La memoria SQLite de PR #31 es transitoria; la decisión vigente establece Atlas Personal Memory autónoma sobre Cognee como backend canónico. El adaptador, la evaluación y la migración verificada siguen pendientes. PR #31 mantiene la gestión estructurada de tareas y eventos en SQLite, separada de la memoria personal. Las notificaciones y el scheduler siguen pendientes. La dirección y el estado están en [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md).
 
 ## Documentación del proyecto
 
 - [Estado vigente de Atlas](docs/status-current.md)
+- [Contrato de Atlas Personal Memory (Cognee)](docs/contracts/atlas-personal-memory.md)
 - [Diseño de integración del asistente personal y memoria](docs/design/personal-assistant-memory-integration.md)
 - [Plan de Atlas funcional de prueba](docs/functional-test-roadmap.md)
 - [Mapa de composición funcional F0](docs/functional-architecture-map.md)
