@@ -54,7 +54,7 @@ Cognee Adapter
 Cognee — namespace personal de esta instancia
 ```
 
-- **Atlas Personal Memory Service:** decide y coordina las operaciones solicitadas o iniciadas autónomamente por Atlas.
+- **Atlas Personal Memory Service:** recibe y coordina las decisiones/intenciones de memoria tomadas por el modelo de Atlas; valida el contrato operativo y entrega la ejecución al Gateway/Adapter. No sustituye al modelo al decidir qué recuerdos conservar o olvidar.
 - **Atlas Personal Memory Gateway:** única frontera de acceso; valida la identidad AGENT y el binding fijo del namespace.
 - **Cognee Adapter:** traduce contratos de Atlas a APIs concretas de Cognee y normaliza resultados y errores.
 - **Cognee:** almacenamiento canónico y motor cognitivo de la memoria personal.
