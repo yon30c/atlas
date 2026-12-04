@@ -13,7 +13,7 @@ La visión de Atlas se apoya en estos principios:
 - **Portabilidad:** evitar que los dominios dependan innecesariamente de un proveedor o infraestructura concreta.
 - **Control humano:** las decisiones sensibles y no delegables permanecen bajo control del propietario.
 
-La autonomía de Atlas no equivale a autoridad. Comprender una solicitud, generar una respuesta o proponer un plan no autoriza ni ejecuta una operación.
+La autonomía de Atlas no equivale a autoridad. El modelo es el cerebro que decide qué hacer y qué capacidades solicitar; esa decisión no concede permisos ni ejecuta por sí sola una operación. Atlas valida cada invocación y ejecuta únicamente capacidades tipadas y autorizadas.
 
 > **Corte documental:** 29 de noviembre de 2026. PR #28 fue integrado en `main` mediante el merge commit `74fcc6461c3ad8b802ef765b9d1e8aa478dcc552`. El propietario validó esa base con **1,590 pruebas — OK (1 skipped)** en 34.895 s. Posteriormente, PR #29 fue validado localmente en Debian 13 sobre el HEAD exacto `4e84eab1fd03ddd9057525ee18a3c02a1d804cd6`: probe systemd user-manager `PASS` y suite completa **1,590 pruebas — OK (1 skipped)** en 34.753 s. La evidencia del PR no demuestra system-manager, separación de privilegios ni despliegue. El listener persistente continúa sin implementar; la activación systemd sobre filesystem permanece suspendida por la colisión de ruta observada. PR #29 fue integrado en `main` mediante merge commit `c4e5655c37f4d7bd21d431d1c855b8f0cb2c0d0b`. Este README distingue implementación, validación local comunicada y capacidades no habilitadas. Un contrato, puerto, modelo o reducer no demuestra por sí solo que una capacidad esté habilitada en un runtime completo.
 
