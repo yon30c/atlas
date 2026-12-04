@@ -100,9 +100,9 @@ Parámetros neutrales y acotados, configurados por Atlas:
 | Campo | Requerido | Semántica |
 |---|---:|---|
 | `max_output_tokens` | Sí | Límite positivo de tokens de salida. |
-| `temperature` | No | Parámetro de muestreo dentro del rango neutral definido por la implementación. |
-| `top_p` | No | Parámetro de muestreo opcional, si el adaptador puede mapearlo fielmente. |
-| `seed` | No | Semilla opcional cuando el proveedor ofrece soporte equivalente. |
+| `temperature` | No | Número finito entre 0 y 2 inclusive. |
+| `top_p` | No | Número finito mayor que 0 y menor o igual que 1. |
+| `seed` | No | Entero no negativo cuando el proveedor ofrece soporte equivalente. |
 
 Los campos opcionales pueden omitirse si el proveedor no los soporta. No se acepta un diccionario arbitrario de opciones nativas: cualquier extensión futura debe ser explícita, tipada y versionada. Los timeouts, cancelación y presupuestos globales los controla el runtime; un timeout local del adaptador no puede ampliar el presupuesto del turno.
 
@@ -135,10 +135,10 @@ El adaptador debe garantizar que la respuesta del proveedor representa una final
 
 El adaptador realiza la normalización de transporte/formato:
 
-- Valida la forma externa de la respuesta del proveedor.
+- Valida la forma externa de la respuesta del proveedor según el protocolo y la versión de adaptador admitidos. Los campos técnicos adicionales del envelope nativo no se convierten automáticamente en parte del contrato semántico; pueden ignorarse si no afectan la interpretación.
 - Comprueba que existe exactamente una representación inequívoca de decisión.
 - Convierte la variante a los tipos neutrales `final`, `clarification` o `invoke`.
-- Valida tipos básicos, campos requeridos, ausencia de campos desconocidos y completitud del formato.
+- Valida tipos básicos, campos requeridos, ausencia de campos desconocidos dentro de la decisión semántica y completitud del formato.
 - Comprueba la señal de finalización del proveedor y rechaza truncamiento o generación interrumpida.
 
 El runtime realiza la validación semántica dependiente de Atlas:
@@ -156,10 +156,10 @@ El adaptador no duplica ni sustituye las comprobaciones de autoridad del runtime
 
 Metadatos opcionales, cuando el proveedor los entregue de forma fiable:
 
-| Campo | Semántica |
-|---|---|
-| `provider_id` | Identificador estable del adaptador/proveedor, por ejemplo `ollama`. |
-| `model_id` | Modelo que el proveedor informa que atendió la solicitud. |
+| Campo | Requerido | Semántica |
+|---|---:|---|
+| `provider_id` | Sí | Identificador estable del adaptador/proveedor, por ejemplo `ollama`. |
+| `model_id` | Sí | Modelo que el proveedor informa que atendió la solicitud. |
 | `provider_completion_id` | ID opaco de finalización del proveedor, si existe. |
 | `finish_reason` | Valor normalizado: `completed`, `output_limit`, `tool_calls`, `content_filtered` o `other`. |
 | `input_tokens` | Conteo de entrada si el proveedor lo informa. |
@@ -194,6 +194,7 @@ La forma Python exacta puede variar, pero el significado y los códigos siguient
 | `invalid_response` | Respuesta externa inválida, JSON malformado o estructura incompatible. | No producir decisión. |
 | `incomplete_response` | Salida truncada, interrumpida o sin señal de finalización válida. | No ejecutar nada de esa salida. |
 | `content_filtered` | El proveedor informa que filtró o bloqueó la salida. | No inferir una decisión ausente. |
+| `refused` | El proveedor/modelo informa una negativa explícita en un campo o estado estructurado. | No convertirla en una decisión ejecutable ni inventar una respuesta final. |
 | `provider_internal` | Fallo interno del proveedor no clasificable con mayor precisión. | No exponer detalles sensibles. |
 | `cancelled` | La solicitud fue cancelada por el runtime. | No entregar fragmentos como decisión. |
 
