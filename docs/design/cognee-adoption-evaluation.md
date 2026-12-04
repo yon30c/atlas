@@ -1,4 +1,4 @@
-# Evaluación y adaptación de Cognee para Atlas Memory Engine
+# Evaluación y adaptación de Cognee para Atlas Personal Memory
 
 > Estado: **seleccionado para Atlas Personal Memory**. El contrato de autonomía está aprobado; la inspección estática, fijación de versión, diseño del adaptador y PoC aislada siguen pendientes. Cognee no está instalado ni integrado en el runtime.
 > Rama documental actualizada: `work/personal-assistant-memory-foundation`.
@@ -114,12 +114,12 @@ Los nombres y límites de los componentes son una arquitectura candidata. Se deb
 
 ### A. Dependencia externa + adaptador Atlas (seleccionada)
 
-Consumir Cognee sin modificarlo y encapsularlo detrás de un adaptador Atlas.
+Consumir Cognee sin modificarlo y encapsularlo detrás del Cognee Adapter de Atlas.
 
-- Mantiene Cognee intercambiable.
+- Mantiene Cognee sustituible sin cambiar el contrato de Atlas Personal Memory.
 - Evita acoplar los contratos de Atlas a tipos internos del proveedor.
-- Permite limitar las capacidades y dependencias que se incorporan.
-- Podría ser la estrategia preferible si una evaluación futura demuestra que aporta valor.
+- Permite limitar las capacidades y dependencias incorporadas.
+- Es la estrategia aprobada; la evaluación técnica debe verificar que la versión elegida cumple el contrato y detectar cualquier limitación antes de integrarla.
 
 ### B. Fork personalizado
 
