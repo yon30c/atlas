@@ -1122,3 +1122,16 @@ La tercera respuesta conserva el periodo introducido en la segunda consulta y ca
 **Alcance:** 39 pruebas focalizadas y esta secuencia conversacional concreta fueron reportadas como satisfactorias por el propietario. No equivale a validar todas las formulaciones posibles ni la suite completa. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** continuar la validación conversacional con variaciones de seguimiento y consultas combinadas, manteniendo el catálogo read-only limitado a `events.search` y `tasks.search`. No ampliar capacidades hasta completar esa evaluación.
+
+
+## Diseño del puerto neutral LLM — 2026-12-03
+
+Se publicó la propuesta [`atlas-llm-provider/1`](contracts/llm-provider-port-atlas-llm-provider-1.md), complementaria a [`atlas-model-interaction/1`](contracts/model-interaction-atlas-model-interaction-1.md).
+
+El puerto propuesto recibe una solicitud semántica completa y configuración técnica confiable, y devuelve una decisión `final`, `clarification` o `invoke` normalizada. El adaptador es responsable de traducir el protocolo del proveedor, comprobar completitud/formato y normalizar errores; el runtime vuelve a validar la semántica contra las capacidades expuestas y el estado del turno. El adaptador nunca ejecuta capacidades ni conoce autoridad, permisos o políticas.
+
+El contrato define modos estructurados `native_tool_calls` y `structured_output`, prohíbe fallback de texto libre, normaliza errores de proveedor, separa metadatos técnicos de evidencia de dominio, rechaza truncamiento y ambigüedad y excluye streaming semántico parcial en v1. La compatibilidad se registra por combinación exacta de proveedor/adaptador/modelo y requiere evidencia local.
+
+El puerto textual `LLMRequest`/`LLMResponse` sigue siendo heredado y podrá coexistir durante la transición para consumidores conversacionales sin autoridad de herramientas. No se modificó código ni se ejecutaron pruebas. No se ha demostrado que Gemma 4 E2B/Ollama soporte el mecanismo estructurado requerido.
+
+**Estado:** propuesta documental publicada, pendiente de revisión/aprobación. **Siguiente paso:** revisión del contrato y evaluación local del protocolo real de Ollama/Gemma antes de diseñar o implementar el adaptador estructurado.
