@@ -794,3 +794,16 @@ La tercera respuesta conserva el periodo introducido en la segunda consulta y ca
 **Alcance:** 39 pruebas focalizadas y esta secuencia conversacional concreta fueron reportadas como satisfactorias por el propietario. No equivale a validar todas las formulaciones posibles ni la suite completa. No se ejecutaron pruebas, compilaciones ni workflows desde GitHub.
 
 **Siguiente paso:** continuar la validación conversacional con variaciones de seguimiento y consultas combinadas, manteniendo el catálogo read-only limitado a `events.search` y `tasks.search`. No ampliar capacidades hasta completar esa evaluación.
+
+
+## Diseño del puerto neutral LLM — 2026-12-03
+
+Se publicó la propuesta de contrato [`atlas-llm-provider/1`](contracts/llm-provider-port-atlas-llm-provider-1.md), complementaria al contrato semántico [`atlas-model-interaction/1`](contracts/model-interaction-atlas-model-interaction-1.md).
+
+La propuesta establece que el puerto recibe un `ModelTurnRequest` más configuración de generación y modo de respuesta confiables, y devuelve una `ModelDecision` normalizada con metadatos técnicos. El adaptador traduce formatos y errores del proveedor; el runtime conserva la validación semántica contextual y Atlas mantiene toda identidad, autoridad, política y ejecución.
+
+Se incluyen modos estructurados nativos o structured output, sin fallback de texto libre; taxonomía neutral de errores; tratamiento estricto de truncamiento y respuestas ambiguas; metadatos opcionales; streaming de transporte interno sin decisiones parciales; y perfiles de compatibilidad comprobados por modelo/proveedor exactos.
+
+El puerto textual existente `LLMRequest`/`LLMResponse` permanece como interfaz heredada durante la transición. No se modificó código, no se habilitó tool calling y no se ejecutaron pruebas. La compatibilidad efectiva de Gemma 4 E2B con Ollama no se ha verificado.
+
+**Estado:** contrato propuesto y publicado; pendiente de revisión/aprobación. **Siguiente paso:** revisar la propuesta y luego estudiar el protocolo real de Ollama/Gemma mediante validación local, sin asumir soporte de tool calling.
