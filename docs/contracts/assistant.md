@@ -5,11 +5,13 @@
 **Base normativa:** `Contrato-de-diseno-Atlas-v1.md` y contratos CT-01 a CT-05.  
 **Alcance:** Responsabilidades, límites de autoridad, autonomía, contexto, memoria, modelos, herramientas y coordinación de Atlas Assistant.
 
+> **Enmienda de alcance — 2026-12-03:** Atlas Personal Memory es un dominio propio de la identidad AGENT y queda sujeto a `docs/contracts/atlas-personal-memory.md`. Atlas puede gestionarla autónomamente mediante Cognee sin aprobación por operación. Las reglas de este contrato sobre Memory Engine protegido, CAM y decisiones humanas siguen vigentes para los demás recursos de memoria y para operaciones administrativas.
+
 ## 1.1 Alcance de entrega incremental — MVP
 
 La entrega inicial del asistente prioriza una experiencia local de texto que reutiliza la consola, Ollama y el historial SQLite existentes. El MVP añade memoria personal explícita y funciones básicas de agenda/tareas sin exigir la integración del Memory Engine avanzado ni Cognee.
 
-Para esta etapa, el modelo interpreta la solicitud y redacta respuestas; la aplicación valida propuestas y llama servicios concretos. No se permite ejecución arbitraria de comandos, SQL generado por el modelo ni acceso directo del modelo a los almacenes. Los borrados y cambios sensibles requieren confirmación del propietario. Esta simplificación de alcance no modifica ni deroga los contratos de autoridad, CAM o Memory Engine para futuras integraciones protegidas.
+Para esta etapa, el modelo interpreta la solicitud y redacta respuestas; la aplicación valida intenciones y llama servicios concretos. No se permite ejecución arbitraria de comandos, SQL generado por el modelo ni acceso directo del modelo a los almacenes. Las operaciones de Atlas Personal Memory se ejecutan autónomamente mediante su servicio tipado, sin confirmación por operación. Los cambios administrativos y las operaciones protegidas de otros dominios conservan sus controles y aprobaciones correspondientes.
 
 ## 1. Propósito
 
@@ -24,7 +26,7 @@ Assistant es una capa de inteligencia y coordinación, no una autoridad independ
 3. Interpretar, planificar, autorizar y ejecutar son responsabilidades diferentes.
 4. La autonomía se limita a capacidades y políticas explícitamente permitidas.
 5. Las operaciones protegidas pasan por CAM.
-6. Todo acceso a memoria protegida utiliza Memory Gateway y CAM.
+6. Todo acceso al Memory Engine genérico protegido utiliza Memory Gateway y CAM; Atlas Personal Memory utiliza su Gateway dedicado y el namespace Cognee fijo de la instancia.
 7. El contexto conversacional y la memoria persistente son sistemas conceptualmente separados.
 8. La arquitectura no depende de un proveedor o modelo específico.
 9. El modelo puede proponer herramientas; Atlas valida y controla su invocación.
@@ -72,7 +74,8 @@ Assistant remite solicitudes a componentes responsables mediante interfaces auto
 |---|---|
 | Identity / Authentication | Identidad y autenticación verificadas. |
 | CAM | Decisiones de autorización. |
-| Memory Gateway | Lectura y propuestas de memoria. |
+| Memory Gateway | Lectura y operaciones autorizadas del Memory Engine genérico. |
+| Atlas Personal Memory Service/Gateway | Gestión autónoma de la memoria propia de Atlas mediante Cognee. |
 | Scheduler | Admisión y coordinación de tareas. |
 | Approval Manager | Gestión de aprobaciones humanas. |
 | Event Collector | Registro de eventos. |
@@ -92,7 +95,7 @@ Assistant MUST NOT:
 - Conceder, ampliar, modificar o revocar Grants.
 - Cambiar políticas de CAM.
 - Declarar autorizada una operación sin decisión verificable.
-- Aprobar o rechazar propuestas de memoria.
+- Aprobar o rechazar propuestas del Memory Engine genérico; esta restricción no impide la gestión autónoma de Atlas Personal Memory definida en su contrato.
 - Aprobar decisiones reservadas al propietario.
 - Cambiar la clasificación de una memoria para ampliar el acceso.
 - Consultar directamente almacenamiento protegido.
@@ -107,7 +110,7 @@ Assistant MUST NOT:
 
 Las autorizaciones y Grants corresponden a CAM y al propietario conforme a la política aplicable. Las aprobaciones humanas corresponden al propietario o a una identidad expresamente autorizada cuando la política permita delegación.
 
-La aprobación y el rechazo de memorias, así como la decisión de olvidarlas, son exclusivos del propietario y no delegables. Assistant puede preparar, explicar y presentar estas decisiones, pero no sustituirlas.
+La aprobación, el rechazo y el olvido de recursos del Memory Engine genérico siguen las decisiones directas del propietario y no son delegables. Esta regla no se aplica a Atlas Personal Memory: Atlas puede crear, actualizar, organizar y olvidar autónomamente los datos de su propio namespace Cognee conforme a `docs/contracts/atlas-personal-memory.md`.
 
 ### 4.3 Salidas de modelos
 
@@ -172,7 +175,7 @@ Assistant coordina el flujo, pero no sustituye la decisión de CAM ni la admisi�
 
 ### 6.3 Nivel 3 — Decisión humana obligatoria
 
-Las operaciones que requieren decisión humana se detienen hasta recibir aprobación válida. Incluyen, según la política aplicable, operaciones privilegiadas o sensibles, cambios que amplíen permisos, modificaciones importantes de políticas, aprobación o rechazo de memorias, olvido de memorias y otras decisiones reservadas al propietario.
+Las operaciones que requieren decisión humana se detienen hasta recibir aprobación válida. Incluyen, según la política aplicable, operaciones privilegiadas o sensibles, cambios que amplíen permisos, modificaciones importantes de políticas y decisiones sobre recursos del Memory Engine genérico. La gestión de Atlas Personal Memory queda expresamente fuera de esta categoría y se rige por su contrato autónomo.
 
 Assistant puede explicar el impacto, preparar la solicitud y presentar alternativas, pero no aprobar en nombre del propietario. La aprobación debe vincularse a la operación y al alcance concretos; no constituye autorización ilimitada para acciones futuras.
 
@@ -187,6 +190,10 @@ Assistant puede explicar el impacto, preparar la solicitud y presentar alternati
 - Los cambios de estado y resultados se verifican antes de comunicarlos como completados.
 
 El catálogo operativo, los riesgos y los requisitos de aprobación se definirán en contratos y políticas específicas.
+
+### 6.5 Autonomía sobre Atlas Personal Memory
+
+Atlas puede decidir y ejecutar autónomamente las operaciones de lectura, creación, actualización, consolidación, organización, relación e invalidación/eliminación de su memoria personal Cognee. No requiere aprobación humana, OwnerDecisionProof ni Grant individual. Esta capacidad está limitada al namespace de la instancia y no concede autoridad administrativa, acceso a otras memorias ni capacidad para cambiar políticas o permisos. El LLM no accede directamente a Cognee; toda operación pasa por Atlas Personal Memory Service/Gateway.
 
 ## 7. Modelos y arquitectura de inteligencia
 
