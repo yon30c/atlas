@@ -55,7 +55,7 @@ Las operaciones ordinarias permitidas serán autónomas por defecto; las destruc
 
 La implementación actual sigue siendo parcial: PR #31 contiene la memoria SQLite transitoria, capacidades limitadas de tareas/eventos e Intent Planner de lectura; no existe todavía un runtime general de tool calling. Las escrituras y la recuperación mantienen sus flujos actuales hasta que el nuevo runtime se implemente y valide. No se retira código existente sin inspección.
 
-Diseño aprobado: [runtime del asistente centrado en el modelo](docs/design/model-centric-assistant-runtime.md). Se complementa con el [contrato de Atlas Personal Memory](docs/contracts/atlas-personal-memory.md) y el [diseño de integración del asistente personal](docs/design/personal-assistant-memory-integration.md).
+Contrato semántico aprobado como base de diseño: [`atlas-model-interaction/1`](docs/contracts/model-interaction-atlas-model-interaction-1.md). Diseño aprobado: [runtime del asistente centrado en el modelo](docs/design/model-centric-assistant-runtime.md). Se complementa con el [contrato de Atlas Personal Memory](docs/contracts/atlas-personal-memory.md) y el [diseño de integración del asistente personal](docs/design/personal-assistant-memory-integration.md).
 
 ## Desarrollo actual: autoridad, identidad y delegación
 
