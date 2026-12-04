@@ -67,7 +67,7 @@ Se deben distinguir al menos:
 
 - Relaciones explícitas: declaradas directamente o respaldadas por una fuente explícita.
 - Relaciones inferidas: propuestas por procesamiento o análisis automático.
-- Relaciones confirmadas: revisadas y aceptadas según las reglas de Atlas.
+- Relaciones aceptadas/confirmadas: Atlas puede aceptarlas autónomamente cuando la evidencia y la confianza satisfagan sus reglas internas; no requieren aprobación humana. La procedencia y el carácter inferido deben permanecer identificables.
 
 Las relaciones inferidas deben conservar evidencia, procedencia, método y grado de confianza; no se convertirán automáticamente en hechos confirmados. Una correlación o proximidad semántica no demuestra causalidad.
 
@@ -228,10 +228,10 @@ La evaluación no se considerará terminada hasta poder responder con evidencia:
 - ¿Qué dependencias arrastra cada módulo elegido?
 - ¿Podemos usarlo sin fork?
 - ¿Qué parte del modelo de memoria de Atlas no encaja con Cognee?
-- ¿Cómo se garantizan autorización y aislamiento antes de recuperar contenido?
+- ¿Cómo se verifica la identidad AGENT y el binding del namespace antes de recuperar contenido?
 - ¿Cómo se propagan actualización, invalidación y olvido?
 - ¿Cómo se distinguen relaciones inferidas de hechos confirmados?
-- ¿Podemos sustituir Cognee sin rediseñar Memory Engine?
+- ¿Podemos sustituir Cognee sin rediseñar el contrato de Atlas Personal Memory?
 - ¿Qué coste operativo y de mantenimiento introduce?
 - ¿Qué obligaciones de licencia y atribución aplican a los componentes seleccionados?
 
