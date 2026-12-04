@@ -18,6 +18,8 @@ Cognee es el almacenamiento canónico y motor cognitivo de este dominio, no un �
 4. Una instancia Atlas no obtiene acceso a datasets de otros agentes, usuarios, proyectos o instalaciones.
 5. La propiedad de esta memoria no concede autoridad sobre recursos, identidades, permisos o configuraciones de otros dominios.
 
+Este contrato define la identidad AGENT como objetivo lógico; no declara que el runtime AGENT ni el binding con Cognee estén actualmente habilitados o implementados. Ambos deberán materializarse y verificarse antes de conectar la memoria al asistente.
+
 ## 3. Autonomía completa sobre la memoria personal
 
 Atlas tiene **autonomía completa y continua** para gestionar su propia memoria personal. Dentro de su namespace puede, sin autorización ni confirmación previa por operación:
