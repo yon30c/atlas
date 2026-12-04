@@ -1,5 +1,7 @@
 # QA-01 — Especificación de pruebas de aceptación de Memory Engine
 
+> **Límite de alcance:** QA-01 verifica el Memory Engine genérico PRIVATE/PROJECT y sus controles CAM/review/Forget. No debe utilizarse para exigir aprobación humana sobre Atlas Personal Memory; ese dominio tiene criterios APM-01 a APM-15 en `docs/contracts/atlas-personal-memory.md`.
+
 **Estado:** especificación documental; pendiente de implementación y ejecución.  
 **Rama base:** `design/dm-01-domain-model-specification`  
 **Alcance:** aceptación funcional, de dominio y seguridad de Memory Engine / Memory Gateway, con pruebas de frontera para CAM, Atlas Assistant, Proactivity y contratos transversales.  
