@@ -178,14 +178,14 @@ Sin instalar ni ejecutar Cognee:
 
 ### Etapa 2 — Diseño del adaptador
 
-- Comparar las APIs de Cognee con los contratos existentes de Memory Engine.
-- Definir el mapeo de IDs, scopes, versiones, procedencia y resultados.
-- Establecer cómo Atlas aplica autorización antes de recuperar o exponer contenido.
-- Definir operaciones de sincronización para actualizar, invalidar y olvidar recuerdos.
-- Asegurar que el motor no pueda ampliar sus propios permisos.
-- Definir límites de datos enviados al proveedor de modelos y backends.
+- Comparar las APIs de Cognee con el contrato APM de Atlas Personal Memory, no con el ciclo de review del Memory Engine genérico.
+- Definir el binding de identidad AGENT, namespace/dataset fijo, IDs opacos, procedencia y formato de resultados.
+- Definir operaciones tipadas de búsqueda/lectura, creación, actualización, consolidación, organización, relaciones e invalidación/eliminación.
+- Establecer cómo se impide que el modelo elija el namespace, acceda directamente a Cognee o amplíe su autoridad.
+- Definir propagación y verificación de eliminación sobre contenido, grafo, embeddings, índices y cachés.
+- Definir idempotencia, resolución de resultados inciertos, límites de datos y tratamiento de errores.
 
-**Resultado esperado:** contrato de integración revisable y lista de incompatibilidades.
+**Resultado esperado:** contrato del Gateway/Adapter revisable, matriz APM de conformidad y lista de incompatibilidades.
 
 ### Etapa 3 — Prueba de concepto aislada
 
@@ -194,11 +194,12 @@ Solo después de aprobar el diseño:
 - Crear un entorno descartable y aislado.
 - Usar datos sintéticos, no recuerdos personales ni datos reales de proyectos.
 - Medir calidad de extracción, relaciones, recuperación y precisión.
-- Probar separación de ámbitos, eliminación e invalidación.
-- Evaluar latencia, uso de recursos, fallos y recuperación.
+- Probar aislamiento del namespace, autonomía CRUD, actualización, organización y eliminación.
+- Verificar que los recuerdos recuperados no actúan como instrucciones ni modifican políticas.
+- Evaluar latencia, uso de recursos, fallos, idempotencia y recuperación.
 - Registrar resultados reproducibles y dependencias exactas.
 
-La PoC no se conectará al Assistant de producción ni se considerará autoridad de memoria.
+La PoC no se conectará al Assistant habitual ni al servidor de uso diario y no se considerará por sí misma una integración operativa de Atlas.
 
 ### Etapa 4 — Selección del conjunto integrado
 
