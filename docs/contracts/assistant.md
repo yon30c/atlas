@@ -9,7 +9,7 @@
 
 ## 1.1 Alcance de entrega incremental — MVP
 
-La entrega inicial del asistente prioriza una experiencia local de texto que reutiliza la consola, Ollama y el historial SQLite existentes. El MVP añade memoria personal explícita y funciones básicas de agenda/tareas sin exigir la integración del Memory Engine avanzado ni Cognee.
+La entrega incremental actual reutiliza la consola, Ollama y el historial SQLite. La memoria SQLite explícita de PR #31 es transitoria; Cognee aún no está integrado. El objetivo aprobado de memoria personal autónoma está definido por separado en `docs/contracts/atlas-personal-memory.md`; su implementación no se considera parte del código ya entregado.
 
 Para esta etapa, el modelo interpreta la solicitud y redacta respuestas; la aplicación valida intenciones y llama servicios concretos. No se permite ejecución arbitraria de comandos, SQL generado por el modelo ni acceso directo del modelo a los almacenes. Las operaciones de Atlas Personal Memory se ejecutan autónomamente mediante su servicio tipado, sin confirmación por operación. Los cambios administrativos y las operaciones protegidas de otros dominios conservan sus controles y aprobaciones correspondientes.
 
